@@ -90,7 +90,15 @@
     const feature = document.querySelector('.journal-feature');
     if (feature) feature.hidden = items.length === 0;
     if (feature && items[0]) {
-      const images = items[0].images || (items[0].image ? [items[0].image] : []);
+      const legacyImages = items[0].images?.length
+        ? items[0].images
+        : (items[0].image ? [items[0].image] : []);
+      const sectionImages = (items[0].sections || []).flatMap((section) => section.images || []);
+      const images = [...new Set([...legacyImages, ...sectionImages])];
+      for (let index = images.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [images[index], images[randomIndex]] = [images[randomIndex], images[index]];
+      }
       const slides = feature.querySelector('.journal-feature-slides');
       const dots = feature.querySelector('.journal-feature-dots');
       if (slides) {
@@ -117,6 +125,9 @@
         feature.querySelector('.previous')?.addEventListener('click', () => showSlide(activeIndex - 1));
         feature.querySelector('.next')?.addEventListener('click', () => showSlide(activeIndex + 1));
         feature.querySelectorAll('.journal-feature-control, .journal-feature-dots').forEach((control) => { control.hidden = images.length < 2; });
+        if (images.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          window.setInterval(() => showSlide(activeIndex + 1), 5000);
+        }
       }
     }
   }
