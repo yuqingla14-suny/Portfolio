@@ -90,7 +90,7 @@ function safeContent(input) {
     articles: list(input.articles, 200).map((item) => ({
       id: id(item.id), title: cleanText(item.title, 250), subtitle: cleanText(item.subtitle, 500), date: cleanText(item.date, 30),
       category: cleanText(item.category, 100), summary: cleanText(item.summary, 500),
-      sections: list(item.sections, 100).map((section) => ({ heading: cleanText(section.heading, 250), body: cleanText(section.body, 20000) })),
+      sections: list(item.sections, 100).map((section) => ({ heading: cleanText(section.heading, 250), body: cleanText(section.body, 20000), images: safeImages(section.images) })),
       images: safeImages(item.images?.length ? item.images : [item.image])
     }))
   };

@@ -148,11 +148,26 @@
     const body = article.querySelector('.article-body');
     body.replaceChildren();
     const sections = item.sections || (item.content ? [{ heading: '', body: item.content }] : []);
+    const hasSectionImages = sections.some((section) => (section.images || []).length);
     sections.filter((section) => section.heading || section.body).forEach((section, index) => {
       const sectionElement = document.createElement('section');
       sectionElement.className = 'article-content-section';
       if (section.heading) { const heading = document.createElement('h2'); heading.id = `article-section-${index + 1}`; heading.textContent = section.heading; sectionElement.append(heading); }
       String(section.body || '').split('\n').filter(Boolean).forEach((paragraph) => { const p = document.createElement('p'); p.textContent = paragraph; sectionElement.append(p); });
+      if (section.images?.length) {
+        const imageGrid = document.createElement('div');
+        imageGrid.className = 'article-images';
+        imageGrid.setAttribute('aria-label', '文章圖片');
+        section.images.forEach((src, imageIndex) => {
+          const image = document.createElement('img');
+          image.className = 'article-cover';
+          image.src = asset(src);
+          image.alt = `${item.title}文章圖片 ${imageIndex + 1}`;
+          image.loading = 'lazy';
+          imageGrid.append(image);
+        });
+        sectionElement.append(imageGrid);
+      }
       body.append(sectionElement);
     });
     const outline = article.querySelector('.article-outline-list');
@@ -172,7 +187,7 @@
         return link;
       }));
     }
-    const imageList = item.images || (item.image ? [item.image] : []);
+    const imageList = hasSectionImages ? [] : (item.images || (item.image ? [item.image] : []));
     const imageGrid = article.querySelector('.article-images');
     imageGrid.replaceChildren();
     imageList.forEach((src, index) => { const image = document.createElement('img'); image.className = 'article-cover'; image.src = asset(src); image.alt = `${item.title}文章圖片 ${index + 1}`; image.loading = 'lazy'; imageGrid.append(image); });

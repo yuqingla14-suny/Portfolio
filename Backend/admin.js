@@ -31,11 +31,19 @@ function field(label, name, value, options = {}) {
 function imageList(images = []) {
   return `<ul class="image-list">${images.map((src, index) => `<li class="image-item"><img src="../${escapeHtml(src)}" alt="已上傳的作品圖片"><button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button></li>`).join('')}</ul>`;
 }
+function sectionImageList(images = []) {
+  return `<ul class="article-section-image-list" data-section-image-list>${images.map((src, index) => `<li class="article-section-image-item" draggable="true" data-image-src="${escapeHtml(src)}" data-section-image="${index}" title="拖曳可移動或排序圖片"><img src="../${escapeHtml(src)}" alt="段落圖片 ${index + 1}"><button type="button" data-remove-section-image="${index}" aria-label="移除此段落圖片">×</button></li>`).join('')}</ul>`;
+}
 function articleSectionMarkup(section = {}, index = 0) {
-  return `<div class="article-section-editor" data-article-section>
-    <div class="article-section-editor-heading"><strong>文章段落 ${index + 1}</strong><button class="remove-button" type="button" data-remove-section>移除此段</button></div>
+  const images = section.images || [];
+  return `<div class="article-section-editor" data-article-section draggable="false">
+    <div class="article-section-editor-heading"><button class="section-drag-handle" type="button" draggable="true" data-drag-section title="拖曳可調整段落順序">⠿ 文章段落 ${index + 1}</button><button class="remove-button" type="button" data-remove-section>移除此段</button></div>
     ${field('小標題（可留空）','sectionHeading',section.heading || '')}
     ${field('內文','sectionBody',section.body || '',{multiline:true,wide:true,rows:5})}
+    <div class="article-section-image-tools" data-section-images="${escapeHtml(JSON.stringify(images))}">
+      <div class="article-section-image-heading"><strong>此段落圖片</strong><label class="button secondary upload-button">上傳圖片（可多選）<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload-section></label></div>
+      ${sectionImageList(images)}
+    </div>
   </div>`;
 }
 function cardMarkup(kind, item, index) {
@@ -57,13 +65,18 @@ function cardMarkup(kind, item, index) {
     fields = field('文章標題','title',item.title) + field('文章副標題','subtitle',item.subtitle)
       + field('日期','date',item.date) + field('分類','category',item.category)
       + field('列表摘要','summary',item.summary,{wide:true})
-      + `<div class="article-sections wide"><div class="article-sections-heading"><strong>文章段落</strong><button class="button light" type="button" data-add-section>＋ 新增小標題與內文</button></div><div class="article-sections-list">${(item.sections || (item.content ? [{ heading: '', body: item.content }] : [{ heading: '', body: '' }])).map((section, sectionIndex) => articleSectionMarkup(section, sectionIndex)).join('')}</div></div>`;
+      + `<div class="article-sections wide"><div class="article-sections-heading"><strong>文章段落與圖片</strong><button class="button light" type="button" data-add-section>＋ 新增小標題與內文</button></div><div class="article-sections-list">${(() => {
+        const sections = (item.sections || (item.content ? [{ heading: '', body: item.content }] : [{ heading: '', body: '' }])).map((section) => ({ ...section, images: section.images || [] }));
+        const legacyImages = item.images || (item.image ? [item.image] : []);
+        if (legacyImages.length && !sections.some((section) => section.images.length)) sections[0].images = legacyImages;
+        return sections.map((section, sectionIndex) => articleSectionMarkup(section, sectionIndex)).join('');
+      })()}</div></div>`;
   }
   const heading = item.title || `${names[kind]} ${index + 1}`;
   return `<article class="editor-card" data-kind="${kind}" data-id="${escapeHtml(item.id)}" data-images="${escapeHtml(JSON.stringify(images))}">
     <div class="card-top"><h3>${escapeHtml(heading)}</h3><button class="remove-button" type="button" data-remove-card>刪除此${names[kind]}</button></div>
     <div class="card-fields">${fields}</div>
-    <div class="image-tools"><label class="button secondary upload-button">${uploadText}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label>${imageList(images)}</div>
+    ${kind === 'articles' ? '' : `<div class="image-tools"><label class="button secondary upload-button">${uploadText}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label>${imageList(images)}</div>`}
   </article>`;
 }
 function render() {
@@ -99,10 +112,11 @@ function collect() {
       if (kind === 'gallery') { item.images = images; }
       if (kind === 'projects') { item.images = images; item.tags = (values.tags || '').split('\n').map((v) => v.trim()).filter(Boolean); }
       if (kind === 'articles') {
-        item.images = images;
+        item.images = [];
         item.sections = $$('[data-article-section]', card).map((section) => ({
           heading: $('[name="sectionHeading"]', section).value.trim(),
-          body: $('[name="sectionBody"]', section).value.trim()
+          body: $('[name="sectionBody"]', section).value.trim(),
+          images: JSON.parse(section.querySelector('[data-section-images]').dataset.sectionImages || '[]')
         }));
       }
       return item;
@@ -297,6 +311,7 @@ $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
 $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) => {
   const remove = event.target.closest('[data-remove-card]');
   const removeImage = event.target.closest('[data-remove-image]');
+  const removeSectionImage = event.target.closest('[data-remove-section-image]');
   const addSection = event.target.closest('[data-add-section]');
   const removeSection = event.target.closest('[data-remove-section]');
   if (remove) {
@@ -312,6 +327,14 @@ $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) =>
     card.dataset.images = JSON.stringify(images);
     card.querySelector('.image-list').outerHTML = imageList(images);
   }
+  if (removeSectionImage) {
+    const section = removeSectionImage.closest('[data-article-section]');
+    const imageTools = section.querySelector('[data-section-images]');
+    const images = JSON.parse(imageTools.dataset.sectionImages || '[]');
+    images.splice(Number(removeSectionImage.dataset.removeSectionImage), 1);
+    imageTools.dataset.sectionImages = JSON.stringify(images);
+    imageTools.querySelector('[data-section-image-list]').outerHTML = sectionImageList(images);
+  }
   if (addSection) {
     const card = addSection.closest('.editor-card');
     const list = card.querySelector('.article-sections-list');
@@ -321,7 +344,7 @@ $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) =>
     const section = removeSection.closest('[data-article-section]');
     const list = section.parentElement;
     section.remove();
-    list.querySelectorAll('[data-article-section]').forEach((item, index) => { item.querySelector('strong').textContent = `文章段落 ${index + 1}`; });
+    list.querySelectorAll('[data-article-section]').forEach((item, index) => { item.querySelector('[data-drag-section]').textContent = `⠿ 文章段落 ${index + 1}`; });
   }
 }));
 
@@ -336,6 +359,37 @@ $('#aboutHighlightImages').addEventListener('click', (event) => {
 });
 
 document.addEventListener('change', async (event) => {
+  const sectionInput = event.target.closest('[data-upload-section]');
+  if (sectionInput) {
+    if (!sectionInput.files.length) return;
+    const section = sectionInput.closest('[data-article-section]');
+    const imageTools = section.querySelector('[data-section-images]');
+    const form = new FormData();
+    [...sectionInput.files].forEach((file) => form.append('images', file));
+    sectionInput.disabled = true;
+    try {
+      let uploadedFiles;
+      if (githubMode) {
+        uploadedFiles = [];
+        for (const file of [...sectionInput.files]) {
+          const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 12)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          await githubWriteFile(`images/uploads/${fileName}`, base64FromBytes(bytes), `上傳文章段落圖片 ${fileName}`);
+          uploadedFiles.push(`images/uploads/${fileName}`);
+        }
+      } else {
+        const result = await api('/api/upload', { method: 'POST', body: form });
+        uploadedFiles = result.files;
+      }
+      const images = JSON.parse(imageTools.dataset.sectionImages || '[]');
+      const nextImages = [...images, ...uploadedFiles];
+      imageTools.dataset.sectionImages = JSON.stringify(nextImages);
+      imageTools.querySelector('[data-section-image-list]').outerHTML = sectionImageList(nextImages);
+      setStatus(githubMode ? `已提交 ${uploadedFiles.length} 張段落圖片到 GitHub；編輯完成後請再提交內容。` : `已上傳 ${uploadedFiles.length} 張段落圖片，請記得儲存內容。`);
+    } catch (error) { setStatus(error.message, true); }
+    finally { sectionInput.disabled = false; sectionInput.value = ''; }
+    return;
+  }
   const input = event.target.closest('[data-upload]');
   if (!input) return;
   if (!input.files.length) return;
@@ -363,6 +417,96 @@ document.addEventListener('change', async (event) => {
     setStatus(githubMode ? `已提交 ${uploadedFiles.length} 張圖片到 GitHub；編輯完成後請再提交內容。` : `已上傳 ${uploadedFiles.length} 張圖片，請記得儲存內容。`);
   } catch (error) { setStatus(error.message, true); }
   finally { input.disabled = false; input.value = ''; }
+});
+
+document.addEventListener('dragstart', (event) => {
+  const imageItem = event.target.closest('.article-section-image-item');
+  if (imageItem) {
+    const sourceSection = imageItem.closest('[data-article-section]');
+    const sourceSectionIndex = [...sourceSection.parentElement.children].indexOf(sourceSection);
+    const sourceImageIndex = [...sourceSection.querySelectorAll('.article-section-image-item')].indexOf(imageItem);
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', JSON.stringify({
+      type: 'article-image',
+      src: imageItem.dataset.imageSrc,
+      sourceSectionIndex,
+      sourceImageIndex
+    }));
+    imageItem.classList.add('dragging');
+    return;
+  }
+  const sectionHandle = event.target.closest('[data-drag-section]');
+  if (sectionHandle) {
+    const section = sectionHandle.closest('[data-article-section]');
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', JSON.stringify({
+      type: 'article-section',
+      sourceIndex: [...section.parentElement.children].indexOf(section)
+    }));
+  }
+});
+
+document.addEventListener('dragend', (event) => {
+  event.target.closest('.article-section-image-item')?.classList.remove('dragging');
+  document.querySelectorAll('.drag-over').forEach((element) => element.classList.remove('drag-over'));
+});
+
+document.addEventListener('dragover', (event) => {
+  const imageList = event.target.closest('[data-section-image-list]');
+  const section = event.target.closest('[data-article-section]');
+  if (imageList || section) {
+    event.preventDefault();
+    (imageList || section).classList.add('drag-over');
+  }
+});
+
+document.addEventListener('drop', (event) => {
+  const targetImageList = event.target.closest('[data-section-image-list]');
+  const targetSection = event.target.closest('[data-article-section]');
+  if (!targetImageList && !targetSection) return;
+  event.preventDefault();
+
+  let payload;
+  try { payload = JSON.parse(event.dataTransfer.getData('text/plain')); } catch { return; }
+
+  if (payload.type === 'article-image') {
+    const card = targetSection?.closest('.editor-card');
+    if (!card) return;
+    const sections = [...card.querySelectorAll('[data-article-section]')];
+    const sourceSection = sections[payload.sourceSectionIndex];
+    if (!sourceSection) return;
+    const destinationSection = targetSection || targetImageList.closest('[data-article-section]');
+    const destinationTools = destinationSection.querySelector('[data-section-images]');
+    const targetItem = event.target.closest('.article-section-image-item');
+    const targetIndex = targetItem
+      ? [...destinationTools.querySelectorAll('.article-section-image-item')].indexOf(targetItem)
+      : JSON.parse(destinationTools.dataset.sectionImages || '[]').length;
+
+    const sourceTools = sourceSection.querySelector('[data-section-images]');
+    const sourceImages = JSON.parse(sourceTools.dataset.sectionImages || '[]');
+    const [movedImage] = sourceImages.splice(payload.sourceImageIndex, 1);
+    sourceTools.dataset.sectionImages = JSON.stringify(sourceImages);
+    sourceTools.querySelector('[data-section-image-list]').outerHTML = sectionImageList(sourceImages);
+
+    const destinationImages = JSON.parse(destinationTools.dataset.sectionImages || '[]');
+    let insertIndex = targetIndex < 0 ? destinationImages.length : targetIndex;
+    if (sourceSection === destinationSection && payload.sourceImageIndex < insertIndex) insertIndex -= 1;
+    destinationImages.splice(insertIndex, 0, movedImage);
+    destinationTools.dataset.sectionImages = JSON.stringify(destinationImages);
+    destinationTools.querySelector('[data-section-image-list]').outerHTML = sectionImageList(destinationImages);
+  }
+
+  if (payload.type === 'article-section') {
+    const sectionList = targetSection?.parentElement;
+    if (!sectionList) return;
+    const sections = [...sectionList.children];
+    const sourceSection = sections[payload.sourceIndex];
+    if (!sourceSection || sourceSection === targetSection) return;
+    sectionList.insertBefore(sourceSection, targetSection);
+    [...sectionList.children].forEach((item, index) => {
+      item.querySelector('[data-drag-section]').textContent = `⠿ 文章段落 ${index + 1}`;
+    });
+  }
 });
 
 $('#logoutButton').addEventListener('click', async () => {
