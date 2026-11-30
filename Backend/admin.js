@@ -335,7 +335,9 @@ $('#aboutHighlightImages').addEventListener('click', (event) => {
   editor.querySelector('.image-list').outerHTML = imageList(images);
 });
 
-$$('[data-upload]').forEach((input) => input.addEventListener('change', async () => {
+document.addEventListener('change', async (event) => {
+  const input = event.target.closest('[data-upload]');
+  if (!input) return;
   if (!input.files.length) return;
   const card = input.closest('.editor-card') || input.closest('[data-image-owner]');
   const form = new FormData();
@@ -361,7 +363,7 @@ $$('[data-upload]').forEach((input) => input.addEventListener('change', async ()
     setStatus(githubMode ? `已提交 ${uploadedFiles.length} 張圖片到 GitHub；編輯完成後請再提交內容。` : `已上傳 ${uploadedFiles.length} 張圖片，請記得儲存內容。`);
   } catch (error) { setStatus(error.message, true); }
   finally { input.disabled = false; input.value = ''; }
-}));
+});
 
 $('#logoutButton').addEventListener('click', async () => {
   if (githubMode) {
