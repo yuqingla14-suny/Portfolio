@@ -59,6 +59,7 @@ function cardMarkup(kind, item, index) {
   } else if (kind === 'projects') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
       + field('標籤（每行一個）','tags',lines(item.tags),{multiline:true,rows:2}) + field('年份','year',item.year)
+      + field('專案連結（選填，需含 http:// 或 https://）','link',item.link || '',{type:'url',wide:true})
       + field('作品介紹','description',item.description,{multiline:true,wide:true,rows:5})
       + `<label class="checkbox-field wide"><input type="checkbox" name="visible" ${item.visible !== false ? 'checked' : ''}>顯示於首頁專案區</label>`;
   } else {
@@ -123,6 +124,20 @@ function collect() {
     });
   }
   return next;
+}
+function validateProjectLinks() {
+  for (const input of $$('.editor-card[data-kind="projects"] input[name="link"]')) {
+    const value = input.value.trim();
+    if (!value) continue;
+    let url;
+    try { url = new URL(value); } catch {}
+    if (url && ['http:', 'https:'].includes(url.protocol)) continue;
+    input.setCustomValidity('請輸入有效的 HTTP 或 HTTPS 網址。');
+    input.reportValidity();
+    input.setCustomValidity('');
+    return false;
+  }
+  return true;
 }
 function setStatus(message, error = false) {
   statusMessage.textContent = message;
@@ -278,6 +293,7 @@ authForm.addEventListener('submit', async (event) => {
 });
 
 $('#saveButton').addEventListener('click', async () => {
+  if (!validateProjectLinks()) return;
   const button = $('#saveButton');
   button.disabled = true;
   button.textContent = '正在儲存…';
@@ -301,7 +317,7 @@ $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
   const defaults = kind === 'gallery'
     ? { id, type: 'photo', title: '', englishTitle: '', medium: '', description: '', images: [] }
     : kind === 'projects'
-      ? { id, title: '', englishTitle: '', tags: [], year: '', description: '', images: [], visible: true }
+      ? { id, title: '', englishTitle: '', tags: [], year: '', link: '', description: '', images: [], visible: true }
       : { id, title: '', subtitle: '', date: '', category: '文章', summary: '', sections: [{ heading: '', body: '' }], images: [] };
   content[kind].push(defaults);
   render();

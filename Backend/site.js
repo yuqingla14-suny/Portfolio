@@ -4,6 +4,12 @@
   const rootPrefix = nested ? '../' : '';
   const asset = (value) => /^(https?:|data:|\/)/.test(value || '') ? value : `${rootPrefix}${value || ''}`;
   const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[char]);
+  const safeExternalUrl = (value) => {
+    try {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    } catch { return ''; }
+  };
   const categoryNames = { video:'影片', photo:'照片', design:'平面設計', painting:'繪畫' };
   const pickThree = (items) => {
     const shuffled = [...items];
@@ -80,7 +86,12 @@
   function renderProjects(items) {
     const grid = document.querySelector('.project-grid');
     if (!grid || !Array.isArray(items)) return;
-    grid.innerHTML = items.filter((item) => item.visible !== false).map((item) => `<article class="col-lg-4 col-md-6 project-card"><a class="project-image" href="projects/view.html?id=${encodeURIComponent(item.id)}"><img src="${esc(asset(item.images?.[0]))}" alt="${esc(item.title)}" loading="lazy"></a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p><a class="project-link" href="projects/view.html?id=${encodeURIComponent(item.id)}">了解更多 <span aria-hidden="true">→</span></a></article>`).join('');
+    grid.innerHTML = items.filter((item) => item.visible !== false).map((item) => {
+      const detailUrl = `projects/view.html?id=${encodeURIComponent(item.id)}`;
+      const externalUrl = safeExternalUrl(item.link);
+      const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
+      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image" ${imageLinkAttributes}><img src="${esc(asset(item.images?.[0]))}" alt="${esc(item.title)}" loading="lazy"></a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p><a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+    }).join('');
   }
   function renderArticles(items) {
     const list = document.querySelector('.journal-list');

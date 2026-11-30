@@ -77,6 +77,16 @@ function safeContent(input) {
   const cleanText = (value, max = 20000) => String(value ?? '').slice(0, max);
   const list = (value, max = 100) => Array.isArray(value) ? value.slice(0, max) : [];
   const safeImages = (value) => list(value, 12).map((v) => cleanText(v, 500)).filter((v) => /^(images\/|https:\/\/)/.test(v));
+  const projectLink = (value) => {
+    const link = cleanText(value, 2000).trim();
+    if (!link) return '';
+    let url;
+    try { url = new URL(link); } catch {}
+    if (!url || !['http:', 'https:'].includes(url.protocol)) {
+      throw Object.assign(new Error('專案連結必須是有效的 HTTP 或 HTTPS 網址。'), { status: 400 });
+    }
+    return link;
+  };
   const id = (value) => cleanText(value, 80).replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || randomBytes(6).toString('hex');
   const category = (value) => ['video', 'photo', 'design', 'painting'].includes(value) ? value : 'photo';
   return {
@@ -86,7 +96,7 @@ function safeContent(input) {
       highlights: safeImages(input.about?.highlights)
     },
     gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), description: cleanText(item.description, 5000), images: safeImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
-    projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), description: cleanText(item.description, 5000), images: safeImages(item.images), visible: item.visible !== false })),
+    projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), link: projectLink(item.link), description: cleanText(item.description, 5000), images: safeImages(item.images), visible: item.visible !== false })),
     articles: list(input.articles, 200).map((item) => ({
       id: id(item.id), title: cleanText(item.title, 250), subtitle: cleanText(item.subtitle, 500), date: cleanText(item.date, 30),
       category: cleanText(item.category, 100), summary: cleanText(item.summary, 500),
