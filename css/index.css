@@ -270,6 +270,14 @@ a { color: inherit; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+/* 捲動進場：未進入畫面前隱藏，避免元素一開始就閃現。 */
+[data-scroll-animate] { opacity: 0; }
+[data-scroll-animate].is-scroll-animated { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-animate] { opacity: 1; }
+  [data-scroll-animate].animate__animated { animation: none !important; }
+}
+
 
 /* 首頁版面微調：設定區塊留白、加寬簡介、近期亮點插圖與聯絡背景尺寸。 */
 .section-pad { padding-top: 104px; padding-bottom: 116px; }
