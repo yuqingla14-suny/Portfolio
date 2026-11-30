@@ -70,14 +70,14 @@
     },
     {
       "id": "gallery-daily-moment",
-      "title": "日常片刻",
-      "englishTitle": "Everyday Moment",
+      "title": "日落",
+      "englishTitle": "sunset",
       "type": "photo",
       "medium": "攝影、生活紀錄",
-      "description": "以影像留住日常片刻，記錄生活中的人物與場景。",
+      "description": "",
       "videoUrl": "",
       "images": [
-        "images/封面/IMG_3193.JPG"
+        "images/uploads/1796011030418-e795cc75-8ba-S__38043685_0.jpg"
       ]
     },
     {
