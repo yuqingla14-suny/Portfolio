@@ -69,18 +69,6 @@
       "images": []
     },
     {
-      "id": "gallery-belongings",
-      "title": "belongings",
-      "englishTitle": "belongings",
-      "type": "video",
-      "medium": "舞蹈影像、策展紀錄",
-      "description": "以舞蹈呈現性別故事與身體經驗，記錄作品的策展現場。點擊影片即可播放。",
-      "videoUrl": "https://www.youtube-nocookie.com/embed/bCgb_QluHw4",
-      "images": [
-        "images/策展/IMG_2517.JPG"
-      ]
-    },
-    {
       "id": "gallery-art-hall",
       "title": "藝術玷堂",
       "englishTitle": "Art Hall",
