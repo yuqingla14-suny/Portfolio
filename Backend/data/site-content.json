@@ -155,7 +155,7 @@
     },
     {
       "id": "xinpu-radio",
-      "title": "新埔廣播",
+      "title": "成為大聲公，走入巴哩嘓",
       "englishTitle": "Local Stories",
       "tags": [
         "地方紀錄",
@@ -164,7 +164,7 @@
       ],
       "year": "2025",
       "description": "透過聲音與影像記錄地方故事，從日常觀察出發，整理對新埔場域與人們的認識。",
-      "visible": false,
+      "visible": true,
       "images": [
         "images/新埔廣播.JPG"
       ]
