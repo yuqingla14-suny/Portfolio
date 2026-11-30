@@ -35,18 +35,6 @@
       ]
     },
     {
-      "id": "gallery-grad-2",
-      "title": "畢業歌拍攝",
-      "englishTitle": "Graduation Song",
-      "type": "video",
-      "medium": "製片助理",
-      "description": "參與畢業歌曲拍攝製作團隊。",
-      "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
-      "images": [
-        "images/封面/畢業歌照片2.JPG"
-      ]
-    },
-    {
       "id": "gallery-sunini",
       "title": "Sunini 的想像世界",
       "englishTitle": "Sunini",
@@ -96,24 +84,24 @@
       "id": "gallery-grad",
       "title": "畢業歌拍攝現場",
       "englishTitle": "Graduation Song Shoot",
-      "type": "photo",
+      "type": "video",
       "medium": "活動攝影、紀實攝影",
       "description": "記錄畢業歌曲影像拍攝時的戶外場景與團隊工作。",
-      "videoUrl": "",
+      "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
       "images": [
         "images/封面/畢業歌照片.JPG"
       ]
     },
     {
       "id": "gallery-documentary",
-      "title": "紀錄片獲獎紀錄",
+      "title": "客在心底的流水",
       "englishTitle": "Documentary Award",
-      "type": "photo",
-      "medium": "紀錄攝影",
+      "type": "video",
+      "medium": "紀錄片、客家、水",
       "description": "記錄紀錄片作品獲獎時刻，保存創作歷程中的重要回憶。",
-      "videoUrl": "",
+      "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
       "images": [
-        "images/紀錄片照片.JPG"
+        "images/uploads/1796009045914-67d8f620-682-----------.jpg"
       ]
     },
     {
