@@ -157,9 +157,14 @@
   function renderArticlePage(content) {
     if (document.body.dataset.contentPage !== 'article') return;
     const articleId = document.body.dataset.articleId || new URLSearchParams(location.search).get('id');
-    const item = content.articles.find((article) => article.id === articleId) || content.articles[0];
+    const item = (content.articles || []).find((article) => article.id === articleId);
     const article = document.querySelector('#managedArticle');
-    if (!article || !item) return;
+    if (!article) return;
+    if (!item) {
+      article.innerHTML = '<p class="container" role="status">找不到這篇文章，請回到文章列表查看。</p>';
+      article.closest('.article-page')?.removeAttribute('hidden');
+      return;
+    }
     article.querySelector('.section-tag').textContent = `Journal · ${item.category}`;
     article.querySelector('.article-date').textContent = item.date;
     article.querySelector('h1').textContent = item.title;
@@ -216,9 +221,18 @@
     imageGrid.hidden = imageList.length === 0;
     imageGrid.classList.toggle('single-image', imageList.length === 1);
     document.title = `${item.title}｜王鈺晴 Sunny`;
+    article.closest('.article-page')?.removeAttribute('hidden');
   }
   loadContent().then((content) => {
-    if (!content) return;
+    if (!content) {
+      const articlePage = document.querySelector('.article-page');
+      if (document.body.dataset.contentPage === 'article' && articlePage) {
+        articlePage.hidden = false;
+        const article = articlePage.querySelector('#managedArticle');
+        if (article) article.innerHTML = '<p class="container" role="status">文章載入失敗，請重新整理頁面。</p>';
+      }
+      return;
+    }
     renderAbout(content.about || {});
     renderGallery(content.gallery || []);
     renderProjects(content.projects || []);
