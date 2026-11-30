@@ -29,19 +29,19 @@
       "type": "video",
       "medium": "劇情短片、影像創作",
       "description": "以影像敘事呈現劇情作品。點擊影片即可播放。",
-      "videoUrl": "https://www.youtube-nocookie.com/embed/t2jgAbTGrwo",
+      "videoUrl": "https://www.youtube.com/watch?v=bCgb_QluHw4",
       "images": [
         "images/封面/劇情片劇照.jpg"
       ]
     },
     {
       "id": "gallery-grad-2",
-      "title": "畢業歌拍攝紀錄",
+      "title": "畢業歌拍攝",
       "englishTitle": "Graduation Song",
-      "type": "photo",
-      "medium": "活動攝影、團隊紀錄",
-      "description": "記錄畢業歌曲拍攝現場與參與創作的團隊。",
-      "videoUrl": "",
+      "type": "video",
+      "medium": "製片助理",
+      "description": "參與畢業歌曲拍攝製作團隊。",
+      "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
       "images": [
         "images/封面/畢業歌照片2.JPG"
       ]
@@ -52,7 +52,7 @@
       "englishTitle": "Sunini",
       "type": "design",
       "medium": "數位插畫、平面設計",
-      "description": "以繽紛色彩與角色插畫描繪想像中的 Sunny，透過花朵、雲朵與明亮藍色背景營造童趣氛圍。",
+      "description": "以繽紛色彩與角色插畫描繪想像中的專屬ai創作助理，盡情揮灑創意想法。",
       "videoUrl": "",
       "images": [
         "images/平面創作/sunini作品.png"
@@ -66,9 +66,7 @@
       "medium": "日常攝影",
       "description": "從日常場景中收集值得停留的畫面，保存生活裡細微的觀察。",
       "videoUrl": "",
-      "images": [
-        "images/封面/DSC01108.jpg"
-      ]
+      "images": []
     },
     {
       "id": "gallery-belongings",
@@ -192,9 +190,7 @@
       "date": "2026.08",
       "category": "專題報導",
       "summary": "介紹傳統美容技藝",
-      "images": [
-        "images/小誌發表.jpg"
-      ],
+      "images": [],
       "sections": [
         {
           "heading": "",
