@@ -464,11 +464,9 @@ a { color: inherit; }
 /* 近期分享公告：在近期亮點輪播下方以大聲公圖示搭配一句話呈現。 */
 .highlight-announcement { display: flex; width: min(100%, 940px); min-height: 78px; align-items: center; justify-content: center; gap: 14px; margin: 28px auto 0; padding: 16px 26px; border: 2px solid #ffca47; border-radius: 24px; background: rgba(255, 246, 91, .28); color: #526e99; }
 .highlight-announcement[hidden] { display: none !important; }
-.announcement-megaphone { flex: 0 0 auto; font-size: 1.8rem; line-height: 1; }
 .highlight-announcement p { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.7; text-align: center; }
 @media (max-width: 575.98px) {
   .highlight-announcement { min-height: 68px; gap: 10px; margin-top: 20px; padding: 13px 16px; }
-  .announcement-megaphone { font-size: 1.5rem; }
   .highlight-announcement p { font-size: .95rem; }
 }
 
