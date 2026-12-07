@@ -188,10 +188,12 @@ a { color: inherit; }
 .toolbox-group h4 { margin: 0 0 14px; color: #557eaf; font-size: 1.05rem; font-weight: 700; }
 .toolbox-list { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .toolbox-list li { padding: 7px 14px; border: 1px solid #ffc5dd; border-radius: 30px; background: var(--yellow); color: #4f76ac; font: 700 .95rem/1.35 var(--font-body); }
+.toolbox-list li { transition: background-color .2s ease, border-color .2s ease; }
+.toolbox-list li:hover { border-color: #f28fc2; background: #f9b8d8; }
 .toolbox-note { margin: 16px 0 0; color: #557eaf; font-size: .92rem; line-height: 1.8; }
 .toolbox-form-row { display: flex; justify-content: flex-end; margin-top: 20px; }
-.toolbox-form-link { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--blue); font-size: .95rem; font-weight: 700; text-decoration: underline; text-decoration-color: #ee79b5; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color .2s ease, gap .2s ease; }
-.toolbox-form-link:hover { gap: 12px; color: #e965a6; }
+.toolbox-form-link { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; color: #e965a6; font-size: .95rem; font-weight: 700; text-decoration: none; transition: color .2s ease, gap .2s ease; }
+.toolbox-form-link:hover { gap: 12px; color: #d94f93; }
 /* 文章共用版型：供文章頁與專案案例頁使用，統一標題、封面及內文寬度。 */
 .article-page { min-height: calc(100vh - 110px); padding: 64px 0 80px; background: var(--green-paper); }
 .article-page article { max-width: 1120px; }
