@@ -178,6 +178,8 @@ a { color: inherit; }
 .contact-links .contact-social { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; border: 1px solid #7796b866; border-radius: 50%; font-size: 2rem; transition: color .2s ease, background-color .2s ease, transform .2s ease; }
 .contact-links .contact-social:hover { transform: translateY(-2px); background: rgba(255,255,255,.55); }
 .contact-links .email-pill { padding: 7px 20px; border-radius: 30px; background: var(--yellow); color: #253e6a; }
+.contact-links .contact-form-link { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; padding: 0 17px; border: 1px solid #7796b899; border-radius: 24px; background: rgba(255,255,255,.55); color: var(--blue); font-size: .9rem; transition: color .2s ease, background-color .2s ease, transform .2s ease; }
+.contact-links .contact-form-link:hover { transform: translateY(-2px); background: var(--yellow); color: #253e6a; }
 .contact-content footer { margin-top: 43px; padding-top: 18px; border-top: 1px solid #7796b866; font-size: calc(.7rem + 5px); text-align: center; }
 /* 工具清單卡片：以淡粉底色、黃色技能標籤與網站字體呈現工具分類。 */
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); gap: 42px; align-items: center; }
