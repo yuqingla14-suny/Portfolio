@@ -176,7 +176,7 @@ a { color: inherit; }
 .contact-links a { color: var(--blue); text-decoration: none; }
 .contact-links a:hover { color: #e965a6; }
 .contact-links .email-pill { padding: 7px 20px; border-radius: 30px; background: var(--yellow); color: #253e6a; }
-.contact-content footer { margin-top: 43px; padding-top: 18px; border-top: 1px solid #7796b866; font-size: calc(.7rem + 5px); }
+.contact-content footer { margin-top: 43px; padding-top: 18px; border-top: 1px solid #7796b866; font-size: calc(.7rem + 5px); text-align: center; }
 /* 工具清單卡片：以淡粉底色、黃色技能標籤與網站字體呈現工具分類。 */
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); gap: 42px; align-items: center; }
 .toolbox-card { padding: 32px; border: 2px solid var(--pink-strong); border-radius: 24px; background: rgba(255, 244, 247, .96); box-shadow: 9px 10px 0 rgba(255, 246, 91, .72); color: var(--ink); }
