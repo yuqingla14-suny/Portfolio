@@ -83,6 +83,7 @@ function cardMarkup(kind, item, index) {
 function render() {
   $('#aboutName').value = content.about.name || '';
   $('#announcement').value = content.about.announcement || '';
+  $('#announcementVisible').checked = content.about.announcementVisible !== false;
   $('#aboutLabels').value = lines(content.about.labels);
   $('#aboutHashtags').value = lines(content.about.hashtags);
   $('#aboutBio').value = content.about.bio || '';
@@ -99,6 +100,7 @@ function collect() {
   const next = structuredClone(content);
   next.about.name = $('#aboutName').value.trim();
   next.about.announcement = $('#announcement').value.trim();
+  next.about.announcementVisible = $('#announcementVisible').checked;
   next.about.labels = $('#aboutLabels').value.split('\n').map((value) => value.trim()).filter(Boolean);
   next.about.hashtags = $('#aboutHashtags').value.split('\n').map((value) => value.trim().replace(/^#\s*/, '')).filter(Boolean);
   next.about.bio = $('#aboutBio').value.trim();

@@ -47,7 +47,9 @@
     const bio = document.querySelector('.bio');
     if (bio) textWithBreaks(bio, data.bio);
     const announcement = document.querySelector('.highlight-announcement p');
-    if (announcement && data.announcement) announcement.textContent = data.announcement;
+    if (announcement) announcement.textContent = data.announcement || '';
+    const announcementBanner = document.querySelector('.highlight-announcement');
+    if (announcementBanner) announcementBanner.hidden = data.announcementVisible === false;
     const carousel = document.querySelector('#highlightsCarousel');
     const carouselInner = carousel?.querySelector('.carousel-inner');
     if (carouselInner && Array.isArray(data.highlights)) {
