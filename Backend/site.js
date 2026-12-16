@@ -178,7 +178,7 @@
     body.replaceChildren();
     const sections = item.sections || (item.content ? [{ heading: '', body: item.content }] : []);
     const hasSectionImages = sections.some((section) => (section.images || []).length);
-    sections.filter((section) => section.heading || section.body).forEach((section, index) => {
+    sections.filter((section) => section.heading || section.body || section.images?.length).forEach((section, index) => {
       const sectionElement = document.createElement('section');
       sectionElement.className = 'article-content-section';
       if (section.heading) { const heading = document.createElement('h2'); heading.id = `article-section-${index + 1}`; heading.textContent = section.heading; sectionElement.append(heading); }
@@ -217,7 +217,7 @@
       }));
     }
     const imageList = hasSectionImages ? [] : (item.images || (item.image ? [item.image] : []));
-    const imageGrid = article.querySelector('.article-images');
+    const imageGrid = article.querySelector('.article-main > .article-images');
     imageGrid.replaceChildren();
     imageList.forEach((src, index) => { const image = document.createElement('img'); image.className = 'article-cover'; image.src = asset(src); image.alt = `${item.title}文章圖片 ${index + 1}`; image.loading = 'lazy'; imageGrid.append(image); });
     imageGrid.hidden = imageList.length === 0;
