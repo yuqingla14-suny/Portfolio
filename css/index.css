@@ -300,9 +300,6 @@ a { color: inherit; }
 .carousel-item img { height: 340px; }
 .carousel-control-prev { left: 5%; }
 .carousel-control-next { right: 5%; }
-.highlight-doodle { position: absolute; z-index: 2; bottom: -18px; width: 145px; max-height: 210px; object-fit: contain; pointer-events: none; }
-.doodle-left { left: -25px; transform: rotate(-8deg); }
-.doodle-right { right: -25px; transform: scaleX(-1) rotate(-8deg); }
 .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 240px; gap: 22px; margin-top: 42px; }
 .contact-section { min-height: 620px; background-size: auto, cover; }
 .contact-section { background-size: 125% auto; }
@@ -315,9 +312,6 @@ a { color: inherit; }
   .portrait-wrap { width: 290px; height: 310px; }
   .portrait-wrap::before { width: 220px; height: 220px; }
   .carousel-item img { height: 270px; }
-  .highlight-doodle { width: 76px; max-height: 125px; bottom: -12px; }
-  .doodle-left { left: -10px; }
-  .doodle-right { right: -10px; }
   .gallery-grid { grid-auto-rows: 180px; gap: 15px; }
   .contact-section { min-height: 470px; background-size: auto 100%; }
   .contact-content { padding-top: 55px; }
@@ -326,7 +320,6 @@ a { color: inherit; }
 }
 @media (max-width: 420px) {
   .gallery-grid { grid-auto-rows: 145px; gap: 12px; }
-  .highlight-doodle { width: 58px; }
 }
 
 /* 專案圖片框：圖片與外框維持 4:3 橫式比例，各螢幕尺寸使用相同比例。 */
