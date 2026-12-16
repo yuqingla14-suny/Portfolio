@@ -62,10 +62,10 @@
     {
       "id": "gallery-art-hall",
       "title": "藝術玷堂",
-      "englishTitle": "Art Hall",
+      "englishTitle": "",
       "type": "painting",
       "medium": "水彩、手繪插畫",
-      "description": "以經典藝術作品為靈感，重新描繪美術館裡的人物與雕塑，加入現代角色，呈現幽默的藝術互動。",
+      "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。",
       "videoUrl": "",
       "images": [
         "images/平面創作/藝術玷堂.png"
@@ -86,7 +86,7 @@
     {
       "id": "gallery-grad",
       "title": "畢業歌拍攝",
-      "englishTitle": "Graduation Song Shoot",
+      "englishTitle": "關於我考上陽明交作業大學卻陷入通宵人生這檔事",
       "type": "video",
       "medium": "製片助理、MV製作",
       "description": "我在畢業歌MV劇組中，主要擔任製片助理的角色，協助幕後大小事。",
