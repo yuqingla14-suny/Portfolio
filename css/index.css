@@ -240,7 +240,8 @@ a { color: inherit; }
 @media (max-width: 420px) {
   .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 130px; gap: 7px; }
   .project-image { height: 175px; }
-  .journal-item time { font-size: calc(.67rem + 5px); }
+  .journal-item { grid-template-columns: 60px minmax(0, 1fr) 18px; }
+  .journal-item time { padding: 3px 4px; font-size: .62rem; white-space: nowrap; }
   .journal-copy strong { font-size: calc(.72rem + 5px); }
   .note-grid { gap: 8px; }
   .sticky-note p { font-size: calc(.68rem + 5px); }
