@@ -99,7 +99,7 @@
     const list = document.querySelector('.journal-list');
     if (!list || !Array.isArray(items)) return;
     const articlePages = { bamboo: 'article-bamboo.html', museum: 'article-museum.html', pomelo: 'article-pomelo.html' };
-    list.innerHTML = items.map((item) => `<a class="journal-item" href="${articlePages[item.id] || 'article.html'}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
+    list.innerHTML = items.map((item) => `<a class="journal-item" href="${articlePages[item.id] || `article.html?id=${encodeURIComponent(item.id)}`}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
     const feature = document.querySelector('.journal-feature');
     if (feature) feature.hidden = items.length === 0;
     if (feature && items[0]) {
@@ -158,7 +158,8 @@
   }
   function renderArticlePage(content) {
     if (document.body.dataset.contentPage !== 'article') return;
-    const articleId = document.body.dataset.articleId || new URLSearchParams(location.search).get('id');
+    // 網址的 ?id= 優先，後台新增的文章都共用 article.html；沒有帶 id 時才用頁面預設的那篇。
+    const articleId = new URLSearchParams(location.search).get('id') || document.body.dataset.articleId;
     const item = (content.articles || []).find((article) => article.id === articleId);
     const article = document.querySelector('#managedArticle');
     if (!article) return;
