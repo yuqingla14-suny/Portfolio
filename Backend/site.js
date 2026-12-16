@@ -242,12 +242,11 @@
     renderProjectPage(content);
     renderArticlePage(content);
   }).finally(() => {
-    // projects/view.html 的標題要等內容載入後才知道，所以這頁的瀏覽紀錄在這裡才送出。
-    if (isProjectViewPage) track('page_view', { page_title: document.title, page_location: location.href });
+    // projects/view.html 的標題要等內容載入後才知道，所以這頁的 GA 在標題換好後才啟動。
+    if (typeof window.startAnalytics === 'function') window.startAnalytics();
   });
 
   // Google Analytics 點擊追蹤：用事件委派監聽整頁，後台新增的作品、專案、文章也會自動被記錄。
-  const isProjectViewPage = document.body.dataset.contentPage === 'project' && !document.body.dataset.projectId;
   function track(eventName, params) {
     if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
   }
