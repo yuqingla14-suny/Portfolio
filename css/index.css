@@ -472,6 +472,17 @@ a { color: inherit; }
   .highlight-announcement { margin-top: 18px; padding: 0; }
 }
 
+/* 手機版寬度校正：讓關於我內容回到滿版容器範圍，並依螢幕寬度縮放插圖與標題裝飾。 */
+@media (max-width: 767.98px) {
+  .about-content { width: min(calc(100% + 24px), 1440px); }
+  .portrait-wrap { width: clamp(250px, 78vw, 320px); height: clamp(280px, 82vw, 330px); }
+  .portrait-wrap::before { width: clamp(200px, 58vw, 240px); height: clamp(200px, 58vw, 240px); }
+}
+@media (max-width: 575.98px) {
+  .highlight-heading::before,
+  .highlight-heading::after { width: clamp(28px, 9vw, 44px); }
+}
+
 /* 關於我互動效果：人物照片輕微放大，藥丸標籤浮起並加深陰影。 */
 .portrait-wrap img { transition: scale .28s ease, filter .28s ease; }
 .portrait-label { transition: scale .2s ease, box-shadow .2s ease, filter .2s ease; cursor: default; }
