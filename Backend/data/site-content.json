@@ -25,11 +25,11 @@
   "gallery": [
     {
       "id": "gallery-drama",
-      "title": "劇情片",
-      "englishTitle": "Fiction Film",
+      "title": "Before the Last Note",
+      "englishTitle": "Before the Last Note",
       "type": "video",
       "medium": "劇情短片、影像創作",
-      "description": "以影像敘事呈現劇情作品。點擊影片即可播放。",
+      "description": "即將畢業的五人正要完成畢業前的最後一場表演，曾經的他們可以天真的玩樂團，而如今他們即將面臨不同的人生抉擇。",
       "videoUrl": "https://www.youtube.com/watch?v=bCgb_QluHw4",
       "images": [
         "images/封面/劇情片劇照.jpg"
@@ -85,10 +85,10 @@
     },
     {
       "id": "gallery-grad",
-      "title": "畢業歌拍攝現場",
+      "title": "畢業歌拍攝",
       "englishTitle": "Graduation Song Shoot",
       "type": "video",
-      "medium": "活動攝影、紀實攝影",
+      "medium": "製片助理、MV製作",
       "description": "我在畢業歌MV劇組中，主要擔任製片助理的角色，協助幕後大小事。",
       "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
       "images": [
