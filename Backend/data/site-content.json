@@ -13,7 +13,7 @@
       "見域工作室、山海屯社會企業實習生",
       "跨領域學習者"
     ],
-    "bio": "嗨，我是鈺晴。\n來自台南，目前就讀於國立陽明交通大學百川學士學位學程，主修傳播科技。\n我喜歡探索，也喜歡動手做。\n從影像、文字、設計，到地方議題與數位科技，我總是在不同領域之間尋找有趣的連結。這個網站記錄了我的學習、創作與探索，也整理了我一路累積的作品。希望透過作品，讓你看見我如何觀察、思考，以及想把想法付諸實踐。",
+    "bio": "嗨，我是鈺晴。\n來自台南，目前就讀於國立陽明交通大學百川學士學位學程，主修傳播科技。\n我喜歡嘗試有趣的事情。\n從影像、文字、設計，到地方議題與數位科技，我總是在不同領域之間尋找有趣的連結。這個網站記錄了我的學習、創作與探索，也整理了我一路累積的作品。希望透過作品，讓你看見我如何觀察、思考，以及想把想法付諸實踐。",
     "announcement": "",
     "announcementVisible": true,
     "highlights": [
@@ -41,7 +41,7 @@
       "englishTitle": "Sunini",
       "type": "design",
       "medium": "數位插畫、平面設計",
-      "description": "以繽紛色彩與角色插畫描繪想像中的專屬ai創作助理，盡情揮灑創意想法。",
+      "description": "我喜歡畫畫、貓咪還有各種夢幻的元素，Sunny是我的英文名字，太陽也一直都是我的代表符號。因此，這張圖中，我的AI夥伴是貓咪機器人，它有著代表我的太陽與眼睛，還有揮灑創作的能力，這個功能也象徵它可以帶給我無窮的靈感。 Sunini 是結合Sunny與gemini 所產生的，想營造我們融為一體的感覺。",
       "videoUrl": "",
       "images": [
         "images/平面創作/sunini作品.png"
@@ -55,7 +55,9 @@
       "medium": "日常攝影",
       "description": "從日常場景中收集值得停留的畫面，保存生活裡細微的觀察。",
       "videoUrl": "",
-      "images": []
+      "images": [
+        "images/uploads/1797413242306-f8d2bd73-dd5-DSC00378.JPG"
+      ]
     },
     {
       "id": "gallery-art-hall",
@@ -87,7 +89,7 @@
       "englishTitle": "Graduation Song Shoot",
       "type": "video",
       "medium": "活動攝影、紀實攝影",
-      "description": "記錄畢業歌曲影像拍攝時的戶外場景與團隊工作。",
+      "description": "我在畢業歌MV劇組中，主要擔任製片助理的角色，協助幕後大小事。",
       "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
       "images": [
         "images/封面/畢業歌照片.JPG"
@@ -99,7 +101,7 @@
       "englishTitle": "Documentary Award",
       "type": "video",
       "medium": "紀錄片、客家、水",
-      "description": "記錄紀錄片作品獲獎時刻，保存創作歷程中的重要回憶。",
+      "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
       "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
       "images": [
         "images/uploads/1796009045914-67d8f620-682-----------.jpg"
@@ -111,7 +113,7 @@
       "englishTitle": "Parallel Universe Fantasies",
       "type": "design",
       "medium": "ps",
-      "description": "",
+      "description": "這張照片是我高中畢業照的其中一張。那時的我，正站在人生的分水嶺，準備揮別成堆的書海與熟悉的舒適圈。面對將要獨自踏上的未知旅途，我的心中有無窮的想像。我以此情感為基調，畫面中的我輕閉雙眼，手中的時空瓶是封存夢想的容器。當閉上眼的那刻，意識與瓶中的光芒交會，想像中的平行世界便隨之發散、渲染整個天空。",
       "videoUrl": "",
       "images": [
         "images/uploads/1796007723238-e7a206b6-356-----_0416--.png"
