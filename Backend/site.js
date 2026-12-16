@@ -241,5 +241,42 @@
     renderArticles(content.articles || []);
     renderProjectPage(content);
     renderArticlePage(content);
+  }).finally(() => {
+    // projects/view.html 的標題要等內容載入後才知道，所以這頁的瀏覽紀錄在這裡才送出。
+    if (isProjectViewPage) track('page_view', { page_title: document.title, page_location: location.href });
+  });
+
+  // Google Analytics 點擊追蹤：用事件委派監聽整頁，後台新增的作品、專案、文章也會自動被記錄。
+  const isProjectViewPage = document.body.dataset.contentPage === 'project' && !document.body.dataset.projectId;
+  function track(eventName, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+  }
+  const contactMethod = (href) => {
+    if (/^mailto:/i.test(href)) return 'email';
+    if (/^https?:\/\/([^/]+\.)?(lin\.ee|line\.me)\//i.test(href)) return 'line';
+    if (/^https?:\/\/([^/]+\.)?instagram\.com\//i.test(href)) return 'instagram';
+    if (/^https?:\/\/(forms\.gle\/|docs\.google\.com\/forms\/)/i.test(href)) return 'form';
+    return '';
+  };
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    const artwork = link.closest('.gallery-photo');
+    if (artwork) {
+      track('select_artwork', { item_title: artwork.dataset.artworkTitle || '', item_type: categoryNames[artwork.dataset.category] || artwork.dataset.category || '' });
+      return;
+    }
+    const projectCard = link.closest('.project-card');
+    if (projectCard) {
+      track('select_project', { item_title: projectCard.querySelector('h3')?.textContent.trim() || '', link_type: link.target === '_blank' ? '外部連結' : '專案頁' });
+      return;
+    }
+    const article = link.closest('.journal-item');
+    if (article) {
+      track('select_article', { item_title: article.querySelector('.journal-copy strong')?.textContent.trim() || '' });
+      return;
+    }
+    const method = contactMethod(link.getAttribute('href') || '');
+    if (method) track('contact_click', { contact_method: method });
   });
 })();
