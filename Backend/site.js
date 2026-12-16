@@ -103,11 +103,12 @@
     const feature = document.querySelector('.journal-feature');
     if (feature) feature.hidden = items.length === 0;
     if (feature && items[0]) {
-      const legacyImages = items[0].images?.length
-        ? items[0].images
-        : (items[0].image ? [items[0].image] : []);
-      const sectionImages = (items[0].sections || []).flatMap((section) => section.images || []);
-      const images = [...new Set([...legacyImages, ...sectionImages])];
+      const latestArticle = items[0];
+      const images = [...new Set([
+        ...(Array.isArray(latestArticle.images) ? latestArticle.images : []),
+        ...(latestArticle.image ? [latestArticle.image] : []),
+        ...(latestArticle.sections || []).flatMap((section) => Array.isArray(section.images) ? section.images : [])
+      ].filter(Boolean))];
       for (let index = images.length - 1; index > 0; index -= 1) {
         const randomIndex = Math.floor(Math.random() * (index + 1));
         [images[index], images[randomIndex]] = [images[randomIndex], images[index]];
@@ -118,13 +119,13 @@
         feature.hidden = images.length === 0;
         slides.replaceChildren(...images.map((src, index) => {
           const image = document.createElement('img');
-          image.src = asset(src); image.alt = `${items[0].title} 採訪花絮 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
+          image.src = asset(src); image.alt = `${latestArticle.title} 採訪花絮照 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
           image.hidden = index !== 0;
           return image;
         }));
         if (dots) dots.replaceChildren(...images.map((_, index) => {
           const dot = document.createElement('button');
-          dot.type = 'button'; dot.className = 'journal-feature-dot'; dot.setAttribute('aria-label', `顯示第 ${index + 1} 張採訪花絮`);
+          dot.type = 'button'; dot.className = 'journal-feature-dot'; dot.setAttribute('aria-label', `顯示第 ${index + 1} 張採訪花絮照`);
           dot.setAttribute('aria-current', String(index === 0));
           dot.addEventListener('click', () => showSlide(index));
           return dot;
