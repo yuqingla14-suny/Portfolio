@@ -583,6 +583,14 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 /* 圖片載入前的淡色佔位，避免出現空白區塊。 */
 .project-image, #highlightsCarousel .carousel-item, .journal-feature-slides { background-color: #f1ecf4; }
 
+/* 關於我與近期亮點：縮短區塊間距，降低中英文標題尺寸。 */
+.about-content { margin-bottom: 32px; }
+.highlights { margin-top: 20px; }
+.highlight-heading h2 { font-size: 28px; }
+.highlight-heading h2,
+.highlight-heading .section-subtitle { color: #ffca47; }
+.highlight-heading .section-subtitle { font-size: 14px; font-weight: 400; }
+
 /* 輪播說明：維持原本固定圖片高度，文字疊在照片底部。 */
 #highlightsCarousel .carousel-item { position: relative; }
 #highlightsCarousel .highlight-image-caption { position: absolute; inset: auto 0 0; margin: 0; padding: 36px 24px 18px; background: linear-gradient(transparent, rgba(25, 38, 57, .78)); color: #fff; font-size: clamp(.9rem, 1.35vw, 1.08rem); font-weight: 600; line-height: 1.65; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
