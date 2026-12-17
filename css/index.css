@@ -478,7 +478,7 @@ a { color: inherit; }
 
 /* 手機版寬度校正：讓關於我內容回到滿版容器範圍，並依螢幕寬度縮放插圖與標題裝飾。 */
 @media (max-width: 767.98px) {
-  .about-content { width: min(calc(100% + 24px), 1440px); }
+  .about-content { width: auto; }
   .portrait-wrap { width: clamp(250px, 78vw, 320px); height: clamp(280px, 82vw, 330px); }
   .portrait-wrap::before { width: clamp(200px, 58vw, 240px); height: clamp(200px, 58vw, 240px); }
   .site-header .navbar-brand { margin-left: 8px; }
