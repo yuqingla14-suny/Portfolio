@@ -259,6 +259,34 @@ function base64FromBytes(bytes) {
   }
   return btoa(binary);
 }
+// 上傳前在瀏覽器壓縮：長邊縮到 2000px、轉 WebP（不支援時 JPG 改用 JPG 壓縮），GIF 保留動畫不處理。
+const MAX_IMAGE_EDGE = 2000;
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+async function compressImage(file) {
+  if (file.type === 'image/gif') return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    let blob = await canvasToBlob(canvas, 'image/webp', 0.8);
+    if (blob?.type !== 'image/webp') blob = file.type === 'image/jpeg' ? await canvasToBlob(canvas, 'image/jpeg', 0.82) : null;
+    if (!blob || blob.size >= file.size) return file;
+    const extension = blob.type === 'image/webp' ? '.webp' : '.jpg';
+    return new File([blob], file.name.replace(/\.[^.]*$/, '') + extension, { type: blob.type });
+  } catch {
+    return file;
+  }
+}
+async function compressImages(fileList) {
+  setStatus('正在壓縮圖片…');
+  return Promise.all([...fileList].map(compressImage));
+}
 async function githubWriteFile(filePath, contentBase64, message) {
   let sha;
   try { sha = (await githubReadFile(filePath)).sha; }
@@ -480,14 +508,15 @@ document.addEventListener('change', async (event) => {
     if (!sectionInput.files.length) return;
     const section = sectionInput.closest('[data-article-section]');
     const imageTools = section.querySelector('[data-section-images]');
-    const form = new FormData();
-    [...sectionInput.files].forEach((file) => form.append('images', file));
     sectionInput.disabled = true;
     try {
+      const files = await compressImages(sectionInput.files);
+      const form = new FormData();
+      files.forEach((file) => form.append('images', file));
       let uploadedFiles;
       if (githubMode) {
         uploadedFiles = [];
-        for (const file of [...sectionInput.files]) {
+        for (const file of files) {
           const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 12)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`;
           const bytes = new Uint8Array(await file.arrayBuffer());
           await githubWriteFile(`images/uploads/${fileName}`, base64FromBytes(bytes), `上傳文章段落圖片 ${fileName}`);
@@ -510,14 +539,15 @@ document.addEventListener('change', async (event) => {
   if (!input) return;
   if (!input.files.length) return;
   const card = input.closest('.editor-card') || input.closest('[data-image-owner]');
-  const form = new FormData();
-  [...input.files].forEach((file) => form.append('images', file));
   input.disabled = true;
   try {
+    const files = await compressImages(input.files);
+    const form = new FormData();
+    files.forEach((file) => form.append('images', file));
     let uploadedFiles;
     if (githubMode) {
       uploadedFiles = [];
-      for (const file of [...input.files]) {
+      for (const file of files) {
         const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 12)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`;
         const bytes = new Uint8Array(await file.arrayBuffer());
         await githubWriteFile(`images/uploads/${fileName}`, base64FromBytes(bytes), `上傳作品圖片 ${fileName}`);
