@@ -1,11 +1,11 @@
 /* 色彩、字體與頁面捲動設定：集中管理全站共用的設計變數。 */
 :root {
-  --pink: #fff4f7;
+  --pink: #ffecec;
   --pink-strong: #ffabd2;
   --blue: #6798d8;
   --blue-soft: #c2e0ff;
   --yellow: #fff65b;
-  --green-paper: #fcffe9;
+  --green-paper: #fffcec;
   --ink: #5782c3;
   --font-round: "Baloo 2", "Noto Sans TC", sans-serif;
   --font-body: "Noto Sans TC", sans-serif;
@@ -23,7 +23,7 @@ html { overflow-x: clip; }
 body { margin: 0; color: var(--ink); background: var(--pink); font-family: var(--font-body); line-height: 1.7; }
 a { color: inherit; }
 /* 頂部導覽：設定固定頁首、品牌名稱、導覽連結與手機選單按鈕。 */
-.site-header { background: rgba(255, 244, 247, .96); }
+.site-header { background: rgba(255, 236, 236, .96); }
 .navbar { min-height: 50px; padding-top: .25rem; padding-bottom: .25rem; }
 .navbar-brand { color: var(--blue); font: 800 calc(1rem + 3px)/1 var(--font-round); }
 .navbar-brand:hover { color: var(--blue); }
@@ -104,7 +104,7 @@ a { color: inherit; }
 .artwork-modal { overflow: hidden; border: 2px solid var(--pink-strong); border-radius: 24px; background: var(--pink); }
 #galleryArtworkModal .modal-dialog { width: fit-content; max-width: calc(100vw - 2rem); }
 .artwork-modal-layout { display: flex; width: fit-content; max-width: calc(100vw - 2rem); align-items: stretch; }
-.artwork-modal-image-wrap { display: grid; flex: 0 1 auto; width: fit-content; min-width: 0; padding: 18px; place-items: center; background: #fcffe9; }
+.artwork-modal-image-wrap { display: grid; flex: 0 1 auto; width: fit-content; min-width: 0; padding: 18px; place-items: center; background: var(--green-paper); }
 .artwork-modal-image { display: block; width: auto; height: auto; max-width: min(64vw, 850px); max-height: 78vh; object-fit: contain; border-radius: 12px; }
 .artwork-modal-video { display: block; width: min(64vw, 850px); height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #17212d; }
 .artwork-modal-image[hidden], .artwork-modal-video[hidden] { display: none !important; }
@@ -361,7 +361,7 @@ a { color: inherit; }
 
 /* 專案案例資訊：輪播照片置頂，下方左側列出作品資料、右側呈現介紹文字。 */
 .project-carousel { max-width: none; margin: 0; }
-.project-carousel .carousel-inner { border: 2px solid #f3b6dd; border-radius: 22px; background: #fcffe9; }
+.project-carousel .carousel-inner { border: 2px solid #f3b6dd; border-radius: 22px; background: var(--green-paper); }
 .project-carousel .carousel-item { height: clamp(260px, 48vw, 560px); }
 .project-carousel .carousel-item img { width: 100%; height: 100%; object-fit: contain; }
 .project-carousel .carousel-control-prev,
@@ -392,7 +392,7 @@ a { color: inherit; }
 }
 
 /* 案例照片框：依參考畫面統一橫式比例，移除粉色描邊並以裁切填滿。 */
-.project-carousel .carousel-inner { aspect-ratio: 16 / 9; overflow: hidden; border: 0; border-radius: 20px; background: #fcffe9; }
+.project-carousel .carousel-inner { aspect-ratio: 16 / 9; overflow: hidden; border: 0; border-radius: 20px; background: var(--green-paper); }
 .project-carousel .carousel-item { height: 100%; aspect-ratio: 16 / 9; }
 .project-carousel .carousel-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .project-carousel .carousel-control-prev,
