@@ -21,3 +21,6 @@ $$;
 
 revoke all on function public.delete_guestbook_note(bigint, text) from public, anon, authenticated;
 grant execute on function public.delete_guestbook_note(bigint, text) to anon, authenticated;
+
+-- 讓 PostgREST 重新讀取資料表欄位，避免新增請求因舊 schema cache 回傳 PGRST204。
+notify pgrst, 'reload schema';

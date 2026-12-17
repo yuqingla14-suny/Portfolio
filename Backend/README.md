@@ -32,7 +32,7 @@ GitHub Pages 只提供靜態檔案，因此遠端後台透過 GitHub API 提交�
 首頁的留言便利貼存放在 [Supabase](https://supabase.com)（免費方案即可），所有訪客看到同一面牆。GitHub Pages 無法執行 Node 伺服器，`server.mjs` 又只在本機運作，所以留言改由 Supabase 保存。
 
 1. 到 Supabase 建立一個新專案。
-2. 打開專案的 **SQL Editor**，貼上 `Backend/guestbook.sql` 全部內容並執行。這會建立 `guestbook_notes` 資料表與權限規則。新留言附有只保存在張貼者瀏覽器的刪除憑證；訪客不能刪除其他人的留言。若資料表已經存在，請另外執行 `Backend/guestbook-owner-delete.sql`，為既有留言表加入此功能。
+2. 打開專案的 **SQL Editor**，貼上 `Backend/guestbook.sql` 全部內容並執行。這會建立 `guestbook_notes` 資料表與權限規則。新留言附有只保存在張貼者瀏覽器的刪除憑證；訪客不能刪除其他人的留言。若資料表已經存在，請另外執行 `Backend/guestbook-owner-delete.sql`，為既有留言表加入此功能並重新載入 API schema cache（修復 `PGRST204`）。
 3. 到 **Project Settings → API**，複製 `Project URL` 和 `anon public` key，填進 `Backend/guestbook.js` 最上方的 `GUESTBOOK_CONFIG`。anon key 本來就是設計給前端公開使用的；真正的權限由 RLS 規則控管。**千萬不要填 `service_role` key。**
 4. 提交並推送到 GitHub，部署完成後留言牆就會共享。
 
