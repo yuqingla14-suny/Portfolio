@@ -320,7 +320,7 @@
       const nav = document.querySelector('#siteNav');
       if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
     }));
-    // 關於我在 Bootstrap lg 以下會由左右並排改成上下排列，因此兩個進場動畫改為彈跳。
+    // 關於我在 Bootstrap lg 以下會由左右並排改成上下排列，因此兩個進場動畫改為淡入。
     const aboutMotionQuery = window.matchMedia('(max-width: 991.98px)');
     const aboutMotionElements = [...document.querySelectorAll('.about-section [data-scroll-animate]')].map((element) => ({
       element,
@@ -328,10 +328,10 @@
     }));
     const updateAboutMotion = (isStacked) => {
       aboutMotionElements.forEach(({ element, desktopAnimation }) => {
-        const animation = isStacked ? 'animate__bounce' : desktopAnimation;
+        const animation = isStacked ? 'animate__fadeIn' : desktopAnimation;
         element.dataset.scrollAnimate = animation;
         if (element.classList.contains('animate__animated')) {
-          element.classList.remove('animate__zoomInLeft', 'animate__zoomInRight', 'animate__bounce');
+          element.classList.remove('animate__zoomInLeft', 'animate__zoomInRight', 'animate__bounce', 'animate__fadeIn');
           element.classList.add(animation);
         }
       });
