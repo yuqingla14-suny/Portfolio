@@ -32,13 +32,13 @@ GitHub Pages 只提供靜態檔案，因此遠端後台透過 GitHub API 提交�
 首頁的留言便利貼存放在 [Supabase](https://supabase.com)（免費方案即可），所有訪客看到同一面牆。GitHub Pages 無法執行 Node 伺服器，`server.mjs` 又只在本機運作，所以留言改由 Supabase 保存。
 
 1. 到 Supabase 建立一個新專案。
-2. 打開專案的 **SQL Editor**，貼上 `Backend/guestbook.sql` 全部內容並執行。這會建立 `guestbook_notes` 資料表與權限規則：訪客只能讀取、新增留言，不能修改或刪除。
+2. 打開專案的 **SQL Editor**，貼上 `Backend/guestbook.sql` 全部內容並執行。這會建立 `guestbook_notes` 資料表與權限規則。新留言附有只保存在張貼者瀏覽器的刪除憑證；訪客不能刪除其他人的留言。若資料表已經存在，請另外執行 `Backend/guestbook-owner-delete.sql`，為既有留言表加入此功能。
 3. 到 **Project Settings → API**，複製 `Project URL` 和 `anon public` key，填進 `Backend/guestbook.js` 最上方的 `GUESTBOOK_CONFIG`。anon key 本來就是設計給前端公開使用的；真正的權限由 RLS 規則控管。**千萬不要填 `service_role` key。**
 4. 提交並推送到 GitHub，部署完成後留言牆就會共享。
 
 5. **防洗版**：再到 SQL Editor 執行 `Backend/guestbook-rate-limit.sql`。同一位訪客 10 分鐘內最多 3 則、全站 10 分鐘內最多 30 則，超過時資料庫會拒絕。訪客 IP 只以加鹽雜湊保存。想調整次數，修改檔案中的 `3`、`30` 和 `10 minutes` 後重新執行即可。
 
-管理留言：請依照下方「後台管理留言」設定，登入作品集後台即可隱藏、恢復顯示或永久刪除留言。首頁只顯示最新 6 則。
+管理留言：留言者可在張貼留言的同一瀏覽器刪除自己的新留言；清除瀏覽器資料後，該留言的刪除憑證也會消失。既有留言沒有個人刪除憑證，請依照下方「後台管理留言」設定，由管理者刪除。首頁預覽最新 6 則，更多留言可展開。
 
 在 `GUESTBOOK_CONFIG` 還沒填寫之前，留言牆會暫時退回瀏覽器 localStorage，只有留言者自己看得到。
 

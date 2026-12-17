@@ -219,7 +219,7 @@
           <span class="section-tag">05 · Guestbook</span>
           <h2 class="section-title">留言便利貼</h2>
           <p class="section-subtitle">Leave a Sticky Note</p>
-          <p class="guest-intro">隨意留下你的想法或想說的話，我會把它貼在這面牆上。</p>
+          <p class="guest-intro">隨意留下你的想法或想說的話，我會把它貼在這面牆上；新留言可在張貼的瀏覽器自行刪除。</p>
         </div>
         <div class="guest-wall">
           <form id="guestForm" class="note-form">
@@ -233,6 +233,7 @@
           </form>
           <div class="note-grid" id="guestNotes" aria-live="polite">
           </div>
+          <button class="guestbook-expand" id="guestNotesExpand" type="button" aria-controls="guestNotes" aria-expanded="false" hidden>展開更多留言</button>
         </div>
       </div>
     </section>
