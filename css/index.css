@@ -12,6 +12,11 @@
   scroll-behavior: smooth;
   scroll-padding-top: 64px;
 }
+/* 限制整頁只能垂直捲動；clip 不建立新的捲動容器，不影響 sticky 導覽列。 */
+html { overflow-x: clip; }
+@supports not (overflow-x: clip) {
+  html { overflow-x: hidden; }
+}
 
 /* 全站基礎：統一盒模型、文字顏色、背景與內文字體。 */
 * { box-sizing: border-box; }
@@ -345,6 +350,14 @@ a { color: inherit; }
 .project-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* 專案卡片間距：只增加欄位間的空隙，保持最左與最右邊界不變。 */
 .project-grid { --bs-gutter-x: 2.5rem; }
+@media (max-width: 767.98px) {
+  /* 手機縮小 Bootstrap row 的負邊距，避免專案格線撐出視窗。 */
+  .project-grid { --bs-gutter-x: 1rem; }
+}
+@media (min-width: 768px) and (max-width: 1343.98px) {
+  /* 平板至窄桌機取消關於我列的外擴寬度，避免超出頁面。 */
+  .about-content { width: 100%; }
+}
 
 /* 專案案例資訊：輪播照片置頂，下方左側列出作品資料、右側呈現介紹文字。 */
 .project-carousel { max-width: none; margin: 0; }
