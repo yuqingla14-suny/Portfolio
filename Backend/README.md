@@ -38,6 +38,16 @@ GitHub Pages 只提供靜態檔案，因此遠端後台透過 GitHub API 提交�
 
 5. **防洗版**：再到 SQL Editor 執行 `Backend/guestbook-rate-limit.sql`。同一位訪客 10 分鐘內最多 3 則、全站 10 分鐘內最多 30 則，超過時資料庫會拒絕。訪客 IP 只以加鹽雜湊保存。想調整次數，修改檔案中的 `3`、`30` 和 `10 minutes` 後重新執行即可。
 
-管理留言：在 Supabase 的 **Table Editor → guestbook_notes** 直接刪除該列，或把 `hidden` 勾成 `true` 先隱藏。首頁只顯示最新 6 則。
+管理留言：請依照下方「後台管理留言」設定，登入作品集後台即可隱藏、恢復顯示或永久刪除留言。首頁只顯示最新 6 則。
 
 在 `GUESTBOOK_CONFIG` 還沒填寫之前，留言牆會暫時退回瀏覽器 localStorage，只有留言者自己看得到。
+
+### 後台管理留言
+
+留言資料庫和作品集後台分開，因此要在 Supabase 設定一次受管理密鑰保護的管理 API：
+
+1. 在 Supabase **SQL Editor** 執行 `Backend/guestbook-admin.sql`。這會刪除內容完全符合「留言牆連線測試」的留言，並產生一組管理密鑰，請先複製保存。
+2. 將 SQL 檔最後的 `PASTE_GENERATED_TOKEN_HERE` 換成剛才的密鑰，取消最後三行註解，**只選取並執行最後的 `insert` 陳述式**，將密鑰雜湊存進私有資料表。不要重新執行產生 token 的查詢。
+3. 進入作品集後台的「留言便利貼」，貼上管理密鑰並載入留言。密鑰只存在目前分頁的 `sessionStorage`；關閉分頁或按「清除密鑰」即可清除。
+
+管理功能可隱藏留言、恢復顯示或永久刪除。不要把管理密鑰放進網站程式碼或提交到 Git；若密鑰外洩，請在 SQL Editor 重新產生並更新私有設定表中的雜湊。

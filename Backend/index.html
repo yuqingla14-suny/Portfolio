@@ -38,7 +38,7 @@
       </section>
       <p class="notice" id="statusMessage" aria-live="polite"></p>
       <nav class="admin-tabs" aria-label="後台功能區塊">
-        <a href="#aboutEditor">關於我</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a>
+        <a href="#aboutEditor">關於我</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a><a href="#guestbookEditor">留言便利貼</a>
       </nav>
       <section class="panel editor-section" id="aboutEditor"><div class="section-heading"><div><p class="eyebrow">ABOUT ME</p><h2>關於我</h2></div></div>
         <div class="form-grid">
@@ -58,6 +58,12 @@
       <section class="panel editor-section" id="galleryEditor"><div class="section-heading"><div><p class="eyebrow">FEATURED GALLERY</p><h2>精選作品</h2><p class="muted">可選影片、照片、平面設計或繪畫；每件作品可上傳多張圖片。</p></div><button class="button secondary" data-add="gallery" type="button">＋ 新增作品</button></div><div class="card-list" id="galleryCards"></div></section>
       <section class="panel editor-section" id="projectEditor"><div class="section-heading"><div><p class="eyebrow">SELECTED PROJECTS</p><h2>專案作品</h2><p class="muted">目前網站上的專案都已列在下方；新增多張圖片會在案例頁以輪播呈現。</p></div><button class="button secondary" data-add="projects" type="button">＋ 新增專案</button></div><div class="card-list" id="projectCards"></div></section>
       <section class="panel editor-section" id="articleEditor"><div class="section-heading"><div><p class="eyebrow">JOURNAL</p><h2>文章上傳</h2><p class="muted">填寫標題、內文與圖片，儲存後會出現在網站文章列表。第一篇文章的圖片也會同步更新首頁「最新文章」輪播。</p></div><button class="button secondary" data-add="articles" type="button">＋ 新增文章</button></div><div class="card-list" id="articleCards"></div></section>
+      <section class="panel editor-section" id="guestbookEditor">
+        <div class="section-heading"><div><p class="eyebrow">GUESTBOOK</p><h2>管理留言便利貼</h2><p class="muted">可隱藏不想公開的留言、恢復顯示，或永久刪除測試留言。</p></div><button class="button secondary" id="refreshGuestbookButton" type="button">重新載入留言</button></div>
+        <div class="guestbook-admin-connect"><label>留言管理密鑰<input id="guestbookAdminToken" type="password" autocomplete="off" placeholder="輸入 Supabase 管理密鑰"></label><button class="button primary" id="loadGuestbookButton" type="button">載入留言</button><button class="button light" id="clearGuestbookTokenButton" type="button">清除密鑰</button></div>
+        <p class="muted" id="guestbookAdminStatus" role="status">請先在 Supabase 完成管理功能設定，再輸入密鑰載入留言。</p>
+        <div id="guestbookAdminList" class="guestbook-admin-list"></div>
+      </section>
       <footer class="admin-footer">© 2026 sunny的作品集 · 內容儲存在此網站專案資料夾中</footer>
     </div>
   </main>

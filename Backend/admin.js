@@ -12,6 +12,9 @@ const REPOSITORY_NAME = 'Portfolio';
 const REPOSITORY_BRANCH = 'main';
 const CONTENT_PATH = 'Backend/data/site-content.json';
 const GITHUB_TOKEN_KEY = 'sunny-portfolio-github-token';
+const GUESTBOOK_ADMIN_TOKEN_KEY = 'sunny-guestbook-admin-token';
+const GUESTBOOK_SUPABASE_URL = 'https://ekhvwigfbfxcgvaaxxdu.supabase.co';
+const GUESTBOOK_SUPABASE_KEY = 'sb_publishable_K2V6hWR0gHlQoJQHDUVsuw_XWKYJXRF';
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -30,6 +33,74 @@ function field(label, name, value, options = {}) {
 }
 function imageList(images = []) {
   return `<ul class="image-list">${images.map((src, index) => `<li class="image-item"><img src="../${escapeHtml(src)}" alt="已上傳的作品圖片"><button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button></li>`).join('')}</ul>`;
+}
+function guestbookAdminHeaders() {
+  return {
+    apikey: GUESTBOOK_SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    ...(GUESTBOOK_SUPABASE_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${GUESTBOOK_SUPABASE_KEY}` } : {})
+  };
+}
+async function guestbookAdminRpc(functionName, body) {
+  const response = await fetch(`${GUESTBOOK_SUPABASE_URL}/rest/v1/rpc/${functionName}`, {
+    method: 'POST', headers: guestbookAdminHeaders(), body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || `留言管理失敗（${response.status}）。`);
+  return result;
+}
+function renderGuestbookAdminNotes(notes) {
+  const holder = $('#guestbookAdminList');
+  holder.replaceChildren();
+  if (!notes.length) {
+    holder.innerHTML = '<p class="muted">目前沒有留言。</p>';
+    return;
+  }
+  const dateFormat = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' });
+  notes.forEach((note) => {
+    const item = document.createElement('article');
+    item.className = `guestbook-admin-item${note.hidden ? ' is-hidden' : ''}`;
+    const copy = document.createElement('div');
+    copy.className = 'guestbook-admin-copy';
+    const message = document.createElement('p');
+    message.textContent = note.message;
+    const metadata = document.createElement('small');
+    metadata.textContent = `— ${note.name || '訪客'} · ${dateFormat.format(new Date(note.created_at))} · ${note.hidden ? '已隱藏' : '公開顯示'}`;
+    copy.append(message, metadata);
+    const actions = document.createElement('div');
+    actions.className = 'guestbook-admin-actions';
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'button secondary';
+    toggle.dataset.guestbookAction = note.hidden ? 'show' : 'hide';
+    toggle.dataset.noteId = note.id;
+    toggle.textContent = note.hidden ? '恢復顯示' : '隱藏';
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'button danger';
+    remove.dataset.guestbookAction = 'delete';
+    remove.dataset.noteId = note.id;
+    remove.textContent = '永久刪除';
+    actions.append(toggle, remove);
+    item.append(copy, actions);
+    holder.append(item);
+  });
+}
+async function loadGuestbookAdminNotes() {
+  const token = $('#guestbookAdminToken').value.trim() || sessionStorage.getItem(GUESTBOOK_ADMIN_TOKEN_KEY) || '';
+  const status = $('#guestbookAdminStatus');
+  if (!token) { status.textContent = '請輸入留言管理密鑰。'; return; }
+  status.textContent = '正在載入留言…';
+  try {
+    const notes = await guestbookAdminRpc('admin_list_guestbook', { p_token: token });
+    if (!Array.isArray(notes)) throw new Error('留言管理 API 回傳格式錯誤。');
+    sessionStorage.setItem(GUESTBOOK_ADMIN_TOKEN_KEY, token);
+    $('#guestbookAdminToken').value = token;
+    renderGuestbookAdminNotes(notes);
+    status.textContent = `已載入 ${notes.length} 則留言。`;
+  } catch (error) {
+    status.textContent = error.message.includes('管理密鑰錯誤')
+      ? '管理密鑰錯誤，請確認已完成 Supabase 管理設定。'
+      : error.message;
+  }
 }
 function sectionImageList(images = []) {
   return `<ul class="article-section-image-list" data-section-image-list>${images.map((src, index) => `<li class="article-section-image-item" draggable="true" data-image-src="${escapeHtml(src)}" data-section-image="${index}" title="拖曳可移動或排序圖片"><img src="../${escapeHtml(src)}" alt="段落圖片 ${index + 1}"><button type="button" data-remove-section-image="${index}" aria-label="移除此段落圖片">×</button></li>`).join('')}</ul>`;
@@ -310,6 +381,33 @@ $('#saveButton').addEventListener('click', async () => {
     }
   } catch (error) { setStatus(error.message, true); }
   finally { button.disabled = false; button.textContent = githubMode ? '提交更新到 GitHub' : '儲存並更新網站'; }
+});
+
+$('#loadGuestbookButton').addEventListener('click', loadGuestbookAdminNotes);
+$('#refreshGuestbookButton').addEventListener('click', loadGuestbookAdminNotes);
+$('#guestbookAdminToken').value = sessionStorage.getItem(GUESTBOOK_ADMIN_TOKEN_KEY) || '';
+$('#clearGuestbookTokenButton').addEventListener('click', () => {
+  sessionStorage.removeItem(GUESTBOOK_ADMIN_TOKEN_KEY);
+  $('#guestbookAdminToken').value = '';
+  $('#guestbookAdminList').replaceChildren();
+  $('#guestbookAdminStatus').textContent = '已清除本分頁的留言管理密鑰。';
+});
+$('#guestbookAdminList').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-guestbook-action]');
+  if (!button) return;
+  const action = button.dataset.guestbookAction;
+  if (action === 'delete' && !window.confirm('確定要永久刪除這則留言嗎？此操作無法復原。')) return;
+  const token = $('#guestbookAdminToken').value.trim() || sessionStorage.getItem(GUESTBOOK_ADMIN_TOKEN_KEY) || '';
+  const status = $('#guestbookAdminStatus');
+  button.disabled = true;
+  status.textContent = action === 'delete' ? '正在刪除留言…' : '正在更新留言顯示狀態…';
+  try {
+    await guestbookAdminRpc('admin_manage_guestbook', { p_token: token, p_note_id: Number(button.dataset.noteId), p_action: action });
+    await loadGuestbookAdminNotes();
+  } catch (error) {
+    status.textContent = error.message;
+    button.disabled = false;
+  }
 });
 
 $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
