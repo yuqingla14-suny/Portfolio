@@ -26,3 +26,16 @@ node Backend/server.mjs
 內容儲存在 `Backend/data/site-content.json`，上傳圖片存在 `images/uploads/`。本機伺服器只監聽 `127.0.0.1`，不會直接暴露到外部網路。圖片限制為 JPG、PNG、WEBP、GIF，單張上限 15MB。
 
 GitHub Pages 只提供靜態檔案，因此遠端後台透過 GitHub API 提交網站資料，並不在 Pages 上執行 Node 伺服器。若選擇本機模式，變更需由使用者另外推送到 GitHub。
+
+## 留言便利貼（共享留言牆）
+
+首頁的留言便利貼存放在 [Supabase](https://supabase.com)（免費方案即可），所有訪客看到同一面牆。GitHub Pages 無法執行 Node 伺服器，`server.mjs` 又只在本機運作，所以留言改由 Supabase 保存。
+
+1. 到 Supabase 建立一個新專案。
+2. 打開專案的 **SQL Editor**，貼上 `Backend/guestbook.sql` 全部內容並執行。這會建立 `guestbook_notes` 資料表與權限規則：訪客只能讀取、新增留言，不能修改或刪除。
+3. 到 **Project Settings → API**，複製 `Project URL` 和 `anon public` key，填進 `Backend/guestbook.js` 最上方的 `GUESTBOOK_CONFIG`。anon key 本來就是設計給前端公開使用的；真正的權限由 RLS 規則控管。**千萬不要填 `service_role` key。**
+4. 提交並推送到 GitHub，部署完成後留言牆就會共享。
+
+管理留言：在 Supabase 的 **Table Editor → guestbook_notes** 直接刪除該列，或把 `hidden` 勾成 `true` 先隱藏。首頁只顯示最新 6 則。
+
+在 `GUESTBOOK_CONFIG` 還沒填寫之前，留言牆會暫時退回瀏覽器 localStorage，只有留言者自己看得到。

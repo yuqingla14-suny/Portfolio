@@ -212,7 +212,7 @@
       </div>
     </section>
 
-    <!-- 留言便利貼：收集訪客留言，並以瀏覽器 localStorage 儲存與顯示。 -->
+    <!-- 留言便利貼：收集訪客留言，存放在 Supabase，所有訪客共用同一面留言牆（Backend/guestbook.js）。 -->
     <section class="guestbook-section section-pad" id="guestbook">
       <div class="container">
         <div class="section-head">
@@ -268,7 +268,7 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- 頁面互動：處理留言計數、儲存、重繪，以及手機導覽選單收合。 -->
+  <!-- 頁面互動：處理作品分類、作品放大視窗，以及手機導覽選單收合。 -->
   <script>
     // 影像分類：載入時隨機顯示三張作品，點選分類後顯示該類別全部作品。
     const galleryFilters = document.querySelectorAll('[data-gallery-filter]');
@@ -314,48 +314,6 @@
     });
     artworkModal.addEventListener('hidden.bs.modal', () => artworkModal.querySelector('.artwork-modal-video').removeAttribute('src'));
 
-    // 留言元件：取得表單、文字計數、留言牆與狀態提示元素。
-    const messageInput = document.querySelector('#guestMessage');
-    const characterCount = document.querySelector('#characterCount');
-    const guestNotes = document.querySelector('#guestNotes');
-    const guestForm = document.querySelector('#guestForm');
-    const formStatus = document.querySelector('#formStatus');
-    // 留言資料：使用新版儲存名稱，留言卡片採用循環色彩。
-    localStorage.removeItem('yuqing-portfolio-sticky-notes');
-    const storageKey = 'yuqing-portfolio-sticky-notes-v2';
-    const colors = ['note-yellow', 'note-pink', 'note-blue', 'note-green', 'note-orange', 'note-lilac'];
-
-    // 留言牆繪製：讀取本機留言並建立最多六張便利貼。
-    function renderNotes() {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      guestNotes.replaceChildren();
-      saved.slice(0, 6).forEach((note, index) => {
-        const card = document.createElement('article');
-        card.className = `sticky-note ${colors[index % colors.length]}`;
-        const message = document.createElement('p');
-        message.textContent = note.message;
-        const author = document.createElement('span');
-        author.textContent = `— ${note.name || '訪客'}`;
-        card.append(message, author);
-        guestNotes.prepend(card);
-      });
-    }
-    // 輸入與送出：即時更新字數，驗證內容後儲存留言並更新畫面。
-    messageInput.addEventListener('input', () => { characterCount.textContent = `${messageInput.value.length} / 160`; });
-    guestForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const message = messageInput.value.trim();
-      if (!message) return;
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        saved.unshift({ name: document.querySelector('#guestName').value.trim(), message });
-        localStorage.setItem(storageKey, JSON.stringify(saved.slice(0, 20)));
-        guestForm.reset();
-        characterCount.textContent = '0 / 160';
-        formStatus.textContent = '便利貼貼好了，謝謝你！';
-        renderNotes();
-      } catch { formStatus.textContent = '目前無法儲存留言，請稍後再試。'; }
-    });
     // 手機導覽：點選導覽項目後收合 Bootstrap 展開選單。
     document.querySelectorAll('#siteNav .nav-link').forEach((link) => link.addEventListener('click', () => {
       const nav = document.querySelector('#siteNav');
@@ -379,9 +337,8 @@
         element.classList.add('animate__animated', element.dataset.scrollAnimate, 'is-scroll-animated');
       });
     }
-    // 初次載入：將已儲存的留言顯示在留言牆。
-    renderNotes();
   </script>
+  <script src="Backend/guestbook.js"></script>
   <script src="Backend/site.js"></script>
 </body>
 </html>
