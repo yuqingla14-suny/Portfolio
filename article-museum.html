@@ -31,10 +31,20 @@
 </head>
 <body data-content-page="article" data-article-id="museum">
   <!-- 頁首導覽：回到作品集首頁或最新文章列表。 -->
-  <header class="site-header">
-    <nav class="navbar container" aria-label="主要導覽">
+  <header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-lg container" aria-label="主要導覽">
       <a class="navbar-brand" href="index.html">王鈺晴 <span>· Portfolio</span></a>
-      <a class="nav-link" href="index.html#journal">← 回到文章列表</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pageNav" aria-controls="pageNav" aria-expanded="false" aria-label="切換導覽選單"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="pageNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="index.html#about">關於</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#gallery">影像</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#projects">專案</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#journal">文章</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#guestbook">便利貼</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#contact">聯絡我</a></li>
+        </ul>
+      </div>
     </nav>
   </header>
   <!-- 文章內容：依序顯示分類、日期、標題、副標題、段落與文末圖片。 -->
@@ -63,6 +73,7 @@
   </main>
   <!-- 頁尾：顯示文章頁版權資訊。 -->
   <footer class="article-footer">© 2026 王鈺晴</footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="Backend/site.js"></script>
 </body>
 </html>
