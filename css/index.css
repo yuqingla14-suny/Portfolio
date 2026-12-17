@@ -603,7 +603,6 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 .highlight-heading h2,
 .highlight-heading .section-subtitle { color: #ffca47; }
 .highlight-heading .section-subtitle { font-size: 14px; font-weight: 400; }
-.about-section .section-head > .section-subtitle { color: var(--blue); }
 
 /* 輪播說明：維持原本固定圖片高度，文字疊在照片底部。 */
 #highlightsCarousel .carousel-item { position: relative; }
