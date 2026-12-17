@@ -34,7 +34,12 @@ function field(label, name, value, options = {}) {
   return `<label class="${className}">${label}${control}</label>`;
 }
 function imageList(images = []) {
-  return `<ul class="image-list">${images.map((src, index) => `<li class="image-item"><img src="../${escapeHtml(src)}" alt="已上傳的作品圖片"><button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button></li>`).join('')}</ul>`;
+  const highlightList = images.some((item) => typeof item !== 'string');
+  return `<ul class="image-list${highlightList ? ' highlight-image-list' : ''}">${images.map((entry, index) => {
+    const src = typeof entry === 'string' ? entry : entry.image;
+    const caption = typeof entry === 'string' ? '' : entry.description || '';
+    return `<li class="image-item${highlightList ? ' highlight-image-item' : ''}"${highlightList ? ` data-highlight-image="${index}"` : ''}><img src="../${escapeHtml(src)}" alt="已上傳的作品圖片">${highlightList ? `<button type="button" class="highlight-drag-handle" draggable="true" data-drag-highlight="${index}" aria-label="拖曳調整第 ${index + 1} 張亮點圖片順序" title="拖曳調整順序">⠿</button>` : ''}<button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button>${highlightList ? `<label class="highlight-caption-field">圖片說明<textarea rows="2" data-highlight-caption="${index}" maxlength="240" placeholder="補充這張照片的活動、角色或亮點">${escapeHtml(caption)}</textarea></label>` : ''}</li>`;
+  }).join('')}</ul>`;
 }
 function guestbookAdminHeaders() {
   return {
@@ -160,7 +165,7 @@ function render() {
   $('#aboutLabels').value = lines(content.about.labels);
   $('#aboutHashtags').value = lines(content.about.hashtags);
   $('#aboutBio').value = content.about.bio || '';
-  const aboutImages = content.about.highlights || [];
+  const aboutImages = (content.about.highlights || []).map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry.image, description: entry.description || '' });
   const highlightEditor = $('#aboutHighlightImages');
   highlightEditor.dataset.images = JSON.stringify(aboutImages);
   highlightEditor.querySelector('.image-list').outerHTML = imageList(aboutImages);
@@ -177,7 +182,7 @@ function collect() {
   next.about.labels = $('#aboutLabels').value.split('\n').map((value) => value.trim()).filter(Boolean);
   next.about.hashtags = $('#aboutHashtags').value.split('\n').map((value) => value.trim().replace(/^#\s*/, '')).filter(Boolean);
   next.about.bio = $('#aboutBio').value.trim();
-  next.about.highlights = JSON.parse($('#aboutHighlightImages').dataset.images || '[]');
+  next.about.highlights = JSON.parse($('#aboutHighlightImages').dataset.images || '[]').map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : entry);
   for (const kind of ['gallery', 'projects', 'articles']) {
     next[kind] = $$(`.editor-card[data-kind="${kind}"]`).map((card) => {
       const item = { id: card.dataset.id };
@@ -510,6 +515,16 @@ $('#aboutHighlightImages').addEventListener('click', (event) => {
   editor.querySelector('.image-list').outerHTML = imageList(images);
 });
 
+$('#aboutHighlightImages').addEventListener('input', (event) => {
+  const caption = event.target.closest('[data-highlight-caption]');
+  if (!caption) return;
+  const editor = $('#aboutHighlightImages');
+  const highlights = JSON.parse(editor.dataset.images || '[]');
+  const item = highlights[Number(caption.dataset.highlightCaption)];
+  if (item && typeof item === 'object') item.description = caption.value;
+  editor.dataset.images = JSON.stringify(highlights);
+});
+
 document.addEventListener('change', async (event) => {
   const sectionInput = event.target.closest('[data-upload-section]');
   if (sectionInput) {
@@ -566,14 +581,24 @@ document.addEventListener('change', async (event) => {
       uploadedFiles = result.files;
     }
     const images = JSON.parse(card.dataset.images || '[]');
-    card.dataset.images = JSON.stringify([...images, ...uploadedFiles]);
-    card.querySelector('.image-list').outerHTML = imageList([...images, ...uploadedFiles]);
+    const nextImages = card.dataset.imageOwner === 'about'
+      ? [...images, ...uploadedFiles.map((image) => ({ image, description: '' }))]
+      : [...images, ...uploadedFiles];
+    card.dataset.images = JSON.stringify(nextImages);
+    card.querySelector('.image-list').outerHTML = imageList(nextImages);
     setStatus(githubMode ? `已提交 ${uploadedFiles.length} 張圖片到 GitHub；編輯完成後請再提交內容。` : `已上傳 ${uploadedFiles.length} 張圖片，請記得儲存內容。`);
   } catch (error) { setStatus(error.message, true); }
   finally { input.disabled = false; input.value = ''; }
 });
 
 document.addEventListener('dragstart', (event) => {
+  const highlightHandle = event.target.closest('[data-drag-highlight]');
+  if (highlightHandle) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'highlight-image', sourceIndex: Number(highlightHandle.dataset.dragHighlight) }));
+    highlightHandle.closest('.highlight-image-item')?.classList.add('dragging');
+    return;
+  }
   const imageItem = event.target.closest('.article-section-image-item');
   if (imageItem) {
     const sourceSection = imageItem.closest('[data-article-section]');
@@ -602,26 +627,44 @@ document.addEventListener('dragstart', (event) => {
 
 document.addEventListener('dragend', (event) => {
   event.target.closest('.article-section-image-item')?.classList.remove('dragging');
+  event.target.closest('.highlight-image-item')?.classList.remove('dragging');
   document.querySelectorAll('.drag-over').forEach((element) => element.classList.remove('drag-over'));
 });
 
 document.addEventListener('dragover', (event) => {
+  const highlightList = event.target.closest('.highlight-image-list');
   const imageList = event.target.closest('[data-section-image-list]');
   const section = event.target.closest('[data-article-section]');
-  if (imageList || section) {
+  if (highlightList || imageList || section) {
     event.preventDefault();
-    (imageList || section).classList.add('drag-over');
+    (highlightList || imageList || section).classList.add('drag-over');
   }
 });
 
 document.addEventListener('drop', (event) => {
+  const targetHighlightList = event.target.closest('.highlight-image-list');
   const targetImageList = event.target.closest('[data-section-image-list]');
   const targetSection = event.target.closest('[data-article-section]');
-  if (!targetImageList && !targetSection) return;
+  if (!targetHighlightList && !targetImageList && !targetSection) return;
   event.preventDefault();
 
   let payload;
   try { payload = JSON.parse(event.dataTransfer.getData('text/plain')); } catch { return; }
+
+  if (payload.type === 'highlight-image') {
+    if (!targetHighlightList) return;
+    const editor = $('#aboutHighlightImages');
+    const highlights = JSON.parse(editor.dataset.images || '[]');
+    const targetItem = event.target.closest('[data-highlight-image]');
+    let targetIndex = targetItem ? Number(targetItem.dataset.highlightImage) : highlights.length;
+    const [moved] = highlights.splice(payload.sourceIndex, 1);
+    if (!moved) return;
+    if (payload.sourceIndex < targetIndex) targetIndex -= 1;
+    highlights.splice(targetIndex, 0, moved);
+    editor.dataset.images = JSON.stringify(highlights);
+    editor.querySelector('.image-list').outerHTML = imageList(highlights);
+    return;
+  }
 
   if (payload.type === 'article-image') {
     const card = targetSection?.closest('.editor-card');

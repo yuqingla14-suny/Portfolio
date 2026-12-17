@@ -64,13 +64,21 @@
     const carousel = document.querySelector('#highlightsCarousel');
     const carouselInner = carousel?.querySelector('.carousel-inner');
     if (carouselInner && Array.isArray(data.highlights)) {
-      carouselInner.replaceChildren(...data.highlights.map((src, index) => {
+      carouselInner.replaceChildren(...data.highlights.map((entry, index) => {
+        const src = typeof entry === 'string' ? entry : entry.image;
+        const description = typeof entry === 'string' ? '' : (entry.description || '').trim();
         const item = document.createElement('div');
         item.className = `carousel-item${index === 0 ? ' active' : ''}`;
         const image = document.createElement('img');
         image.src = asset(src);
-        image.alt = `近期亮點 ${index + 1}`;
+        image.alt = description || `近期亮點 ${index + 1}`;
         item.append(image);
+        if (description) {
+          const caption = document.createElement('p');
+          caption.className = 'highlight-image-caption';
+          caption.textContent = description;
+          item.append(caption);
+        }
         return item;
       }));
       carousel.hidden = data.highlights.length === 0;

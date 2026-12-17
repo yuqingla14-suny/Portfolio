@@ -197,6 +197,12 @@ a { color: inherit; }
 .toolbox-form-row { display: flex; justify-content: flex-end; margin-top: 20px; }
 .toolbox-form-link { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; color: #e965a6; font-size: .95rem; font-weight: 700; text-decoration: none; transition: color .2s ease, gap .2s ease; }
 .toolbox-form-link:hover { gap: 12px; color: #d94f93; }
+/* 近期亮點：讓文字跟隨各張輪播照片，使用漸層底色保持照片可讀性。 */
+#highlightsCarousel .carousel-item { position: relative; }
+#highlightsCarousel .highlight-image-caption { position: absolute; inset: auto 0 0; margin: 0; padding: 36px 24px 18px; background: linear-gradient(transparent, rgba(25, 38, 57, .78)); color: #fff; font-size: clamp(.9rem, 1.35vw, 1.08rem); font-weight: 600; line-height: 1.65; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+@media (max-width: 575.98px) {
+  #highlightsCarousel .highlight-image-caption { padding: 30px 16px 12px; font-size: .88rem; }
+}
 /* 文章共用版型：供文章頁與專案案例頁使用，統一標題、封面及內文寬度。 */
 .article-page { min-height: calc(100vh - 110px); padding: 64px 0 80px; background: var(--green-paper); }
 .article-page article { max-width: 1120px; }

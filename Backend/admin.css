@@ -44,6 +44,15 @@ input:focus,textarea:focus,select:focus { border-color:#ed9dc4; box-shadow:0 0 0
 .image-tools { display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px; }
 .image-editor-title { display:block; margin-top:12px; color:#55769e; }
 .upload-button { justify-self:start; }.image-list { display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:0; list-style:none; }.image-item { position:relative; width:120px; height:92px; overflow:hidden; border:1px solid #eed8e4; border-radius:12px; background:#f6f5ef; }.image-item img { width:100%; height:100%; object-fit:cover; }.image-item button { position:absolute; top:4px; right:4px; width:25px; height:25px; border:0; border-radius:50%; background:#fff; color:#c45169; cursor:pointer; font-weight:800; }
+.highlight-image-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
+.highlight-image-item { display:flex; width:auto; height:auto; min-width:0; flex-direction:column; overflow:visible; }
+.highlight-image-item > img { width:100%; height:135px; border-radius:11px 11px 0 0; }
+.highlight-drag-handle { position:absolute; top:5px; left:5px; display:grid; width:28px; height:28px; padding:0; place-items:center; border:1px solid #ffffffcc; border-radius:50%; background:#fffdf2eF; color:var(--ink); cursor:grab; font-size:1.2rem; line-height:1; }
+.highlight-drag-handle:active { cursor:grabbing; }
+.highlight-image-item.dragging { opacity:.45; }
+.highlight-image-list.drag-over { outline:2px dashed #f29bc1; outline-offset:4px; }
+.highlight-caption-field { width:100%; padding:8px; font-size:.82rem; }
+.highlight-caption-field textarea { width:100%; min-height:60px; padding:7px 8px; border:1px solid #d9e5f2; border-radius:9px; color:var(--ink); font-size:.83rem; font-weight:400; resize:vertical; }
 .login-card { width:min(460px,100%); margin:9vh auto; padding:clamp(24px,6vw,42px); }.login-card form { display:grid; gap:15px; margin-top:24px; }.login-card .button { width:100%; }.form-error { min-height:1.2em; margin:0; color:#c45169; }.security-note { margin:18px 0 0; color:#8296b2; font-size:.82rem; }
 .admin-footer { padding:20px 5px; color:#8296b2; font-size:.82rem; text-align:center; }
 [hidden] { display:none !important; }
