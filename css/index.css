@@ -379,7 +379,7 @@ a { color: inherit; }
 .project-detail-year strong { color: #ee79b5; }
 .project-detail-copy { min-width: 0; padding: 8px 0 8px 34px; border-left: 2px solid var(--pink-strong); color: #55769e; }
 .project-detail-copy h2 { margin: 0 0 16px; color: var(--blue); font-size: 1.35rem; font-weight: 800; }
-.project-detail-copy p { margin: 0; font-size: 1rem; line-height: 2; }
+.project-detail-copy p { margin: 0; font-size: 1rem; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-detail > article > .project-link { margin-top: 32px; }
 @media (max-width: 767.98px) {
   .project-detail-information { grid-template-columns: 1fr; gap: 22px; margin-top: 26px; }
