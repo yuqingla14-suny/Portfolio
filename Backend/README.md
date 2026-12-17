@@ -36,6 +36,8 @@ GitHub Pages 只提供靜態檔案，因此遠端後台透過 GitHub API 提交�
 3. 到 **Project Settings → API**，複製 `Project URL` 和 `anon public` key，填進 `Backend/guestbook.js` 最上方的 `GUESTBOOK_CONFIG`。anon key 本來就是設計給前端公開使用的；真正的權限由 RLS 規則控管。**千萬不要填 `service_role` key。**
 4. 提交並推送到 GitHub，部署完成後留言牆就會共享。
 
+5. **防洗版**：再到 SQL Editor 執行 `Backend/guestbook-rate-limit.sql`。同一位訪客 10 分鐘內最多 3 則、全站 10 分鐘內最多 30 則，超過時資料庫會拒絕。訪客 IP 只以加鹽雜湊保存。想調整次數，修改檔案中的 `3`、`30` 和 `10 minutes` 後重新執行即可。
+
 管理留言：在 Supabase 的 **Table Editor → guestbook_notes** 直接刪除該列，或把 `hidden` 勾成 `true` 先隱藏。首頁只顯示最新 6 則。
 
 在 `GUESTBOOK_CONFIG` 還沒填寫之前，留言牆會暫時退回瀏覽器 localStorage，只有留言者自己看得到。

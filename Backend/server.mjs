@@ -141,7 +141,10 @@ function parseUpload(req, body) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    // 只接受 127.0.0.1 / localhost 的請求，防止惡意網站用 DNS rebinding 讀取本機後台。
+    const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+    if (!allowedHosts.has(String(req.headers.host || '').toLowerCase())) return send(res, 421, 'Misdirected Request');
+    const url = new URL(req.url, `http://${req.headers.host}`);
     if (req.method === 'GET' && url.pathname === '/api/content') return json(res, 200, await getContent());
     if (req.method === 'GET' && url.pathname === '/api/session') {
       let configured = false;
@@ -208,10 +211,13 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) return json(res, 404, { error: '找不到 API 路徑。' });
 
     let requested = decodeURIComponent(url.pathname);
-    if (requested.startsWith('/Backend/data/')) return send(res, 403, 'Forbidden');
     if (requested === '/') requested = '/index.html';
     const filePath = path.resolve(ROOT, `.${requested}`);
     if (!filePath.startsWith(`${ROOT}${path.sep}`)) return send(res, 403, 'Forbidden');
+    // 用解析後的實際路徑判斷（macOS 不分大小寫），擋下 Backend/data 與 .git 等隱藏檔案。
+    const relative = path.relative(ROOT, filePath).toLowerCase();
+    const segments = relative.split(path.sep);
+    if (relative.startsWith(path.join('backend', 'data')) || segments.some((part) => part.startsWith('.'))) return send(res, 403, 'Forbidden');
     let info;
     try { info = await stat(filePath); } catch { return send(res, 404, 'Not found'); }
     if (!info.isFile()) return send(res, 404, 'Not found');

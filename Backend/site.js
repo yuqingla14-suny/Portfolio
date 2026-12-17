@@ -10,6 +10,17 @@
       return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
     } catch { return ''; }
   };
+  // 影片連結：只接受 YouTube，並轉成可嵌入的 youtube-nocookie 網址；其他網址（含 javascript:）一律忽略。
+  const youtubeEmbed = (value) => {
+    let url;
+    try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value || '') ? value : `https://${value || ''}`); } catch { return ''; }
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    const host = url.hostname.replace(/^(www\.|m\.)/, '');
+    let id = '';
+    if (host === 'youtu.be') id = url.pathname.slice(1);
+    else if (['youtube.com', 'youtube-nocookie.com'].includes(host)) id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/) || [])[1] || '';
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : '';
+  };
   const categoryNames = { video:'影片', photo:'照片', design:'平面設計', painting:'繪畫' };
   const pickThree = (items) => {
     const shuffled = [...items];
@@ -71,8 +82,9 @@
     if (!grid || !Array.isArray(items)) return;
     grid.innerHTML = items.map((item, index) => {
       const first = item.images?.[0] || '';
-      const isVideo = item.type === 'video' && item.videoUrl;
-      const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(item.videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
+      const videoUrl = item.type === 'video' ? youtubeEmbed(item.videoUrl) : '';
+      const isVideo = Boolean(videoUrl);
+      const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
       return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption">${esc(item.title)}</span></a>`;
     }).join('');
     const selected = pickThree([...grid.querySelectorAll('.gallery-photo')]);

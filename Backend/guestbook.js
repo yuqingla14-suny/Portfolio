@@ -47,7 +47,12 @@ const GUESTBOOK_CONFIG = {
       return;
     }
     const response = await fetch(endpoint, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(note) });
-    if (!response.ok) throw new Error(`新增失敗 ${response.status}`);
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      // 資料庫的頻率限制（guestbook-rate-limit.sql）會回傳 rate_limited。
+      if (result.message === 'rate_limited') throw Object.assign(new Error('rate_limited'), { rateLimited: true });
+      throw new Error(`新增失敗 ${response.status}`);
+    }
   }
 
   // 留言牆繪製：最多六張便利貼，維持原本的排列方式。
@@ -87,8 +92,10 @@ const GUESTBOOK_CONFIG = {
       characterCount.textContent = '0 / 160';
       formStatus.textContent = '便利貼貼好了，謝謝你！';
       await refresh();
-    } catch {
-      formStatus.textContent = '目前無法儲存留言，請稍後再試。';
+    } catch (error) {
+      formStatus.textContent = error.rateLimited
+        ? '留言牆現在有點擠，過幾分鐘再來貼吧！'
+        : '目前無法儲存留言，請稍後再試。';
     } finally {
       submitButton.disabled = false;
     }
