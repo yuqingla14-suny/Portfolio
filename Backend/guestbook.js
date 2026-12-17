@@ -63,7 +63,8 @@ const GUESTBOOK_CONFIG = {
       localStorage.setItem(localKey, JSON.stringify(saved));
       return created;
     }
-    const response = await fetch(endpoint, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ ...note, owner_token_hash: await tokenHash(deleteToken) }) });
+    // 只要求回傳 id：訪客沒有讀取 owner_token_hash、hidden、ip_hash 欄位的權限，回傳全部欄位會被拒絕（42501）。
+    const response = await fetch(`${endpoint}?select=id`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ ...note, owner_token_hash: await tokenHash(deleteToken) }) });
     if (!response.ok) {
       const result = await response.json().catch(() => ({}));
       // 資料庫的頻率限制（guestbook-rate-limit.sql）會回傳 rate_limited。
