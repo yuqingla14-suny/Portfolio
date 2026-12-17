@@ -114,13 +114,17 @@
     list.innerHTML = items.map((item) => `<a class="journal-item" href="${articlePages[item.id] || `article.html?id=${encodeURIComponent(item.id)}`}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
     const feature = document.querySelector('.journal-feature');
     if (feature) feature.hidden = items.length === 0;
-    if (feature && items[0]) {
-      const latestArticle = items[0];
-      const images = [...new Set([
-        ...(Array.isArray(latestArticle.images) ? latestArticle.images : []),
-        ...(latestArticle.image ? [latestArticle.image] : []),
-        ...(latestArticle.sections || []).flatMap((section) => Array.isArray(section.images) ? section.images : [])
-      ].filter(Boolean))];
+    if (feature && items.length) {
+      const imageTitles = new Map();
+      items.forEach((article) => {
+        const sources = [
+          ...(Array.isArray(article.images) ? article.images : []),
+          ...(article.image ? [article.image] : []),
+          ...(article.sections || []).flatMap((section) => Array.isArray(section.images) ? section.images : [])
+        ];
+        sources.filter(Boolean).forEach((src) => { if (!imageTitles.has(src)) imageTitles.set(src, article.title); });
+      });
+      const images = [...imageTitles].map(([src, title]) => ({ src, title }));
       for (let index = images.length - 1; index > 0; index -= 1) {
         const randomIndex = Math.floor(Math.random() * (index + 1));
         [images[index], images[randomIndex]] = [images[randomIndex], images[index]];
@@ -129,9 +133,9 @@
       const dots = feature.querySelector('.journal-feature-dots');
       if (slides) {
         feature.hidden = images.length === 0;
-        slides.replaceChildren(...images.map((src, index) => {
+        slides.replaceChildren(...images.map((item, index) => {
           const image = document.createElement('img');
-          image.src = asset(src); image.alt = `${latestArticle.title} 採訪花絮照 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
+          image.src = asset(item.src); image.alt = `${item.title} 採訪花絮照 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
           image.hidden = index !== 0;
           return image;
         }));
