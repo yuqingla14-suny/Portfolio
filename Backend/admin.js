@@ -5,6 +5,8 @@ const dashboard = $('#dashboard');
 const authForm = $('#authForm');
 const statusMessage = $('#statusMessage');
 let content;
+// 打開後台時 GitHub 上網站資料的版本編號；存檔時用來確認期間沒有被別處修改，避免舊資料蓋掉新資料。
+let loadedContentSha = null;
 let setupMode = false;
 let githubMode = false;
 const REPOSITORY_OWNER = 'yuqingla14-suny';
@@ -241,6 +243,7 @@ async function githubRequest(url, options = {}) {
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) throw new Error('GitHub 權杖無效或沒有此儲存庫的 Contents 讀寫權限。');
     if (response.status === 404) throw new Error('找不到 GitHub 檔案或儲存庫，請確認儲存庫名稱與 main 分支。');
+    if (response.status === 409) throw new Error('GitHub 上的網站資料在你打開後台之後已經被修改過（可能是其他分頁、其他裝置或直接改程式）。為了避免蓋掉新內容，這次沒有儲存。請先把剛才改的文字複製起來，重新整理後台頁面，再修改一次並提交。');
     throw new Error(result.message || `GitHub 回應錯誤（${response.status}）。`);
   }
   return result;
@@ -287,10 +290,13 @@ async function compressImages(fileList) {
   setStatus('正在壓縮圖片…');
   return Promise.all([...fileList].map(compressImage));
 }
-async function githubWriteFile(filePath, contentBase64, message) {
-  let sha;
-  try { sha = (await githubReadFile(filePath)).sha; }
-  catch (error) { if (!error.message.startsWith('找不到 GitHub 檔案')) throw error; }
+async function githubWriteFile(filePath, contentBase64, message, expectedSha) {
+  // 有 expectedSha 時只接受「打開後台時的那個版本」，GitHub 上的檔案若已被改過會回傳 409 並拒絕覆蓋。
+  let sha = expectedSha;
+  if (!sha) {
+    try { sha = (await githubReadFile(filePath)).sha; }
+    catch (error) { if (!error.message.startsWith('找不到 GitHub 檔案')) throw error; }
+  }
   const payload = { message, content: contentBase64, branch: REPOSITORY_BRANCH };
   if (sha) payload.sha = sha;
   return githubRequest(githubFileUrl(filePath), { method: 'PUT', body: JSON.stringify(payload) });
@@ -321,6 +327,7 @@ async function showDashboard() {
   let loadedContent;
   if (githubMode) {
     const file = await githubReadFile(CONTENT_PATH);
+    loadedContentSha = file.sha;
     try { loadedContent = JSON.parse(file.text); }
     catch { throw new Error('GitHub 上的網站資料格式錯誤，請先修復 Backend/data/site-content.json。'); }
   } else {
@@ -401,7 +408,8 @@ $('#saveButton').addEventListener('click', async () => {
   try {
     content = collect();
     if (githubMode) {
-      await githubWriteFile(CONTENT_PATH, base64FromBytes(new TextEncoder().encode(`${JSON.stringify(content, null, 2)}\n`)), '更新作品集網站內容');
+      const result = await githubWriteFile(CONTENT_PATH, base64FromBytes(new TextEncoder().encode(`${JSON.stringify(content, null, 2)}\n`)), '更新作品集網站內容', loadedContentSha);
+      loadedContentSha = result.content?.sha || null;
       setStatus('內容已提交到 GitHub。GitHub Pages 部署完成後，網站就會顯示更新。');
     } else {
       await api('/api/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content) });
