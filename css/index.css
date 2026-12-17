@@ -54,7 +54,7 @@ a { color: inherit; }
 .label-creative { bottom: 94px; left: -10px; background: #d7ccf4; transform: rotate(6deg); }
 .portrait-star { position: absolute; z-index: 2; color: #ffca47; font-size: 2rem; }
 .star-one { top: 20px; right: 22px; }.star-two { bottom: 55px; right: 4px; }
-.star-three { top: 176px; left: -2%; }
+.label-creative::before { position: absolute; bottom: calc(100% + 2.5rem); left: 0; color: #ffca47; content: "✧"; font-size: 2rem; line-height: 1; pointer-events: none; transform: rotate(-6deg); }
 .about-copy { padding: 8px 8px 20px 24px; }
 .name-title { margin: 0 0 12px; color: #ffbc63; font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 700; line-height: 1.2; }
 .name-title span { font-family: var(--font-round); }
