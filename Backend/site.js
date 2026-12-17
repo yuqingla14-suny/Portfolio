@@ -284,8 +284,19 @@
     return '';
   };
   document.addEventListener('click', (event) => {
+    // 作品分類篩選按鈕（影片／照片／平面設計／繪畫）。
+    const filterButton = event.target.closest('button[data-gallery-filter]');
+    if (filterButton) {
+      track('gallery_filter', { filter_name: filterButton.textContent.trim() });
+      return;
+    }
     const link = event.target.closest('a');
     if (!link) return;
+    // 導覽列與「關於我」頭像旁的標籤：記錄使用者想跳去哪個區塊。
+    if (link.closest('.site-header, .portrait-label') || link.classList.contains('portrait-label')) {
+      track('nav_click', { link_text: link.textContent.trim(), link_target: link.getAttribute('href') || '' });
+      return;
+    }
     const artwork = link.closest('.gallery-photo');
     if (artwork) {
       track('select_artwork', { item_title: artwork.dataset.artworkTitle || '', item_type: categoryNames[artwork.dataset.category] || artwork.dataset.category || '' });
@@ -304,4 +315,33 @@
     const method = contactMethod(link.getAttribute('href') || '');
     if (method) track('contact_click', { contact_method: method });
   });
+
+  // 區塊停留時間：以畫面正中央那條線為準，看使用者正在看哪個 <section id>。
+  // 離開該區塊、切換分頁或關閉頁面時，送出 section_time（秒數），不到 1 秒的略過。
+  const trackedSections = document.querySelectorAll('section[id]');
+  if (trackedSections.length && 'IntersectionObserver' in window) {
+    let current = null;
+    let startedAt = 0;
+    const flush = () => {
+      if (!current || !startedAt) return;
+      const seconds = Math.round((performance.now() - startedAt) / 1000);
+      if (seconds >= 1) track('section_time', { section_id: current, duration_sec: seconds });
+      startedAt = 0;
+    };
+    const enter = (id) => {
+      if (id === current && startedAt) return;
+      flush();
+      current = id;
+      startedAt = document.visibilityState === 'visible' ? performance.now() : 0;
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) enter(entry.target.id); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    trackedSections.forEach((section) => observer.observe(section));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flush();
+      else if (current) startedAt = performance.now();
+    });
+    window.addEventListener('pagehide', flush);
+  }
 })();
