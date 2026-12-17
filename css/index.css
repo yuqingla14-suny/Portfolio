@@ -598,3 +598,12 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 @media (max-width: 575.98px) {
   #highlightsCarousel .highlight-image-caption { padding: 30px 16px 12px; font-size: .88rem; }
 }
+
+/* 平板寬度邊距：關於我容器加寬後在平板上貼齊左緣，補回左右留白並避免內容超出容器。 */
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  .about-section > .container { padding-right: clamp(28px, 6vw, 64px); padding-left: clamp(28px, 6vw, 64px); }
+}
+@media (max-width: 991.98px) {
+  .about-content { width: auto; }
+  .about-copy { max-width: 680px; margin-right: auto; margin-left: auto; }
+}
