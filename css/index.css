@@ -4,7 +4,7 @@
   --pink-strong: #ffabd2;
   --blue: #6798d8;
   --blue-soft: #c2e0ff;
-  --yellow: #fff65b;
+  --yellow: #ffff80;
   --green-paper: #fffcec;
   --ink: #5782c3;
   --font-round: "Baloo 2", "Noto Sans TC", sans-serif;
@@ -169,7 +169,7 @@ a { color: inherit; }
 .form-status { min-height: 1em; margin: 5px 0 0; font-size: calc(.65rem + 5px); }
 .note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .guestbook-expand { grid-column: 2; justify-self: center; padding: 8px 18px; border: 1px solid #6798d8; border-radius: 30px; background: #fffafd; color: #526e99; font: 700 .9rem/1.4 var(--font-body); cursor: pointer; }
-.guestbook-expand:hover { background: #fff65b; }
+.guestbook-expand:hover { background: #ffff80; }
 .guestbook-expand[hidden] { display: none !important; }
 .sticky-note { position: relative; display: flex; min-height: 128px; flex-direction: column; justify-content: space-between; padding: 17px 14px 12px; box-shadow: 0 4px 8px #90a9c444; transform: rotate(-1deg); }
 .sticky-note[hidden] { display: none !important; }

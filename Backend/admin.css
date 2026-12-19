@@ -1,4 +1,4 @@
-:root { --pink:#fff4f7; --pink-line:#ffabd2; --blue:#6798d8; --ink:#526e99; --yellow:#fff65b; --paper:#fcffe9; --font-round:"Baloo 2","Noto Sans TC",sans-serif; --font-body:"Noto Sans TC",sans-serif; }
+:root { --pink:#fff4f7; --pink-line:#ffabd2; --blue:#6798d8; --ink:#526e99; --yellow:#ffff80; --paper:#fcffe9; --font-round:"Baloo 2","Noto Sans TC",sans-serif; --font-body:"Noto Sans TC",sans-serif; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:90px; }
 body { margin:0; background:linear-gradient(135deg,#fff4f7,#fcffe9 58%,#fff7fb); color:var(--ink); font:16px/1.7 var(--font-body); }
