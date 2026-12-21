@@ -105,9 +105,14 @@ a { color: inherit; }
 #galleryArtworkModal .modal-dialog { width: fit-content; max-width: calc(100vw - 2rem); }
 .artwork-modal-layout { display: flex; width: fit-content; max-width: calc(100vw - 2rem); align-items: stretch; }
 .artwork-modal-image-wrap { display: grid; flex: 0 1 auto; width: fit-content; min-width: 0; padding: 18px; place-items: center; background: var(--green-paper); }
+.artwork-modal-image-wrap { position: relative; }
 .artwork-modal-image { display: block; width: auto; height: auto; max-width: min(64vw, 850px); max-height: 78vh; object-fit: contain; border-radius: 12px; }
 .artwork-modal-video { display: block; width: min(64vw, 850px); height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #17212d; }
 .artwork-modal-image[hidden], .artwork-modal-video[hidden] { display: none !important; }
+.artwork-print-link { position: absolute; right: 28px; bottom: 28px; z-index: 2; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid #fff; border-radius: 30px; background: var(--pink); box-shadow: 0 5px 16px rgba(82, 110, 153, .22); color: var(--ink); font-size: .92rem; font-weight: 700; text-decoration: none; transition: translate .2s ease, box-shadow .2s ease; }
+.artwork-print-link:hover, .artwork-print-link:focus-visible { translate: 0 -2px; box-shadow: 0 8px 18px rgba(82, 110, 153, .3); color: var(--ink); }
+.artwork-print-link i { color: var(--hot); font-size: 1.15rem; }
+.artwork-print-link[hidden] { display: none !important; }
 .artwork-modal-info { position: relative; flex: 0 0 340px; width: 340px; padding: 38px 32px; background: var(--pink); color: var(--ink); }
 .artwork-modal-info .btn-close { display: block; margin: 0 0 32px auto; }
 .artwork-modal-eyebrow { margin: 0 0 12px; color: #ee79b5; font: 800 .95rem/1.35 var(--font-round); letter-spacing: .1em; }
@@ -299,6 +304,7 @@ a { color: inherit; }
   .artwork-modal-video { width: 100%; }
   .artwork-modal-info { flex: 0 0 auto; width: auto; padding: 24px; }
   .artwork-modal-info .btn-close { margin-bottom: 18px; }
+  .artwork-print-link { right: 22px; bottom: 22px; min-height: 40px; padding: 7px 11px; font-size: .82rem; }
 }
 /* 動態偏好設定：使用者選擇減少動畫時，停用平滑捲動與轉場。 */
 @media (prefers-reduced-motion: reduce) {

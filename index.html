@@ -137,7 +137,7 @@
           <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content artwork-modal">
               <div class="artwork-modal-layout">
-                <div class="artwork-modal-image-wrap"><img class="artwork-modal-image" alt="" hidden><iframe class="artwork-modal-video" title="作品影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div>
+                <div class="artwork-modal-image-wrap"><img class="artwork-modal-image" alt="" hidden><iframe class="artwork-modal-video" title="作品影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe><a class="artwork-print-link" href="postcard.html" aria-label="用這張照片製作明信片" title="製作列印明信片" hidden><i class="fa-solid fa-print" aria-hidden="true"></i><span>做成明信片</span></a></div>
                 <div class="artwork-modal-info">
                   <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="關閉作品資訊"></button>
                   <p class="artwork-modal-eyebrow">SELECTED ARTWORK</p>
@@ -298,11 +298,13 @@
       const trigger = event.relatedTarget;
       const artworkImage = artworkModal.querySelector('.artwork-modal-image');
       const artworkVideo = artworkModal.querySelector('.artwork-modal-video');
+      const postcardLink = artworkModal.querySelector('.artwork-print-link');
       // 只允許 YouTube 嵌入網址放進 iframe，避免被塞入 javascript: 等危險連結。
       const videoUrl = trigger.dataset.artworkVideo || '';
       const isVideo = trigger.dataset.artworkType === 'video' && /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{11}(\?|$)/.test(videoUrl);
       artworkImage.hidden = isVideo;
       artworkVideo.hidden = !isVideo;
+      postcardLink.hidden = isVideo;
       if (isVideo) {
         artworkVideo.src = videoUrl;
         artworkVideo.title = trigger.dataset.artworkTitle;
@@ -310,6 +312,10 @@
         artworkVideo.removeAttribute('src');
         artworkImage.src = trigger.dataset.artworkSrc;
         artworkImage.alt = trigger.dataset.artworkTitle;
+        const postcardUrl = new URL('postcard.html', location.href);
+        postcardUrl.searchParams.set('image', trigger.dataset.artworkSrc || '');
+        postcardUrl.searchParams.set('title', trigger.dataset.artworkTitle || '');
+        postcardLink.href = postcardUrl.href;
       }
       artworkModal.querySelector('#artworkModalTitle').textContent = trigger.dataset.artworkTitle;
       artworkModal.querySelector('.artwork-modal-english-title').textContent = trigger.dataset.artworkEnglishTitle || '';
