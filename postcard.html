@@ -74,7 +74,7 @@
     <section class="preview-area" aria-label="明信片即時預覽">
       <button class="canvas-edit-toggle" id="canvasEditToggle" type="button" aria-pressed="false" hidden>開始拖曳編輯</button>
       <div class="postcard-preview"><canvas id="postcardCanvas" width="1748" height="1240" aria-label="明信片預覽畫布"></canvas></div>
-      <p class="preview-note">明信片方向會依照片自動設定為相反方向，照片完整保留、不裁切。畫布中的粉框代表照片、藍框代表文字；可直接拖曳，也能調整照片大小。</p>
+      <p class="preview-note">明信片方向會依照片自動設定為相反方向。照片以滿版方式呈現，可直接拖曳調整構圖和大小。</p>
     </section>
     <section class="postcard-controls" aria-labelledby="postcardTitle">
       <h1 id="postcardTitle">做一張明信片</h1>
@@ -184,16 +184,21 @@
         context.beginPath();
         context.roundRect(x, y, width, height, r);
       }
-      function drawContain(img, area, scale, offset) {
-        ctx.fillStyle = '#fffcec';
+      function drawCover(img, area, scale, offset) {
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(area.x, area.y, area.w, area.h);
-        const fit = Math.min(area.w / img.naturalWidth, area.h / img.naturalHeight) * scale;
+        const fit = Math.max(area.w / img.naturalWidth, area.h / img.naturalHeight) * scale;
         const width = img.naturalWidth * fit;
         const height = img.naturalHeight * fit;
         const x = area.x + (area.w - width) / 2 + offset.x;
         const y = area.y + (area.h - height) / 2 + offset.y;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(area.x, area.y, area.w, area.h);
+        ctx.clip();
         ctx.drawImage(img, x, y, width, height);
-        return { x, y, w: width, h: height };
+        ctx.restore();
+        return { x, y, w: width, h: height, clipArea: area };
       }
       const fontFamily = () => fontSelect.value === 'M Ling Wai FHK'
         ? '"M Ling Wai F HK Light", "M Ling Wai FHK", "MLingWaiFHK-Light", "Iansui", "Noto Sans TC", sans-serif'
@@ -203,7 +208,7 @@
         const y = 132;
         const size = 116;
         ctx.save();
-        ctx.fillStyle = '#fffcec';
+        ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = frameColor;
         ctx.lineWidth = 8;
         ctx.setLineDash([5, 8]);
@@ -296,14 +301,14 @@
         ctx.beginPath();
         ctx.rect(border, border, WIDTH - border * 2, HEIGHT - border * 2);
         ctx.clip();
-        ctx.fillStyle = '#fffcec';
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(border, border, WIDTH - border * 2, HEIGHT - border * 2);
         if (layout === 'left' || layout === 'right') {
           const photoW = Math.round(innerW * .49);
           const textBaseX = layout === 'left' ? innerX + photoW + gap : innerX + gap;
           const textW = innerW - photoW - gap * 2;
           const photoX = layout === 'left' ? innerX : innerX + innerW - photoW;
-          photoRect = drawContain(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
+          photoRect = drawCover(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
           textRect = { x: textBaseX + textOffset.x, y: innerY + 150 + textOffset.y, w: textW, h: innerH - 190 };
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
         } else if (layout === 'top' || layout === 'bottom') {
@@ -311,7 +316,7 @@
           const textH = innerH - photoH - gap;
           const photoY = layout === 'top' ? innerY : innerY + textH + gap;
           const textBaseY = layout === 'top' ? photoY + photoH + gap : innerY;
-          photoRect = drawContain(image, { x: innerX, y: photoY, w: innerW, h: photoH }, photoScale, photoOffset);
+          photoRect = drawCover(image, { x: innerX, y: photoY, w: innerW, h: photoH }, photoScale, photoOffset);
           const textX = layout === 'bottom' ? innerX + 42 : innerX + 54;
           const textW = layout === 'bottom' ? innerW - 250 : innerW - 108;
           textRect = { x: textX + textOffset.x, y: textBaseY + textOffset.y, w: textW, h: textH };
@@ -321,12 +326,12 @@
           const fullY = border;
           const fullW = WIDTH - border * 2;
           const fullH = HEIGHT - border * 2;
-          photoRect = drawContain(image, { x: fullX, y: fullY, w: fullW, h: fullH }, photoScale, photoOffset);
+          photoRect = drawCover(image, { x: fullX, y: fullY, w: fullW, h: fullH }, photoScale, photoOffset);
           const panelW = Math.round(fullW * .64);
           const panelH = Math.round(fullH * .38);
           const panelX = fullX + 48 + textOffset.x;
           const panelY = fullY + fullH - panelH - 44 + textOffset.y;
-          ctx.fillStyle = 'rgba(255,252,236,.94)';
+          ctx.fillStyle = 'rgba(255,255,255,.94)';
           ctx.strokeStyle = frameColor;
           ctx.lineWidth = 4;
           roundedRect(ctx, panelX, panelY, panelW, panelH, 24);
@@ -337,7 +342,7 @@
         }
         drawSunStamp();
         ctx.restore();
-        if (showGuides) drawGuide(activeObject === 'text' ? textRect : photoRect, activeObject === 'text' ? '#6798d8' : '#e66fae');
+        if (showGuides && activeObject === 'photo') drawGuide(photoRect?.clipArea || photoRect, '#e66fae');
         if (id !== renderId) return;
       }
       async function waitForFont() {
@@ -372,7 +377,8 @@
         return { x: (event.clientX - rect.left) * WIDTH / rect.width, y: (event.clientY - rect.top) * HEIGHT / rect.height };
       }
       function contains(rect, point) {
-        return rect && point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h;
+        const bounds = rect?.clipArea || rect;
+        return bounds && point.x >= bounds.x && point.x <= bounds.x + bounds.w && point.y >= bounds.y && point.y <= bounds.y + bounds.h;
       }
       function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
       canvas.addEventListener('pointerdown', (event) => {
@@ -384,7 +390,7 @@
         activeObject = selected;
         const offset = selected === 'text' ? textOffset : photoOffset;
         const rect = selected === 'text' ? textRect : photoRect;
-        drag = { selected, point, startOffset: { ...offset }, baseRect: { x: rect.x - offset.x, y: rect.y - offset.y, w: rect.w, h: rect.h } };
+        drag = { selected, point, startOffset: { ...offset }, baseRect: { x: rect.x - offset.x, y: rect.y - offset.y, w: rect.w, h: rect.h }, clipArea: rect.clipArea };
         canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = 'grabbing';
         render();
@@ -399,9 +405,15 @@
         const dx = point.x - drag.point.x;
         const dy = point.y - drag.point.y;
         const margin = 40;
+        const horizontalBounds = drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
+          ? [drag.clipArea.x + drag.clipArea.w - drag.baseRect.x - drag.baseRect.w, drag.clipArea.x - drag.baseRect.x]
+          : [margin - drag.baseRect.x, WIDTH - margin - drag.baseRect.x - drag.baseRect.w];
+        const verticalBounds = drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
+          ? [drag.clipArea.y + drag.clipArea.h - drag.baseRect.y - drag.baseRect.h, drag.clipArea.y - drag.baseRect.y]
+          : [margin - drag.baseRect.y, HEIGHT - margin - drag.baseRect.y - drag.baseRect.h];
         const next = {
-          x: clamp(drag.startOffset.x + dx, margin - drag.baseRect.x, WIDTH - margin - drag.baseRect.x - drag.baseRect.w),
-          y: clamp(drag.startOffset.y + dy, margin - drag.baseRect.y, HEIGHT - margin - drag.baseRect.y - drag.baseRect.h)
+          x: clamp(drag.startOffset.x + dx, horizontalBounds[0], horizontalBounds[1]),
+          y: clamp(drag.startOffset.y + dy, verticalBounds[0], verticalBounds[1])
         };
         if (drag.selected === 'text') textOffset = next; else photoOffset = next;
         render();
