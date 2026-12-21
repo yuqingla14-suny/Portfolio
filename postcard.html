@@ -112,11 +112,9 @@
       <div class="control-field">
         <label for="fontSelect">文字字體</label>
         <select id="fontSelect">
-          <option value="M Ling Wai FHK">M Ling Wai FHK 繁體中文</option>
           <option value="Iansui">芫荽手寫</option>
           <option value="Noto Sans TC">清楚易讀</option>
         </select>
-        <small class="control-hint">M Ling Wai FHK 是商業字體；裝置未安裝時會以芫荽手寫替代。</small>
       </div>
       <div class="control-field">
         <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
@@ -185,7 +183,7 @@
         context.roundRect(x, y, width, height, r);
       }
       function drawCover(img, area, scale, offset) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#fffcec';
         ctx.fillRect(area.x, area.y, area.w, area.h);
         const fit = Math.max(area.w / img.naturalWidth, area.h / img.naturalHeight) * scale;
         const width = img.naturalWidth * fit;
@@ -200,15 +198,13 @@
         ctx.restore();
         return { x, y, w: width, h: height, clipArea: area };
       }
-      const fontFamily = () => fontSelect.value === 'M Ling Wai FHK'
-        ? '"M Ling Wai F HK Light", "M Ling Wai FHK", "MLingWaiFHK-Light", "Iansui", "Noto Sans TC", sans-serif'
-        : `"${fontSelect.value}", "Noto Sans TC", sans-serif`;
+      const fontFamily = () => `"${fontSelect.value}", "Noto Sans TC", sans-serif`;
       function drawSunStamp() {
         const x = WIDTH - 170;
         const y = 132;
         const size = 116;
         ctx.save();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#fffcec';
         ctx.strokeStyle = frameColor;
         ctx.lineWidth = 8;
         ctx.setLineDash([5, 8]);
@@ -272,6 +268,23 @@
         let lineY = y + Math.max(0, (height - blockHeight) / 2);
         visibleLines.forEach((line) => { ctx.fillText(line, x, lineY); lineY += lineHeight; });
       }
+      function drawWritingLines(rect) {
+        if (!rect || rect.w <= 0 || rect.h <= 0) return;
+        const spacing = Math.max(42, Number(fontSizeInput.value) * 1.75 * 1.5);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rect.x, rect.y, rect.w, rect.h);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(160, 143, 105, .34)';
+        ctx.lineWidth = 2;
+        for (let y = rect.y + spacing; y < rect.y + rect.h; y += spacing) {
+          ctx.beginPath();
+          ctx.moveTo(rect.x, y);
+          ctx.lineTo(rect.x + rect.w, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       function drawGuide(rect, color) {
         if (!rect) return;
         ctx.save();
@@ -301,7 +314,7 @@
         ctx.beginPath();
         ctx.rect(border, border, WIDTH - border * 2, HEIGHT - border * 2);
         ctx.clip();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#fffcec';
         ctx.fillRect(border, border, WIDTH - border * 2, HEIGHT - border * 2);
         if (layout === 'left' || layout === 'right') {
           const photoW = Math.round(innerW * .49);
@@ -310,6 +323,7 @@
           const photoX = layout === 'left' ? innerX : innerX + innerW - photoW;
           photoRect = drawCover(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
           textRect = { x: textBaseX + textOffset.x, y: innerY + 150 + textOffset.y, w: textW, h: innerH - 190 };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
         } else if (layout === 'top' || layout === 'bottom') {
           const photoH = Math.round(innerH * .48);
@@ -320,6 +334,7 @@
           const textX = layout === 'bottom' ? innerX + 42 : innerX + 54;
           const textW = layout === 'bottom' ? innerW - 250 : innerW - 108;
           textRect = { x: textX + textOffset.x, y: textBaseY + textOffset.y, w: textW, h: textH };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
         } else {
           const fullX = border;
@@ -331,13 +346,14 @@
           const panelH = Math.round(fullH * .38);
           const panelX = fullX + 48 + textOffset.x;
           const panelY = fullY + fullH - panelH - 44 + textOffset.y;
-          ctx.fillStyle = 'rgba(255,255,255,.94)';
+          ctx.fillStyle = 'rgba(255,252,236,.94)';
           ctx.strokeStyle = frameColor;
           ctx.lineWidth = 4;
           roundedRect(ctx, panelX, panelY, panelW, panelH, 24);
           ctx.fill();
           ctx.stroke();
           textRect = { x: panelX + 34, y: panelY + 22, w: panelW - 68, h: panelH - 44 };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
         }
         drawSunStamp();
