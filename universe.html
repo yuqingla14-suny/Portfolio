@@ -69,13 +69,13 @@
     .intro-card { width: min(420px, 100%); padding: 26px 26px 22px; border: 2px solid #fff; border-radius: 24px; background: var(--paper); box-shadow: 0 18px 40px rgba(82, 110, 153, .2); text-align: center; }
     .intro-card h2 { margin: 0 0 10px; color: var(--hot); font-size: 1.45rem; font-weight: 800; }
     .intro-card p { margin: 0 0 8px; line-height: 1.8; }
-    .intro-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 18px; padding: 0; list-style: none; font-size: .82rem; }
-    .intro-legend li { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 20px; background: #fff; }
-    .intro-legend i { width: 11px; height: 11px; border-radius: 50%; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 26px; border: 1px solid #ffc5dd; border-radius: 30px; background: var(--yellow); color: var(--deep); font-weight: 700; cursor: pointer; transition: translate .2s ease, box-shadow .2s ease; }
     .btn:hover { translate: 0 -2px; box-shadow: 0 6px 14px rgba(82, 110, 153, .2); }
     .skip { display: block; width: fit-content; margin: 14px auto 0; color: var(--deep); font-size: .85rem; text-decoration: underline; text-underline-offset: 4px; }
     .status { margin-top: 10px; color: var(--hot); font-size: .9rem; }
+    .bomb-rule { margin-top: 12px !important; padding: 8px 12px; border-radius: 12px; background: #fff0f2; color: #9a4669; font-weight: 700; }
+    .bomb-feedback { position: fixed; z-index: 7; top: 112px; left: 50%; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 10px 16px; border: 2px solid #fff; border-radius: 18px; background: #fff0f2; box-shadow: 0 8px 22px rgba(82, 55, 80, .2); color: #9a4669; font-size: .95rem; font-weight: 800; text-align: center; translate: -50% 0; }
+    .bomb-feedback[hidden] { display: none; }
 
     /* 結果標題：時間到之後顯示接到幾件作品。 */
     .result { position: fixed; z-index: 6; top: 62px; left: 50%; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 6px 20px; border-radius: 30px; background: rgba(255, 252, 236, .9); box-shadow: 0 6px 18px rgba(82, 110, 153, .14); color: var(--hot); font-size: 1.05rem; font-weight: 800; text-align: center; translate: -50% 0; }
@@ -150,7 +150,7 @@
       <h2 id="introTitle">用沙拉碗接住作品！</h2>
       <p>食材會從天上掉下來，每一個都是我的一件作品。<br><span class="intro-control">左右移動滑鼠</span>，讓沙拉碗接住它們。</p>
       <p>只有 <strong>7 秒</strong>，接越多越好！<br>接到幾個，就能看幾件作品。</p>
-      <ul class="intro-legend" aria-label="食材代表的作品類型"></ul>
+      <p class="bomb-rule">小心炸彈！碰到會清空已接到的食材。</p>
       <button class="btn start" type="button" disabled>載入作品中…</button>
       <p class="status" role="status" hidden></p>
       <a class="skip" href="index.html#gallery">不想玩？直接看作品 →</a>
@@ -158,6 +158,7 @@
   </div>
 
   <div class="cards" aria-live="polite"></div>
+  <p class="bomb-feedback" role="status" aria-live="polite" hidden>💥 碰到炸彈！已接到的食材清空了，繼續加油！</p>
   <div class="result-actions" hidden>
     <a class="btn return" href="index.html#about">回到作品集</a>
     <button class="btn again" type="button">再玩一次</button>
@@ -176,6 +177,7 @@
     const resultActions = $('.result-actions');
     const againBtn = $('.again');
     const counter = $('.counter');
+    const bombFeedback = $('.bomb-feedback');
     if (touch) $('.intro-control').textContent = '用手指左右拖曳';
     const track = (name, params) => { if (typeof window.gtag === 'function') window.gtag('event', name, params); };
 
@@ -274,6 +276,19 @@
       project: () => { const g = new THREE.Group(); g.add(part('#a8d98a', .58, .74, .5, 0, 0, 0), part('#fff2b8', .42, .56, .2, 0, -.05, .36, 1.04), part('#c99566', .2, .2, .14, 0, -.16, .48, 1.06)); return g; },
       article: () => { const g = new THREE.Group(); g.add(part('#7ccf6a', .82, .26, .55), part('#b9e89a', .5, .2, .14, 0, .1, .02, 1.02)); g.rotation.x = .5; return g; }
     };
+    // 炸彈是獨立障礙物，不代表任何作品。
+    function makeBomb() {
+      const g = new THREE.Group();
+      g.add(part('#51475d', .62, .62, .62));
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(.13, .17, .18, 16), toon('#e3a34b'));
+      neck.position.y = .61;
+      g.add(neck);
+      const fuse = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .3, 12), toon('#d68549'));
+      fuse.position.set(.08, .82, 0);
+      fuse.rotation.z = -.3;
+      g.add(fuse, part('#ffcf57', .16, .16, .16, .16, 1, 0));
+      return g;
+    }
 
     // 沙拉碗：圓滾滾的碗身 + 黃色甜甜圈碗口，碗裡是幾團圓圓的生菜。
     const bowl = new THREE.Group();
@@ -358,6 +373,18 @@
       return null;
     }
     function spawn() {
+      if (Math.random() < .35) {
+        const mesh = makeBomb();
+        const s = 1.05;
+        mesh.scale.setScalar(s);
+        const x = (Math.random() * 2 - 1) * Math.max(1, view.halfW - 1.4);
+        mesh.position.set(x, view.top + 1.2, 0);
+        mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+        scene.add(mesh);
+        const fallTime = reduce ? 4 : 2.3 + Math.random() * .8;
+        falling.push({ mesh, work: null, isBomb: true, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
+        return;
+      }
       const work = nextWork();
       if (!work) return;
       const mesh = FOODS[work.kind]();
@@ -369,7 +396,7 @@
       scene.add(mesh);
       // 掉落速度：約 2.3～3.1 秒落完整個畫面（減少動態效果時放慢）。
       const fallTime = reduce ? 4 : 2.3 + Math.random() * .8;
-      falling.push({ mesh, work, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
+      falling.push({ mesh, work, isBomb: false, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
     }
     function catchIt(f) {
       falling.splice(falling.indexOf(f), 1);
@@ -387,6 +414,20 @@
     }
     function updateCounter() {
       $('.counter-num').textContent = caught.length;
+    }
+    let bombFeedbackTimer;
+    function hitBomb(f) {
+      falling.splice(falling.indexOf(f), 1);
+      scene.remove(f.mesh);
+      const lost = caught.length;
+      caught.forEach((item) => item.mesh.removeFromParent());
+      caught = [];
+      updateCounter();
+      bounce = 1;
+      bombFeedback.hidden = false;
+      clearTimeout(bombFeedbackTimer);
+      bombFeedbackTimer = setTimeout(() => { if (state === 'play') bombFeedback.hidden = true; }, 1500);
+      track('salad_bomb_hit', { lost_count: lost, time_remaining: Number(timeLeft.toFixed(1)) });
     }
     function updateTimer() {
       const text = Math.max(0, timeLeft).toFixed(1);
@@ -590,6 +631,8 @@
       listMode = false;
       cards = []; caught = []; falling = []; queue = shuffle(works);
       resultActions.hidden = true;
+      bombFeedback.hidden = true;
+      clearTimeout(bombFeedbackTimer);
       result.hidden = true;
       document.body.classList.remove('revealed');
       document.body.classList.add('playing');
@@ -639,8 +682,11 @@
           if (m.scale.x < .05) { scene.remove(m); falling.splice(falling.indexOf(f), 1); }
           continue;
         }
-        // 食材穿過碗口高度、而且落在碗口範圍內，就算接住。
-        if (state === 'play' && f.prevY > rimY - .4 && m.position.y <= rimY + .3 && Math.abs(m.position.x - bowl.position.x) < BOWL_R - .15) { catchIt(f); continue; }
+        // 食材或炸彈穿過碗口高度、而且落在碗口範圍內，就算碰到。
+        if (state === 'play' && f.prevY > rimY - .4 && m.position.y <= rimY + .3 && Math.abs(m.position.x - bowl.position.x) < BOWL_R - .15) {
+          if (f.isBomb) hitBomb(f); else catchIt(f);
+          continue;
+        }
         if (m.position.y < view.bottom - 2) { scene.remove(m); falling.splice(falling.indexOf(f), 1); }
       }
       caught.forEach((f) => {
@@ -670,7 +716,6 @@
     requestAnimationFrame(frame);
 
     // ---------- 載入作品後才能開始 ----------
-    const legend = $('.intro-legend');
     loadContent().then((content) => {
       works = content ? collectWorks(content) : [];
       if (!works.length) {
@@ -679,13 +724,6 @@
         statusEl.textContent = '請重新整理頁面，或直接看作品。';
         return;
       }
-      const present = new Set(works.map((w) => w.kind));
-      Object.entries(KINDS).filter(([key]) => present.has(key)).forEach(([, k]) => {
-        const li = document.createElement('li');
-        li.innerHTML = `<i style="background:${k.color}"></i>`;
-        li.append(`${k.food} = ${k.label}`);
-        legend.append(li);
-      });
       startBtn.disabled = false;
       startBtn.textContent = '開始接食材';
       startBtn.focus({ preventScroll: true });
