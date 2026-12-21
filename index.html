@@ -291,6 +291,8 @@
 
     // 作品放大視窗：依作品類型顯示放大照片或 YouTube 影片，並更新作品資訊。
     const artworkModal = document.querySelector('#galleryArtworkModal');
+    let artworkPageScrollY = 0;
+    let artworkBodyLockStyles = null;
     artworkModal.addEventListener('show.bs.modal', (event) => {
       const trigger = event.relatedTarget;
       const artworkImage = artworkModal.querySelector('.artwork-modal-image');
@@ -313,7 +315,31 @@
       artworkModal.querySelector('.artwork-modal-medium').textContent = trigger.dataset.artworkMedium;
       artworkModal.querySelector('.artwork-modal-description').textContent = trigger.dataset.artworkDescription;
     });
-    artworkModal.addEventListener('hidden.bs.modal', () => artworkModal.querySelector('.artwork-modal-video').removeAttribute('src'));
+    artworkModal.addEventListener('shown.bs.modal', () => {
+      // iOS Safari 有時會忽略 Bootstrap 的 body.modal-open，改用 fixed 鎖住背景並保留原捲動位置。
+      artworkPageScrollY = window.scrollY;
+      artworkBodyLockStyles = {
+        position: document.body.style.position,
+        top: document.body.style.top,
+        left: document.body.style.left,
+        right: document.body.style.right,
+        width: document.body.style.width
+      };
+      Object.assign(document.body.style, {
+        position: 'fixed',
+        top: `-${artworkPageScrollY}px`,
+        left: '0',
+        right: '0',
+        width: '100%'
+      });
+    });
+    artworkModal.addEventListener('hidden.bs.modal', () => {
+      artworkModal.querySelector('.artwork-modal-video').removeAttribute('src');
+      if (!artworkBodyLockStyles) return;
+      Object.assign(document.body.style, artworkBodyLockStyles);
+      artworkBodyLockStyles = null;
+      window.scrollTo(0, artworkPageScrollY);
+    });
 
     // 手機導覽：點選導覽項目後收合 Bootstrap 展開選單。
     document.querySelectorAll('#siteNav .nav-link').forEach((link) => link.addEventListener('click', () => {
