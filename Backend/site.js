@@ -112,7 +112,9 @@
       const detailUrl = `projects/view.html?id=${encodeURIComponent(item.id)}`;
       const externalUrl = safeExternalUrl(item.link);
       const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
-      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image" ${imageLinkAttributes}><img src="${esc(asset(item.images?.[0]))}" alt="${esc(item.title)}" loading="lazy"></a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p><a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+      const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
+      const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
+      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(item.images?.[0]))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p><a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
     }).join('');
   }
   function renderArticles(items) {
