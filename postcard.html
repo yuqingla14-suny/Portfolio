@@ -29,6 +29,7 @@
       </div>
     </nav>
   </header>
+  <div class="postcard-return-wrap"><a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 精選影像</a></div>
   <main class="postcard-main">
     <section class="preview-area" aria-label="明信片即時預覽">
       <button class="canvas-edit-toggle" id="canvasEditToggle" type="button" aria-pressed="false" hidden>開始拖曳編輯</button>
@@ -102,7 +103,6 @@
       <p class="postcard-status" id="postcardStatus" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 回到精選影像</a>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="https://kit.fontawesome.com/97cdf6fe51.js" crossorigin="anonymous"></script>
   <script>
@@ -154,7 +154,7 @@
         }
         postcardMain.style.zoom = '1';
         requestAnimationFrame(() => {
-          const availableHeight = Math.max(240, window.innerHeight - document.querySelector('.site-header').offsetHeight - 64);
+          const availableHeight = Math.max(240, window.innerHeight - document.querySelector('.site-header').offsetHeight - document.querySelector('.postcard-return-wrap').offsetHeight - 72);
           const naturalHeight = postcardMain.scrollHeight;
           editorZoom = Math.min(1, availableHeight / naturalHeight);
           postcardMain.style.zoom = String(editorZoom);
