@@ -44,9 +44,9 @@
     .btn:hover { translate: 0 -2px; box-shadow: 0 6px 14px rgba(82, 110, 153, .2); }
     .skip { display: block; width: fit-content; margin: 14px auto 0; color: var(--deep); font-size: .85rem; text-decoration: underline; text-underline-offset: 4px; }
     .status { margin-top: 10px; color: var(--hot); font-size: .9rem; }
-    .bomb-rule { margin-top: 12px !important; padding: 8px 12px; border-radius: 12px; background: #fff0f2; color: #9a4669; font-weight: 700; }
-    .bomb-feedback { position: fixed; z-index: 7; top: 112px; left: 50%; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 10px 16px; border: 2px solid #fff; border-radius: 18px; background: #fff0f2; box-shadow: 0 8px 22px rgba(82, 55, 80, .2); color: #9a4669; font-size: .95rem; font-weight: 800; text-align: center; translate: -50% 0; }
-    .bomb-feedback[hidden] { display: none; }
+    .chili-rule { margin-top: 12px !important; padding: 8px 12px; border-radius: 12px; background: #fff0f2; color: #9a4669; font-weight: 700; }
+    .chili-feedback { position: fixed; z-index: 7; top: 112px; left: 50%; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 10px 16px; border: 2px solid #fff; border-radius: 18px; background: #fff0f2; box-shadow: 0 8px 22px rgba(82, 55, 80, .2); color: #9a4669; font-size: .95rem; font-weight: 800; text-align: center; translate: -50% 0; }
+    .chili-feedback[hidden] { display: none; }
 
     /* 結果標題：時間到之後顯示接到幾件作品。 */
     .result { position: fixed; z-index: 6; top: 62px; left: 50%; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 6px 20px; border-radius: 30px; background: rgba(255, 252, 236, .9); box-shadow: 0 6px 18px rgba(82, 110, 153, .14); color: var(--hot); font-size: 1.05rem; font-weight: 800; text-align: center; translate: -50% 0; }

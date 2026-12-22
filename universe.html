@@ -53,8 +53,8 @@
   <div class="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro-card">
       <h2 id="introTitle">用沙拉碗接住作品！</h2>
-      <p>網站不知從何看起沒關係，用七秒接住命中註定的作品吧～</p>
-      <p class="bomb-rule">小心炸彈！碰到會清空已接到的食材。</p>
+      <p>網站不知從何看起沒關係，<br>用七秒接住命中注定的作品吧～</p>
+      <p class="chili-rule">小心辣椒！碰到會清空已接到的食材。</p>
       <button class="btn start" type="button" disabled>載入作品中…</button>
       <p class="status" role="status" hidden></p>
       <a class="skip" href="index.html#gallery">不想玩？直接看作品 →</a>
@@ -62,7 +62,7 @@
   </div>
 
   <div class="cards" aria-live="polite"></div>
-  <p class="bomb-feedback" role="status" aria-live="polite" hidden>💥 碰到炸彈！已接到的食材清空了，繼續加油！</p>
+  <p class="chili-feedback" role="status" aria-live="polite" hidden>🌶️ 碰到辣椒！已接到的食材清空了，繼續加油！</p>
   <div class="result-actions" hidden>
     <a class="btn return" href="index.html#about">回到作品集</a>
     <button class="btn again" type="button">再玩一次</button>
@@ -81,7 +81,7 @@
     const resultActions = $('.result-actions');
     const againBtn = $('.again');
     const counter = $('.counter');
-    const bombFeedback = $('.bomb-feedback');
+    const chiliFeedback = $('.chili-feedback');
     if (touch) $('.intro-control').textContent = '用手指左右拖曳';
     const track = (name, params) => { if (typeof window.gtag === 'function') window.gtag('event', name, params); };
 
@@ -180,17 +180,19 @@
       project: () => { const g = new THREE.Group(); g.add(part('#a8d98a', .58, .74, .5, 0, 0, 0), part('#fff2b8', .42, .56, .2, 0, -.05, .36, 1.04), part('#c99566', .2, .2, .14, 0, -.16, .48, 1.06)); return g; },
       article: () => { const g = new THREE.Group(); g.add(part('#7ccf6a', .82, .26, .55), part('#b9e89a', .5, .2, .14, 0, .1, .02, 1.02)); g.rotation.x = .5; return g; }
     };
-    // 炸彈是獨立障礙物，不代表任何作品。
-    function makeBomb() {
+    // 辣椒是獨立障礙物，不代表任何作品。
+    function makeChili() {
       const g = new THREE.Group();
-      g.add(part('#51475d', .62, .62, .62));
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(.13, .17, .18, 16), toon('#e3a34b'));
-      neck.position.y = .61;
-      g.add(neck);
-      const fuse = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .3, 12), toon('#d68549'));
-      fuse.position.set(.08, .82, 0);
-      fuse.rotation.z = -.3;
-      g.add(fuse, part('#ffcf57', .16, .16, .16, .16, 1, 0));
+      g.add(part('#e94e4e', .34, .72, .32, 0, -.12, 0));
+      g.add(part('#f45a50', .25, .58, .25, .04, -.68, 0));
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(.25, .52, 24), toon('#dc3d43'));
+      tip.position.set(.06, -1.18, 0);
+      tip.rotation.z = Math.PI;
+      g.add(tip);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(.07, .11, .34, 12), toon('#58965b'));
+      stem.position.set(-.03, .68, 0);
+      stem.rotation.z = -.22;
+      g.add(stem);
       return g;
     }
 
@@ -278,7 +280,7 @@
     }
     function spawn() {
       if (Math.random() < .35) {
-        const mesh = makeBomb();
+        const mesh = makeChili();
         const s = 1.05;
         mesh.scale.setScalar(s);
         const x = (Math.random() * 2 - 1) * Math.max(1, view.halfW - 1.4);
@@ -286,7 +288,7 @@
         mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
         scene.add(mesh);
         const fallTime = reduce ? 4 : 2.3 + Math.random() * .8;
-        falling.push({ mesh, work: null, isBomb: true, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
+        falling.push({ mesh, work: null, isChili: true, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
         return;
       }
       const work = nextWork();
@@ -300,7 +302,7 @@
       scene.add(mesh);
       // 掉落速度：約 2.3～3.1 秒落完整個畫面（減少動態效果時放慢）。
       const fallTime = reduce ? 4 : 2.3 + Math.random() * .8;
-      falling.push({ mesh, work, isBomb: false, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
+      falling.push({ mesh, work, isChili: false, x, speed: (view.halfH * 2) / fallTime, sway: Math.random() * Math.PI * 2, spin: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4), prevY: mesh.position.y, size: s });
     }
     function catchIt(f) {
       falling.splice(falling.indexOf(f), 1);
@@ -319,8 +321,8 @@
     function updateCounter() {
       $('.counter-num').textContent = caught.length;
     }
-    let bombFeedbackTimer;
-    function hitBomb(f) {
+    let chiliFeedbackTimer;
+    function hitChili(f) {
       falling.splice(falling.indexOf(f), 1);
       scene.remove(f.mesh);
       const lost = caught.length;
@@ -328,10 +330,10 @@
       caught = [];
       updateCounter();
       bounce = 1;
-      bombFeedback.hidden = false;
-      clearTimeout(bombFeedbackTimer);
-      bombFeedbackTimer = setTimeout(() => { if (state === 'play') bombFeedback.hidden = true; }, 1500);
-      track('salad_bomb_hit', { lost_count: lost, time_remaining: Number(timeLeft.toFixed(1)) });
+      chiliFeedback.hidden = false;
+      clearTimeout(chiliFeedbackTimer);
+      chiliFeedbackTimer = setTimeout(() => { if (state === 'play') chiliFeedback.hidden = true; }, 1500);
+      track('salad_chili_hit', { lost_count: lost, time_remaining: Number(timeLeft.toFixed(1)) });
     }
     function updateTimer() {
       const text = Math.max(0, timeLeft).toFixed(1);
@@ -535,8 +537,8 @@
       listMode = false;
       cards = []; caught = []; falling = []; queue = shuffle(works);
       resultActions.hidden = true;
-      bombFeedback.hidden = true;
-      clearTimeout(bombFeedbackTimer);
+      chiliFeedback.hidden = true;
+      clearTimeout(chiliFeedbackTimer);
       result.hidden = true;
       document.body.classList.remove('revealed');
       document.body.classList.add('playing');
@@ -586,9 +588,9 @@
           if (m.scale.x < .05) { scene.remove(m); falling.splice(falling.indexOf(f), 1); }
           continue;
         }
-        // 食材或炸彈穿過碗口高度、而且落在碗口範圍內，就算碰到。
+        // 食材或辣椒穿過碗口高度、而且落在碗口範圍內，就算碰到。
         if (state === 'play' && f.prevY > rimY - .4 && m.position.y <= rimY + .3 && Math.abs(m.position.x - bowl.position.x) < BOWL_R - .15) {
-          if (f.isBomb) hitBomb(f); else catchIt(f);
+          if (f.isChili) hitChili(f); else catchIt(f);
           continue;
         }
         if (m.position.y < view.bottom - 2) { scene.remove(m); falling.splice(falling.indexOf(f), 1); }
