@@ -31,7 +31,7 @@
     
   </header>
   <div class="postcard-return-wrap container"><a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 精選影像</a></div>
-  <main class="postcard-main">
+  <main class="postcard-main container">
     <section class="preview-area" aria-label="明信片即時預覽">
       <button class="canvas-edit-toggle" id="canvasEditToggle" type="button" aria-pressed="false" hidden>開始拖曳編輯</button>
       <div class="postcard-preview"><canvas id="postcardCanvas" width="1748" height="1240" aria-label="明信片預覽畫布"></canvas></div>
@@ -471,9 +471,11 @@
       fontSelect.addEventListener('change', syncPreview);
       fontSizeInput.addEventListener('input', syncPreview);
       function syncSignatureControls() {
-        signatureOptions.hidden = !showDateInput.checked && !showSignatureTitleInput.checked;
-        signatureDateField.hidden = !showDateInput.checked;
-        signatureTitleField.hidden = !showSignatureTitleInput.checked;
+        signatureOptions.hidden = false;
+        signatureDateField.hidden = false;
+        signatureTitleField.hidden = false;
+        signatureDateInput.disabled = !showDateInput.checked;
+        signatureTitleInput.disabled = !showSignatureTitleInput.checked;
         render();
       }
       const today = new Date();
