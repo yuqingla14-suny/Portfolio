@@ -83,6 +83,14 @@
           <input id="fontSize" type="range" min="22" max="56" value="36">
         </div>
       </div>
+      <div class="control-field decoration-field">
+        <span class="control-label" id="decorationLabel">明信片裝飾</span>
+        <div class="decoration-options" role="group" aria-labelledby="decorationLabel">
+          <label class="decoration-toggle"><input id="showStamp" type="checkbox">郵票</label>
+          <label class="decoration-toggle"><input id="showPostmark" type="checkbox">郵戳</label>
+        </div>
+        <small class="control-hint">勾選後可直接在明信片上拖曳擺放。</small>
+      </div>
       <div class="postcard-actions">
         <button class="postcard-button primary" id="downloadButton" type="button" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> 下載 PNG</button>
         <button class="postcard-button" id="shareButton" type="button" disabled><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> 分享照片</button>
@@ -132,6 +140,12 @@
       const signatureDateField = document.querySelector('#signatureDateField');
       const signatureTitleField = document.querySelector('#signatureTitleField');
       const canvasEditToggle = document.querySelector('#canvasEditToggle');
+      const showStampInput = document.querySelector('#showStamp');
+      const showPostmarkInput = document.querySelector('#showPostmark');
+      const stampImage = new Image();
+      const postmarkImage = new Image();
+      stampImage.src = 'images/郵票.PNG';
+      postmarkImage.src = 'images/郵戳.PNG';
       const postcardMain = document.querySelector('.postcard-main');
       let WIDTH = canvas.width;
       let HEIGHT = canvas.height;
@@ -142,6 +156,11 @@
       let photoOffset = { x: 0, y: 0 };
       let textOffset = { x: 0, y: 0 };
       let activeObject = 'text';
+      const decorations = {
+        stamp: { x: 0.84, y: 0.16, w: 0.13, h: 0.24 },
+        postmark: { x: 0.82, y: 0.34, w: 0.16, h: 0.27 }
+      };
+      let decorationRects = {};
       let photoRect = null;
       let textRect = null;
       let drag = null;
@@ -188,46 +207,16 @@
         return { x, y, w: width, h: height, clipArea: area };
       }
       const fontFamily = () => `"${fontSelect.value}", "Noto Sans TC", sans-serif`;
-      function drawSunStamp() {
-        const x = WIDTH - 170;
-        const y = 132;
-        const size = 116;
-        ctx.save();
-        ctx.fillStyle = '#fffcec';
-        ctx.strokeStyle = frameColor === 'none' ? '#ffabd2' : frameColor;
-        ctx.lineWidth = 8;
-        ctx.setLineDash([5, 8]);
-        roundedRect(ctx, x - size / 2, y - size / 2, size, size, 18);
-        ctx.fill();
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.translate(x, y);
-        ctx.strokeStyle = '#e9a844';
-        ctx.fillStyle = '#ffff80';
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 12; i += 1) {
-          const angle = (Math.PI * 2 * i) / 12;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(angle) * 27, Math.sin(angle) * 27);
-          ctx.lineTo(Math.cos(angle) * 40, Math.sin(angle) * 40);
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(-8, -4, 2.5, 0, Math.PI * 2);
-        ctx.arc(8, -4, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#9a6f65';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(0, 5, 6, .15, Math.PI - .15);
-        ctx.strokeStyle = '#9a6f65';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
+      function drawDecorations(showGuides) {
+        decorationRects = {};
+        [['stamp', stampImage, showStampInput], ['postmark', postmarkImage, showPostmarkInput]].forEach(([name, asset, input]) => {
+          if (!input.checked || !asset.complete || !asset.naturalWidth) return;
+          const placement = decorations[name];
+          const rect = { x: placement.x * WIDTH, y: placement.y * HEIGHT, w: placement.w * WIDTH, h: placement.h * HEIGHT };
+          ctx.drawImage(asset, rect.x, rect.y, rect.w, rect.h);
+          decorationRects[name] = rect;
+          if (showGuides && activeObject === name) drawGuide(rect, '#e66fae');
+        });
       }
       function drawText(text, x, y, width, height) {
         if (!text.trim()) return;
@@ -371,7 +360,7 @@
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
           drawSignature(textRect);
         }
-        drawSunStamp();
+        drawDecorations(showGuides);
         ctx.restore();
         if (showGuides && activeObject === 'photo') drawGuide(photoRect?.clipArea || photoRect, '#e66fae');
         if (id !== renderId) return;
@@ -416,11 +405,12 @@
         if (!imageLoaded) return;
         if (touchEditing && !canvasEditing) return;
         const point = canvasPoint(event);
-        const selected = contains(textRect, point) ? 'text' : contains(photoRect, point) ? 'photo' : '';
+        const selectedDecoration = Object.keys(decorationRects).reverse().find((name) => contains(decorationRects[name], point));
+        const selected = selectedDecoration || (contains(textRect, point) ? 'text' : contains(photoRect, point) ? 'photo' : '');
         if (!selected) return;
         activeObject = selected;
-        const offset = selected === 'text' ? textOffset : photoOffset;
-        const rect = selected === 'text' ? textRect : photoRect;
+        const offset = selected === 'text' ? textOffset : selected === 'photo' ? photoOffset : { x: decorations[selected].x * WIDTH, y: decorations[selected].y * HEIGHT };
+        const rect = selected === 'text' ? textRect : selected === 'photo' ? photoRect : decorationRects[selected];
         drag = { selected, point, startOffset: { ...offset }, baseRect: { x: rect.x - offset.x, y: rect.y - offset.y, w: rect.w, h: rect.h }, clipArea: rect.clipArea };
         canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = 'grabbing';
@@ -430,23 +420,29 @@
       canvas.addEventListener('pointermove', (event) => {
         const point = canvasPoint(event);
         if (!drag) {
-          canvas.style.cursor = contains(textRect, point) || contains(photoRect, point) ? 'grab' : 'default';
+          canvas.style.cursor = contains(textRect, point) || contains(photoRect, point) || Object.values(decorationRects).some((rect) => contains(rect, point)) ? 'grab' : 'default';
           return;
         }
         const dx = point.x - drag.point.x;
         const dy = point.y - drag.point.y;
         const margin = 40;
-        const horizontalBounds = drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
+        const horizontalBounds = drag.selected === 'stamp' || drag.selected === 'postmark'
+          ? [0, WIDTH - drag.baseRect.w]
+          : drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
           ? [drag.clipArea.x + drag.clipArea.w - drag.baseRect.x - drag.baseRect.w, drag.clipArea.x - drag.baseRect.x]
           : [margin - drag.baseRect.x, WIDTH - margin - drag.baseRect.x - drag.baseRect.w];
-        const verticalBounds = drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
+        const verticalBounds = drag.selected === 'stamp' || drag.selected === 'postmark'
+          ? [0, HEIGHT - drag.baseRect.h]
+          : drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
           ? [drag.clipArea.y + drag.clipArea.h - drag.baseRect.y - drag.baseRect.h, drag.clipArea.y - drag.baseRect.y]
           : [margin - drag.baseRect.y, HEIGHT - margin - drag.baseRect.y - drag.baseRect.h];
         const next = {
           x: clamp(drag.startOffset.x + dx, horizontalBounds[0], horizontalBounds[1]),
           y: clamp(drag.startOffset.y + dy, verticalBounds[0], verticalBounds[1])
         };
-        if (drag.selected === 'text') textOffset = next; else photoOffset = next;
+        if (drag.selected === 'text') textOffset = next;
+        else if (drag.selected === 'photo') photoOffset = next;
+        else { decorations[drag.selected].x = next.x / WIDTH; decorations[drag.selected].y = next.y / HEIGHT; }
         render();
       });
       function endDrag() { if (drag) { drag = null; canvas.style.cursor = 'grab'; render(); } }
@@ -482,6 +478,9 @@
       signatureDateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       showDateInput.addEventListener('change', syncSignatureControls);
       showSignatureTitleInput.addEventListener('change', syncSignatureControls);
+      showStampInput.addEventListener('change', render);
+      showPostmarkInput.addEventListener('change', render);
+      [stampImage, postmarkImage].forEach((asset) => asset.addEventListener('load', render));
       signatureDateInput.addEventListener('input', render);
       signatureTitleInput.addEventListener('input', render);
       syncSignatureControls();
