@@ -30,7 +30,7 @@
     </nav>
     
   </header>
-  <div class="postcard-return-wrap"><a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 精選影像</a></div>
+  <div class="postcard-return-wrap container"><a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 精選影像</a></div>
   <main class="postcard-main">
     <section class="preview-area" aria-label="明信片即時預覽">
       <button class="canvas-edit-toggle" id="canvasEditToggle" type="button" aria-pressed="false" hidden>開始拖曳編輯</button>
@@ -49,7 +49,7 @@
             <option value="bottom">照片在下</option>
           </select>
         </div>
-        <div class="control-field">
+        <div class="control-field frame-field">
           <span class="control-label" id="frameLabel">邊框顏色</span>
           <div class="palette" role="group" aria-labelledby="frameLabel">
             <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="false"><span></span></button>
@@ -67,43 +67,43 @@
           <textarea id="messageInput" maxlength="180" placeholder="寫下想分享的話，也可以貼上文字。" aria-describedby="messageCount"></textarea>
           <small id="messageCount">0 / 180</small>
         </div>
-        <div class="control-field">
-          <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
-          <input id="fontSize" type="range" min="22" max="56" value="36">
-        </div>
       </div>
       <div class="postcard-secondary-row">
-        <div class="control-field">
+        <div class="control-field photo-size-field">
           <div class="range-line"><label for="photoSize">照片大小</label><output id="photoSizeValue">100%</output></div>
           <input id="photoSize" type="range" min="45" max="100" value="100">
         </div>
-        <div class="control-field">
+        <div class="control-field font-controls-field">
           <label for="fontSelect">文字字體</label>
           <select id="fontSelect">
             <option value="Iansui">芫荽手寫</option>
             <option value="Noto Sans TC">清楚易讀</option>
           </select>
-        </div>
-      </div>
-      <div class="control-field signature-toggle-field">
-        <div class="signature-checks" role="group" aria-label="日期與落款顯示選項">
-          <label class="signature-toggle"><input id="showDate" type="checkbox" checked>日期</label>
-          <label class="signature-toggle"><input id="showSignatureTitle" type="checkbox" checked>文字</label>
-        </div>
-      </div>
-      <div id="signatureOptions">
-        <div class="control-field" id="signatureDateField">
-          <label for="signatureDate">日期</label>
-          <input id="signatureDate" type="date">
-        </div>
-        <div class="control-field" id="signatureTitleField">
-          <label for="signatureTitle">落款文字</label>
-          <input id="signatureTitle" type="text" maxlength="40" value="Sunny's Portfolio">
+          <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
+          <input id="fontSize" type="range" min="22" max="56" value="36">
         </div>
       </div>
       <div class="postcard-actions">
         <button class="postcard-button primary" id="downloadButton" type="button" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> 下載 PNG</button>
         <button class="postcard-button" id="shareButton" type="button" disabled><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> 分享照片</button>
+      </div>
+      <div class="signature-bottom-row">
+        <div id="signatureOptions">
+          <div class="control-field" id="signatureDateField">
+            <label for="signatureDate">日期</label>
+            <input id="signatureDate" type="date">
+          </div>
+          <div class="control-field" id="signatureTitleField">
+            <label for="signatureTitle">落款文字</label>
+            <input id="signatureTitle" type="text" maxlength="40" value="Sunny's Portfolio">
+          </div>
+        </div>
+        <div class="control-field signature-toggle-field">
+          <div class="signature-checks" role="group" aria-label="日期與落款顯示選項">
+            <label class="signature-toggle"><input id="showDate" type="checkbox" checked>日期</label>
+            <label class="signature-toggle"><input id="showSignatureTitle" type="checkbox" checked>文字</label>
+          </div>
+        </div>
       </div>
       <p class="postcard-status" id="postcardStatus" role="status" aria-live="polite"></p>
     </section>
