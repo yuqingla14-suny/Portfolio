@@ -282,7 +282,7 @@
     if (/^mailto:/i.test(href)) return 'email';
     if (/^https?:\/\/([^/]+\.)?(lin\.ee|line\.me)\//i.test(href)) return 'line';
     if (/^https?:\/\/([^/]+\.)?instagram\.com\//i.test(href)) return 'instagram';
-    if (/^https?:\/\/(forms\.gle\/|docs\.google\.com\/forms\/)/i.test(href)) return 'form';
+    if (/^https?:\/\/(forms\.gle\/|docs\.google\.com\/forms\/)/i.test(href)) return 'google_form';
     return '';
   };
   document.addEventListener('click', (event) => {
@@ -314,7 +314,11 @@
       track('select_article', { item_title: article.querySelector('.journal-copy strong')?.textContent.trim() || '' });
       return;
     }
-    const method = contactMethod(link.getAttribute('href') || '');
+    // 分析聯絡點擊時只看 contact_click，不要和加強型評估的 click 相加。
+    // 只送聯絡方式分類，不送連結網址或信箱地址。
+    const method = link.matches('.email-pill, .contact-social, .toolbox-form-link')
+      ? contactMethod(link.getAttribute('href') || '')
+      : '';
     if (method) track('contact_click', { contact_method: method });
   });
 
