@@ -21,7 +21,6 @@
     .canvas-edit-toggle[aria-pressed="true"] { background: #ffabd2; }
     .postcard-preview { width: 100%; aspect-ratio: 148 / 105; overflow: hidden; border: 1px solid #fff; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px #526e9926; }
     #postcardCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    .preview-note { margin: 10px 0 0; color: #7489a8; font-size: .82rem; line-height: 1.6; }
     .postcard-controls { padding: 24px; border: 1px solid #ffabd2; border-radius: 22px; background: #fffcec; box-shadow: 0 12px 30px #526e9912; }
     .postcard-controls h1 { margin: 0 0 6px; color: var(--blue); font: 800 1.7rem/1.2 var(--font-round); }
     .postcard-controls > p { margin: 0 0 22px; color: #7489a8; font-size: .92rem; line-height: 1.6; }
@@ -30,6 +29,9 @@
     .control-field select, .control-field textarea { width: 100%; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
     .control-field select { min-height: 44px; padding: 8px 12px; }
     .control-field textarea { min-height: 118px; padding: 12px; resize: vertical; line-height: 1.7; }
+    .control-field input[type="text"], .control-field input[type="date"] { min-height: 44px; padding: 8px 12px; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
+    .signature-toggle { display: inline-flex; align-items: center; gap: 9px; color: #506e98; font-size: .9rem; font-weight: 700; }
+    .signature-toggle input { width: 18px; height: 18px; accent-color: #e66fae; }
     .control-hint { margin: -2px 0 0; color: #7b8fac; font-size: .78rem; line-height: 1.5; }
     .control-field input[type="range"] { width: 100%; accent-color: #e66fae; }
     .range-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -74,7 +76,6 @@
     <section class="preview-area" aria-label="明信片即時預覽">
       <button class="canvas-edit-toggle" id="canvasEditToggle" type="button" aria-pressed="false" hidden>開始拖曳編輯</button>
       <div class="postcard-preview"><canvas id="postcardCanvas" width="1748" height="1240" aria-label="明信片預覽畫布"></canvas></div>
-      <p class="preview-note">明信片方向會依照片自動設定為相反方向。照片以滿版方式呈現，可直接拖曳調整構圖和大小。</p>
     </section>
     <section class="postcard-controls" aria-labelledby="postcardTitle">
       <h1 id="postcardTitle">做一張明信片</h1>
@@ -91,11 +92,11 @@
       <div class="control-field">
         <span class="control-label" id="frameLabel">邊框顏色</span>
         <div class="palette" role="group" aria-labelledby="frameLabel">
+          <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#ffecec" data-color="#ffecec" aria-label="粉色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="true"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#6798d8" data-color="#6798d8" aria-label="藍色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#ffff80" data-color="#ffff80" aria-label="黃色" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#a99bea" data-color="#a99bea" aria-label="薰衣草紫" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#7ccf6a" data-color="#7ccf6a" aria-label="生菜綠" aria-pressed="false"><span></span></button>
         </div>
@@ -120,6 +121,27 @@
         <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
         <input id="fontSize" type="range" min="22" max="56" value="36">
       </div>
+      <div class="control-field">
+        <label class="signature-toggle"><input id="showSignature" type="checkbox" checked>加入日期與落款</label>
+      </div>
+      <div id="signatureOptions">
+        <div class="control-field">
+          <label for="signatureMode">顯示內容</label>
+          <select id="signatureMode">
+            <option value="date">只顯示日期</option>
+            <option value="both" selected>日期＋作品集名稱</option>
+            <option value="title">只顯示作品集名稱</option>
+          </select>
+        </div>
+        <div class="control-field" id="signatureDateField">
+          <label for="signatureDate">日期</label>
+          <input id="signatureDate" type="date">
+        </div>
+        <div class="control-field" id="signatureTitleField">
+          <label for="signatureTitle">落款文字</label>
+          <input id="signatureTitle" type="text" maxlength="40" value="Sunny's Portfolio">
+        </div>
+      </div>
       <div class="postcard-actions">
         <button class="postcard-button primary" id="downloadButton" type="button" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> 下載 PNG</button>
         <button class="postcard-button" id="shareButton" type="button" disabled><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> 分享照片</button>
@@ -142,6 +164,13 @@
       const fontSelect = document.querySelector('#fontSelect');
       const fontSizeInput = document.querySelector('#fontSize');
       const photoSizeInput = document.querySelector('#photoSize');
+      const showSignatureInput = document.querySelector('#showSignature');
+      const signatureModeSelect = document.querySelector('#signatureMode');
+      const signatureDateInput = document.querySelector('#signatureDate');
+      const signatureTitleInput = document.querySelector('#signatureTitle');
+      const signatureOptions = document.querySelector('#signatureOptions');
+      const signatureDateField = document.querySelector('#signatureDateField');
+      const signatureTitleField = document.querySelector('#signatureTitleField');
       const canvasEditToggle = document.querySelector('#canvasEditToggle');
       const postcardMain = document.querySelector('.postcard-main');
       let WIDTH = canvas.width;
@@ -285,6 +314,28 @@
         }
         ctx.restore();
       }
+      function drawSignature(rect) {
+        if (!rect || !showSignatureInput.checked) return;
+        const mode = signatureModeSelect.value;
+        const date = signatureDateInput.value ? signatureDateInput.value.replaceAll('-', '/') : '';
+        const title = signatureTitleInput.value.trim();
+        const label = mode === 'date' ? date : mode === 'title' ? title : [date, title].filter(Boolean).join(' · ');
+        if (!label) return;
+        ctx.save();
+        ctx.font = `${Math.max(22, Number(fontSizeInput.value) * .82)}px ${fontFamily()}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#526e99';
+        const x = rect.x + rect.w;
+        const y = rect.y + rect.h - 10;
+        const textWidth = ctx.measureText(label).width;
+        const fontHeight = Math.max(22, Number(fontSizeInput.value) * .82);
+        ctx.fillStyle = '#fffcec';
+        ctx.fillRect(x - textWidth - 10, y - fontHeight - 2, textWidth + 10, fontHeight + 8);
+        ctx.fillStyle = '#526e99';
+        ctx.fillText(label, x, y);
+        ctx.restore();
+      }
       function drawGuide(rect, color) {
         if (!rect) return;
         ctx.save();
@@ -301,12 +352,11 @@
         ctx.fillStyle = frameColor;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
         const border = 34;
-        const inset = 72;
         const gap = 26;
-        const innerX = inset;
-        const innerY = inset;
-        const innerW = WIDTH - inset * 2;
-        const innerH = HEIGHT - inset * 2;
+        const innerX = border;
+        const innerY = border;
+        const innerW = WIDTH - border * 2;
+        const innerH = HEIGHT - border * 2;
         const layout = layoutSelect.value;
         photoRect = null;
         textRect = null;
@@ -319,23 +369,27 @@
         if (layout === 'left' || layout === 'right') {
           const photoW = Math.round(innerW * .49);
           const textBaseX = layout === 'left' ? innerX + photoW + gap : innerX + gap;
-          const textW = innerW - photoW - gap * 2;
+          const textW = innerW - photoW - gap - 48;
           const photoX = layout === 'left' ? innerX : innerX + innerW - photoW;
           photoRect = drawCover(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
-          textRect = { x: textBaseX + textOffset.x, y: innerY + 150 + textOffset.y, w: textW, h: innerH - 190 };
-          drawWritingLines(textRect);
+          const writingRect = { x: textBaseX, y: innerY + 150, w: textW, h: innerH - 190 };
+          drawWritingLines(writingRect);
+          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
+          drawSignature(writingRect);
         } else if (layout === 'top' || layout === 'bottom') {
           const photoH = Math.round(innerH * .48);
-          const textH = innerH - photoH - gap;
-          const photoY = layout === 'top' ? innerY : innerY + textH + gap;
-          const textBaseY = layout === 'top' ? photoY + photoH + gap : innerY;
+          const textH = innerH - photoH - gap - 48;
+          const photoY = layout === 'top' ? innerY : innerY + innerH - photoH;
+          const textBaseY = layout === 'top' ? photoY + photoH + gap : innerY + 48;
           photoRect = drawCover(image, { x: innerX, y: photoY, w: innerW, h: photoH }, photoScale, photoOffset);
-          const textX = layout === 'bottom' ? innerX + 42 : innerX + 54;
-          const textW = layout === 'bottom' ? innerW - 250 : innerW - 108;
-          textRect = { x: textX + textOffset.x, y: textBaseY + textOffset.y, w: textW, h: textH };
-          drawWritingLines(textRect);
+          const textX = innerX + 54;
+          const textW = innerW - 108;
+          const writingRect = { x: textX, y: textBaseY, w: textW, h: textH };
+          drawWritingLines(writingRect);
+          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
+          drawSignature(writingRect);
         } else {
           const fullX = border;
           const fullY = border;
@@ -344,17 +398,19 @@
           photoRect = drawCover(image, { x: fullX, y: fullY, w: fullW, h: fullH }, photoScale, photoOffset);
           const panelW = Math.round(fullW * .64);
           const panelH = Math.round(fullH * .38);
-          const panelX = fullX + 48 + textOffset.x;
-          const panelY = fullY + fullH - panelH - 44 + textOffset.y;
+          const panelX = fullX + 48;
+          const panelY = fullY + fullH - panelH - 44;
           ctx.fillStyle = 'rgba(255,252,236,.94)';
           ctx.strokeStyle = frameColor;
           ctx.lineWidth = 4;
           roundedRect(ctx, panelX, panelY, panelW, panelH, 24);
           ctx.fill();
           ctx.stroke();
-          textRect = { x: panelX + 34, y: panelY + 22, w: panelW - 68, h: panelH - 44 };
-          drawWritingLines(textRect);
+          const writingRect = { x: panelX + 34, y: panelY + 22, w: panelW - 68, h: panelH - 44 };
+          drawWritingLines(writingRect);
+          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
+          drawSignature(writingRect);
         }
         drawSunStamp();
         ctx.restore();
@@ -455,6 +511,20 @@
       messageInput.addEventListener('input', syncPreview);
       fontSelect.addEventListener('change', syncPreview);
       fontSizeInput.addEventListener('input', syncPreview);
+      function syncSignatureControls() {
+        const enabled = showSignatureInput.checked;
+        signatureOptions.hidden = !enabled;
+        signatureDateField.hidden = !enabled || signatureModeSelect.value === 'title';
+        signatureTitleField.hidden = !enabled || signatureModeSelect.value === 'date';
+        render();
+      }
+      const today = new Date();
+      signatureDateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      showSignatureInput.addEventListener('change', syncSignatureControls);
+      signatureModeSelect.addEventListener('change', syncSignatureControls);
+      signatureDateInput.addEventListener('input', render);
+      signatureTitleInput.addEventListener('input', render);
+      syncSignatureControls();
       photoSizeInput.addEventListener('input', () => {
         photoScale = Number(photoSizeInput.value) / 100;
         document.querySelector('#photoSizeValue').textContent = `${photoSizeInput.value}%`;

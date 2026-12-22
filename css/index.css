@@ -101,11 +101,10 @@ a { color: inherit; }
 .gallery-photo[data-category="painting"] { border-color: #a98ad9; }
 .gallery-photo[hidden] { display: none !important; }
 /* 設計與繪畫作品視窗：左側完整展示作品，右側以長條資訊欄介紹作品。 */
-.artwork-modal { overflow: hidden; border: 2px solid var(--pink-strong); border-radius: 24px; background: var(--pink); }
+.artwork-modal { position: relative; overflow: hidden; border: 2px solid var(--pink-strong); border-radius: 24px; background: var(--pink); }
 #galleryArtworkModal .modal-dialog { width: fit-content; max-width: calc(100vw - 2rem); }
 .artwork-modal-layout { display: flex; width: fit-content; max-width: calc(100vw - 2rem); align-items: stretch; }
-.artwork-modal-image-wrap { display: grid; flex: 0 1 auto; width: fit-content; min-width: 0; padding: 18px; place-items: center; background: var(--green-paper); }
-.artwork-modal-image-wrap { position: relative; }
+.artwork-modal-image-wrap { position: static; display: grid; flex: 0 1 auto; width: fit-content; min-width: 0; padding: 18px; place-items: center; background: var(--green-paper); }
 .artwork-modal-image { display: block; width: auto; height: auto; max-width: min(64vw, 850px); max-height: 78vh; object-fit: contain; border-radius: 12px; }
 .artwork-modal-video { display: block; width: min(64vw, 850px); height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #17212d; }
 .artwork-modal-image[hidden], .artwork-modal-video[hidden] { display: none !important; }
@@ -126,11 +125,11 @@ a { color: inherit; }
 .project-image { position: relative; display: block; height: 220px; overflow: hidden; border: 2px solid #f3b6dd; border-radius: 22px; }
 .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .project-image:hover img { transform: scale(1.03); }
-.project-image-hint { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 16px; background: rgb(36 48 68 / 62%); color: #fff; font-size: 1rem; font-weight: 700; text-align: center; opacity: 0; transition: opacity .2s ease; }
+.project-image-hint { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 16px; background: rgb(217 79 147 / 88%); color: #fff; font-size: 1rem; font-weight: 700; text-align: center; opacity: 0; transition: opacity .2s ease; }
 .project-image-hint span { font-size: 1.5rem; line-height: 1; }
 .project-image.is-external:hover .project-image-hint, .project-image.is-external:focus-visible .project-image-hint { opacity: 1; }
 .project-image.is-external:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-@media (hover: none) { .project-image.is-external .project-image-hint { opacity: 1; inset: auto 0 0; display: block; padding: 8px 12px; background: rgb(36 48 68 / 76%); font-size: .85rem; } .project-image-hint span { font-size: 1rem; } }
+@media (hover: none) { .project-image.is-external .project-image-hint { opacity: 1; inset: auto 0 0; display: block; padding: 8px 12px; background: rgb(217 79 147 / 94%); font-size: .85rem; } .project-image-hint span { font-size: 1rem; } }
 .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .project-tags span { padding: 2px 9px; border: 1px solid #ffc7db; border-radius: 30px; background: var(--yellow); color: var(--blue); font-size: calc(.62rem + 5px); }
 .project-card h3 { margin: 10px 0 1px; font-size: 1.2rem; font-weight: 700; }
