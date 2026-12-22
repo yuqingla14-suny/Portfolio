@@ -9,6 +9,7 @@
     .postcard-preview { width: 100%; aspect-ratio: 148 / 105; overflow: hidden; border: 1px solid #fff; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px #526e9926; }
     #postcardCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
     .postcard-controls { padding: 24px; border: 1px solid #ffabd2; border-radius: 22px; background: #fffcec; box-shadow: 0 12px 30px #526e9912; }
+    .postcard-options-row, .postcard-secondary-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .postcard-controls h1 { margin: 0 0 6px; color: var(--blue); font: 800 1.7rem/1.2 var(--font-round); }
     .postcard-controls > p { margin: 0 0 22px; color: #7489a8; font-size: .92rem; line-height: 1.6; }
     .control-field { display: grid; gap: 7px; margin: 17px 0; }
@@ -38,14 +39,23 @@
     @media (min-width: 701px) {
       .postcard-main { width: min(1680px, calc(100% - 40px)); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(22px, 2vw, 36px); margin-top: 16px; margin-bottom: 24px; }
       .preview-area { position: static; }
-      .postcard-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto minmax(190px, 1fr) auto auto auto auto auto; align-content: stretch; column-gap: 18px; align-self: stretch; }
-      .postcard-controls > h1, .postcard-controls > p, .postcard-actions, .postcard-status { grid-column: 1 / -1; }
-      .signature-toggle-field, #signatureOptions { grid-column: 2; }
+      .postcard-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .4fr); align-content: start; column-gap: 18px; align-self: stretch; }
+      .postcard-controls > h1, .postcard-controls > p { grid-column: 1 / -1; }
+      .postcard-options-row, .postcard-secondary-row { grid-column: 1; }
+      .postcard-options-row { grid-template-columns: minmax(110px, .8fr) minmax(105px, .8fr) minmax(190px, 1.6fr) minmax(100px, .8fr); align-items: start; column-gap: 12px; }
+      .postcard-secondary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+      .postcard-controls > .signature-toggle-field { grid-column: 2; }
+      .postcard-controls > #signatureOptions { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
       .control-field { margin: 9px 0; }
-      .message-field { display: flex; min-height: 0; flex-direction: column; }
-      .message-field textarea { flex: 1 1 auto; }
-      #signatureOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
-      #signatureOptions[hidden], .control-field[hidden] { display: none !important; }
+      .postcard-actions, .postcard-status { grid-column: 2; }
+      .postcard-actions { flex-direction: column; align-self: start; }
+      .postcard-actions .postcard-button { width: 100%; }
+      .postcard-controls > #signatureOptions { display: grid; }
+      .postcard-controls > #signatureOptions[hidden], .control-field[hidden] { display: none !important; }
+    }
+    @media (min-width: 701px) and (max-width: 1100px) {
+      .postcard-options-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .message-field { grid-column: 1 / -1; }
     }
     @media (max-width: 900px) {
       .postcard-main { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 22px; }

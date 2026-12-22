@@ -28,6 +28,7 @@
         </ul>
       </div>
     </nav>
+    
   </header>
   <div class="postcard-return-wrap"><a class="postcard-return" href="index.html#gallery"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 精選影像</a></div>
   <main class="postcard-main">
@@ -38,47 +39,51 @@
     <section class="postcard-controls" aria-labelledby="postcardTitle">
       <h1 id="postcardTitle">做一張明信片</h1>
       <p>調整照片位置、邊框和手寫文字，完成後可下載圖片或分享。</p>
-      <div class="control-field">
-        <label for="layoutSelect">照片版型</label>
-        <select id="layoutSelect">
-          <option value="left">照片在左</option>
-          <option value="right">照片在右</option>
-          <option value="top">照片在上</option>
-          <option value="bottom">照片在下</option>
-        </select>
-      </div>
-      <div class="control-field">
-        <span class="control-label" id="frameLabel">邊框顏色</span>
-        <div class="palette" role="group" aria-labelledby="frameLabel">
-          <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#ffecec" data-color="#ffecec" aria-label="粉色" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="true"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#6798d8" data-color="#6798d8" aria-label="藍色" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#ffff80" data-color="#ffff80" aria-label="黃色" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#a99bea" data-color="#a99bea" aria-label="薰衣草紫" aria-pressed="false"><span></span></button>
-          <button class="palette-button" type="button" style="--swatch:#7ccf6a" data-color="#7ccf6a" aria-label="生菜綠" aria-pressed="false"><span></span></button>
+      <div class="postcard-options-row">
+        <div class="control-field">
+          <label for="layoutSelect">照片版型</label>
+          <select id="layoutSelect">
+            <option value="left">照片在左</option>
+            <option value="right">照片在右</option>
+            <option value="top">照片在上</option>
+            <option value="bottom">照片在下</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <span class="control-label" id="frameLabel">邊框顏色</span>
+          <div class="palette" role="group" aria-labelledby="frameLabel">
+            <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#ffecec" data-color="#ffecec" aria-label="粉色" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="true"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#6798d8" data-color="#6798d8" aria-label="藍色" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#ffff80" data-color="#ffff80" aria-label="黃色" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#a99bea" data-color="#a99bea" aria-label="薰衣草紫" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#7ccf6a" data-color="#7ccf6a" aria-label="生菜綠" aria-pressed="false"><span></span></button>
+          </div>
+        </div>
+        <div class="control-field message-field">
+          <label for="messageInput">寫在明信片上的話</label>
+          <textarea id="messageInput" maxlength="180" placeholder="寫下想分享的話，也可以貼上文字。" aria-describedby="messageCount"></textarea>
+          <small id="messageCount">0 / 180</small>
+        </div>
+        <div class="control-field">
+          <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
+          <input id="fontSize" type="range" min="22" max="56" value="36">
         </div>
       </div>
-      <div class="control-field">
-        <div class="range-line"><label for="photoSize">照片大小</label><output id="photoSizeValue">100%</output></div>
-        <input id="photoSize" type="range" min="45" max="100" value="100">
-      </div>
-      <div class="control-field message-field">
-        <label for="messageInput">寫在明信片上的話</label>
-        <textarea id="messageInput" maxlength="180" placeholder="寫下想分享的話，也可以貼上文字。" aria-describedby="messageCount"></textarea>
-        <small id="messageCount">0 / 180</small>
-      </div>
-      <div class="control-field">
-        <label for="fontSelect">文字字體</label>
-        <select id="fontSelect">
-          <option value="Iansui">芫荽手寫</option>
-          <option value="Noto Sans TC">清楚易讀</option>
-        </select>
-      </div>
-      <div class="control-field">
-        <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
-        <input id="fontSize" type="range" min="22" max="56" value="36">
+      <div class="postcard-secondary-row">
+        <div class="control-field">
+          <div class="range-line"><label for="photoSize">照片大小</label><output id="photoSizeValue">100%</output></div>
+          <input id="photoSize" type="range" min="45" max="100" value="100">
+        </div>
+        <div class="control-field">
+          <label for="fontSelect">文字字體</label>
+          <select id="fontSelect">
+            <option value="Iansui">芫荽手寫</option>
+            <option value="Noto Sans TC">清楚易讀</option>
+          </select>
+        </div>
       </div>
       <div class="control-field signature-toggle-field">
         <div class="signature-checks" role="group" aria-label="日期與落款顯示選項">
@@ -327,10 +332,10 @@
           const photoX = layout === 'left' ? innerX : innerX + innerW - photoW;
           photoRect = drawCover(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
           const writingRect = { x: textBaseX, y: innerY + 150, w: textW, h: innerH - 190 };
-          drawWritingLines(writingRect);
           textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(writingRect);
+          drawSignature(textRect);
         } else if (layout === 'top' || layout === 'bottom') {
           const photoH = Math.round(innerH * .48);
           const textH = innerH - photoH - gap - 48;
@@ -340,10 +345,10 @@
           const textX = innerX + 54;
           const textW = innerW - 108;
           const writingRect = { x: textX, y: textBaseY, w: textW, h: textH };
-          drawWritingLines(writingRect);
           textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(writingRect);
+          drawSignature(textRect);
         } else {
           const fullX = border;
           const fullY = border;
@@ -361,10 +366,10 @@
           ctx.fill();
           ctx.stroke();
           const writingRect = { x: panelX + 34, y: panelY + 22, w: panelW - 68, h: panelH - 44 };
-          drawWritingLines(writingRect);
           textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
+          drawWritingLines(textRect);
           drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(writingRect);
+          drawSignature(textRect);
         }
         drawSunStamp();
         ctx.restore();
