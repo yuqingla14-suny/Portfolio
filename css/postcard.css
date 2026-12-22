@@ -36,10 +36,13 @@
     .postcard-button:hover, .postcard-button:focus-visible { filter: brightness(.97); box-shadow: 0 5px 14px #526e9928; }
     .postcard-button:disabled { opacity: .55; cursor: not-allowed; }
     .postcard-status { min-height: 1.5em; margin: 12px 0 0; color: #b34e76; font-size: .86rem; }
+    @media (min-width: 701px) {
+      body { overflow: hidden; }
+    }
     @media (min-width: 1101px) {
       .postcard-main { width: min(1680px, calc(100% - 40px)); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(22px, 2vw, 36px); margin-top: 16px; margin-bottom: 24px; }
       .preview-area { position: static; }
-      .postcard-controls { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "title title" "intro intro" "layout frame" "photo message" "font message" "signature actions" "status status"; align-content: start; column-gap: clamp(20px, 3vw, 46px); align-self: stretch; }
+      .postcard-controls { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "title title" "intro intro" "layout frame" "photo frame" "font message" "signature actions" "status status"; align-content: start; column-gap: clamp(20px, 3vw, 46px); align-self: stretch; }
       .postcard-controls > h1 { grid-area: title; }
       .postcard-controls > p:not(.postcard-status) { grid-area: intro; }
       .postcard-options-row, .postcard-secondary-row { display: contents; }
@@ -52,9 +55,9 @@
       .postcard-controls > .signature-bottom-row #signatureOptions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
       .postcard-controls > .signature-bottom-row .signature-toggle-field { margin: 0 0 9px; }
       .control-field { margin: 9px 0; }
-      .postcard-actions { grid-area: actions; flex-direction: column; justify-content: end; align-self: end; margin: 9px 0; }
+      .postcard-actions { grid-area: actions; flex-direction: column; align-items: flex-end; justify-content: end; align-self: end; margin: 9px 0; }
       .postcard-status { grid-area: status; }
-      .postcard-actions .postcard-button { width: 100%; }
+      .postcard-actions .postcard-button { width: min(280px, 70%); }
     }
     @media (min-width: 701px) and (max-width: 1100px) {
       .postcard-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; }
