@@ -36,6 +36,8 @@ a { color: inherit; }
 .nav-contact { padding: 5px 17px !important; border-radius: 30px; background: var(--blue); color: white !important; }
 .navbar-toggler { border: 1px solid rgba(87, 130, 195, .35); }
 .navbar-toggler:focus { box-shadow: 0 0 0 .15rem rgba(87, 130, 195, .2); }
+.site-header .navbar-nav { column-gap: 1rem !important; }
+.site-header .navbar-nav > .nav-item:last-child > .nav-link { padding: 5px 17px !important; border-radius: 30px; background: var(--blue); color: #fff !important; }
 /* 共用區塊標題：設定區塊留白、背景顏色、標籤與中英標題樣式。 */
 .section-pad { padding: 82px 0 94px; }
 .about-section, .projects-section, .guestbook-section { background: var(--green-paper); }
@@ -519,6 +521,9 @@ a { color: inherit; }
   .portrait-wrap { width: clamp(250px, 78vw, 320px); height: clamp(280px, 82vw, 330px); }
   .portrait-wrap::before { width: clamp(200px, 58vw, 240px); height: clamp(200px, 58vw, 240px); }
   .site-header .navbar-brand { margin-left: 8px; }
+  .site-header .navbar-nav { row-gap: .25rem; padding-right: 10px; padding-left: 10px; }
+  .site-header .navbar-nav .nav-link { padding-right: 12px; padding-left: 12px; }
+  .site-header .navbar-nav > .nav-item:last-child > .nav-link { padding: 7px 12px !important; }
   #siteNav .navbar-nav { padding-right: 10px; padding-left: 10px; }
   #siteNav .nav-link { padding-right: 12px; padding-left: 12px; }
   #siteNav .nav-contact { padding: 7px 12px !important; }
