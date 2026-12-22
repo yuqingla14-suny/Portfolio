@@ -212,8 +212,9 @@
         [['stamp', stampImage, showStampInput], ['postmark', postmarkImage, showPostmarkInput]].forEach(([name, asset, input]) => {
           if (!input.checked || !asset.complete || !asset.naturalWidth) return;
           const placement = decorations[name];
-          const maxWidth = WIDTH * 0.32;
-          const maxHeight = HEIGHT * 0.54;
+          const baseSize = name === 'stamp' ? { w: WIDTH * 0.13, h: HEIGHT * 0.24 } : { w: WIDTH * 0.16, h: HEIGHT * 0.27 };
+          const maxWidth = baseSize.w;
+          const maxHeight = baseSize.h;
           const fit = Math.min(maxWidth / asset.naturalWidth, maxHeight / asset.naturalHeight);
           const w = asset.naturalWidth * fit * placement.scale;
           const h = asset.naturalHeight * fit * placement.scale;
