@@ -1,0 +1,59 @@
+    body { min-height: 100vh; margin: 0; background: var(--pink); color: var(--ink); font-family: var(--font-body); }
+    .postcard-return { position: fixed; right: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3vw, 36px); z-index: 1040; display: inline-flex; min-height: 46px; align-items: center; gap: 8px; padding: 9px 16px; border: 2px solid #fff; border-radius: 30px; background: var(--pink-strong); box-shadow: 0 5px 16px rgba(82, 110, 153, .22); color: var(--ink); font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .postcard-return:hover, .postcard-return:focus-visible { color: var(--ink); filter: brightness(.97); }
+    .postcard-main { display: grid; width: min(1440px, calc(100% - 40px)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: start; margin: 34px auto 58px; }
+    .preview-area { position: sticky; top: 24px; min-width: 0; }
+    .canvas-edit-toggle { margin: 0 0 10px; padding: 7px 13px; border: 1px solid #ffabd2; border-radius: 24px; background: #fffcec; color: var(--ink); font: 700 .84rem var(--font-body); cursor: pointer; }
+    .canvas-edit-toggle[aria-pressed="true"] { background: #ffabd2; }
+    .postcard-preview { width: 100%; aspect-ratio: 148 / 105; overflow: hidden; border: 1px solid #fff; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px #526e9926; }
+    #postcardCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .postcard-controls { padding: 24px; border: 1px solid #ffabd2; border-radius: 22px; background: #fffcec; box-shadow: 0 12px 30px #526e9912; }
+    .postcard-controls h1 { margin: 0 0 6px; color: var(--blue); font: 800 1.7rem/1.2 var(--font-round); }
+    .postcard-controls > p { margin: 0 0 22px; color: #7489a8; font-size: .92rem; line-height: 1.6; }
+    .control-field { display: grid; gap: 7px; margin: 17px 0; }
+    .control-field label, .control-label { color: #506e98; font-size: .9rem; font-weight: 700; }
+    .control-field select, .control-field textarea { width: 100%; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
+    .control-field select { min-height: 44px; padding: 8px 12px; }
+    .control-field textarea { min-height: 118px; padding: 12px; resize: vertical; line-height: 1.7; }
+    .control-field input[type="text"], .control-field input[type="date"] { min-height: 44px; padding: 8px 12px; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
+    .signature-toggle { display: inline-flex; align-items: center; gap: 9px; color: #506e98; font-size: .9rem; font-weight: 700; }
+    .signature-toggle input { width: 18px; height: 18px; accent-color: #e66fae; }
+    .signature-checks { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+    .control-hint { margin: -2px 0 0; color: #7b8fac; font-size: .78rem; line-height: 1.5; }
+    .control-field input[type="range"] { width: 100%; accent-color: #e66fae; }
+    .range-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 10px; }
+    .palette-button { display: grid; width: 36px; height: 36px; padding: 3px; place-items: center; border: 2px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; }
+    .palette-button span { width: 26px; height: 26px; border: 1px solid #627da355; border-radius: 50%; background: var(--swatch); }
+    .palette-button[data-color="none"] span { background: linear-gradient(135deg, #fff 43%, #d94f93 44% 55%, #fff 56%); }
+    .palette-button[aria-pressed="true"] { border-color: var(--blue); }
+    .palette-button:focus-visible { outline: 3px solid var(--pink-strong); outline-offset: 2px; }
+    .postcard-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .postcard-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid #ffabd2; border-radius: 30px; background: var(--yellow); color: #526e99; font: 700 .96rem var(--font-body); cursor: pointer; }
+    .postcard-button.primary { background: #ffabd2; }
+    .postcard-button:hover, .postcard-button:focus-visible { filter: brightness(.97); box-shadow: 0 5px 14px #526e9928; }
+    .postcard-button:disabled { opacity: .55; cursor: not-allowed; }
+    .postcard-status { min-height: 1.5em; margin: 12px 0 0; color: #b34e76; font-size: .86rem; }
+    @media (min-width: 701px) {
+      .postcard-main { width: min(1680px, calc(100% - 40px)); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(22px, 2vw, 36px); margin-top: 24px; margin-bottom: 24px; }
+      .preview-area { position: static; }
+      .postcard-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto minmax(190px, 1fr) auto auto auto auto auto; align-content: stretch; column-gap: 18px; align-self: stretch; }
+      .postcard-controls > h1, .postcard-controls > p, .postcard-actions, .postcard-status { grid-column: 1 / -1; }
+      .signature-toggle-field, #signatureOptions { grid-column: 2; }
+      .control-field { margin: 9px 0; }
+      .message-field { display: flex; min-height: 0; flex-direction: column; }
+      .message-field textarea { flex: 1 1 auto; }
+      #signatureOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+      #signatureOptions[hidden], .control-field[hidden] { display: none !important; }
+    }
+    @media (max-width: 900px) {
+      .postcard-main { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 22px; }
+      .postcard-controls { padding: 20px; }
+    }
+    @media (max-width: 700px) {
+      .postcard-main { grid-template-columns: 1fr; width: min(680px, calc(100% - 28px)); margin-top: 20px; }
+      .preview-area { position: static; }
+      .postcard-controls { grid-row: 2; }
+      .preview-area { grid-row: 1; }
+      .postcard-actions .postcard-button { flex: 1; }
+    }

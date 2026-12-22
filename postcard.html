@@ -10,64 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Iansui&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link href="css/index.css" rel="stylesheet">
-  <style>
-    body { min-height: 100vh; margin: 0; background: var(--pink); color: var(--ink); font-family: var(--font-body); }
-    .postcard-return { position: fixed; right: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3vw, 36px); z-index: 1040; display: inline-flex; min-height: 46px; align-items: center; gap: 8px; padding: 9px 16px; border: 2px solid #fff; border-radius: 30px; background: var(--pink-strong); box-shadow: 0 5px 16px rgba(82, 110, 153, .22); color: var(--ink); font-size: .9rem; font-weight: 700; text-decoration: none; }
-    .postcard-return:hover, .postcard-return:focus-visible { color: var(--ink); filter: brightness(.97); }
-    .postcard-main { display: grid; width: min(1440px, calc(100% - 40px)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: start; margin: 34px auto 58px; }
-    .preview-area { position: sticky; top: 24px; min-width: 0; }
-    .canvas-edit-toggle { margin: 0 0 10px; padding: 7px 13px; border: 1px solid #ffabd2; border-radius: 24px; background: #fffcec; color: var(--ink); font: 700 .84rem var(--font-body); cursor: pointer; }
-    .canvas-edit-toggle[aria-pressed="true"] { background: #ffabd2; }
-    .postcard-preview { width: 100%; aspect-ratio: 148 / 105; overflow: hidden; border: 1px solid #fff; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px #526e9926; }
-    #postcardCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    .postcard-controls { padding: 24px; border: 1px solid #ffabd2; border-radius: 22px; background: #fffcec; box-shadow: 0 12px 30px #526e9912; }
-    .postcard-controls h1 { margin: 0 0 6px; color: var(--blue); font: 800 1.7rem/1.2 var(--font-round); }
-    .postcard-controls > p { margin: 0 0 22px; color: #7489a8; font-size: .92rem; line-height: 1.6; }
-    .control-field { display: grid; gap: 7px; margin: 17px 0; }
-    .control-field label, .control-label { color: #506e98; font-size: .9rem; font-weight: 700; }
-    .control-field select, .control-field textarea { width: 100%; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
-    .control-field select { min-height: 44px; padding: 8px 12px; }
-    .control-field textarea { min-height: 118px; padding: 12px; resize: vertical; line-height: 1.7; }
-    .control-field input[type="text"], .control-field input[type="date"] { min-height: 44px; padding: 8px 12px; border: 1px solid #e6a9ca; border-radius: 12px; background: #fff; color: #425d85; font: inherit; }
-    .signature-toggle { display: inline-flex; align-items: center; gap: 9px; color: #506e98; font-size: .9rem; font-weight: 700; }
-    .signature-toggle input { width: 18px; height: 18px; accent-color: #e66fae; }
-    .control-hint { margin: -2px 0 0; color: #7b8fac; font-size: .78rem; line-height: 1.5; }
-    .control-field input[type="range"] { width: 100%; accent-color: #e66fae; }
-    .range-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .palette { display: flex; flex-wrap: wrap; gap: 10px; }
-    .palette-button { display: grid; width: 36px; height: 36px; padding: 3px; place-items: center; border: 2px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; }
-    .palette-button span { width: 26px; height: 26px; border: 1px solid #627da355; border-radius: 50%; background: var(--swatch); }
-    .palette-button[aria-pressed="true"] { border-color: var(--blue); }
-    .palette-button:focus-visible { outline: 3px solid var(--pink-strong); outline-offset: 2px; }
-    .postcard-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .postcard-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid #ffabd2; border-radius: 30px; background: var(--yellow); color: #526e99; font: 700 .96rem var(--font-body); cursor: pointer; }
-    .postcard-button.primary { background: #ffabd2; }
-    .postcard-button:hover, .postcard-button:focus-visible { filter: brightness(.97); box-shadow: 0 5px 14px #526e9928; }
-    .postcard-button:disabled { opacity: .55; cursor: not-allowed; }
-    .postcard-status { min-height: 1.5em; margin: 12px 0 0; color: #b34e76; font-size: .86rem; }
-    @media (min-width: 701px) {
-      .postcard-main { width: min(1680px, calc(100% - 40px)); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(22px, 2vw, 36px); margin-top: 24px; margin-bottom: 24px; }
-      .preview-area { position: static; }
-      .postcard-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto minmax(190px, 1fr) auto auto auto auto auto; align-content: stretch; column-gap: 18px; align-self: stretch; }
-      .postcard-controls > h1, .postcard-controls > p, .postcard-actions, .postcard-status, #signatureOptions { grid-column: 1 / -1; }
-      .control-field { margin: 9px 0; }
-      .message-field { display: flex; min-height: 0; flex-direction: column; }
-      .message-field textarea { flex: 1 1 auto; }
-      #signatureOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
-      #signatureOptions[hidden], .control-field[hidden] { display: none !important; }
-    }
-    @media (max-width: 900px) {
-      .postcard-main { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 22px; }
-      .postcard-controls { padding: 20px; }
-    }
-    @media (max-width: 700px) {
-      .postcard-main { grid-template-columns: 1fr; width: min(680px, calc(100% - 28px)); margin-top: 20px; }
-      .preview-area { position: static; }
-      .postcard-controls { grid-row: 2; }
-      .preview-area { grid-row: 1; }
-      .postcard-actions .postcard-button { flex: 1; }
-    }
-  </style>
+  <link href="css/postcard.css" rel="stylesheet">
 </head>
 <body>
   <header class="site-header sticky-top">
@@ -106,6 +49,7 @@
       <div class="control-field">
         <span class="control-label" id="frameLabel">邊框顏色</span>
         <div class="palette" role="group" aria-labelledby="frameLabel">
+          <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#ffecec" data-color="#ffecec" aria-label="粉色" aria-pressed="false"><span></span></button>
           <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="true"><span></span></button>
@@ -135,18 +79,13 @@
         <div class="range-line"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div>
         <input id="fontSize" type="range" min="22" max="56" value="36">
       </div>
-      <div class="control-field">
-        <label class="signature-toggle"><input id="showSignature" type="checkbox" checked>加入日期與落款</label>
+      <div class="control-field signature-toggle-field">
+        <div class="signature-checks" role="group" aria-label="日期與落款顯示選項">
+          <label class="signature-toggle"><input id="showDate" type="checkbox" checked>日期</label>
+          <label class="signature-toggle"><input id="showSignatureTitle" type="checkbox" checked>文字</label>
+        </div>
       </div>
       <div id="signatureOptions">
-        <div class="control-field">
-          <label for="signatureMode">顯示內容</label>
-          <select id="signatureMode">
-            <option value="date">只顯示日期</option>
-            <option value="both" selected>日期＋作品集名稱</option>
-            <option value="title">只顯示作品集名稱</option>
-          </select>
-        </div>
         <div class="control-field" id="signatureDateField">
           <label for="signatureDate">日期</label>
           <input id="signatureDate" type="date">
@@ -180,8 +119,8 @@
       const fontSelect = document.querySelector('#fontSelect');
       const fontSizeInput = document.querySelector('#fontSize');
       const photoSizeInput = document.querySelector('#photoSize');
-      const showSignatureInput = document.querySelector('#showSignature');
-      const signatureModeSelect = document.querySelector('#signatureMode');
+      const showDateInput = document.querySelector('#showDate');
+      const showSignatureTitleInput = document.querySelector('#showSignatureTitle');
       const signatureDateInput = document.querySelector('#signatureDate');
       const signatureTitleInput = document.querySelector('#signatureTitle');
       const signatureOptions = document.querySelector('#signatureOptions');
@@ -250,7 +189,7 @@
         const size = 116;
         ctx.save();
         ctx.fillStyle = '#fffcec';
-        ctx.strokeStyle = frameColor;
+        ctx.strokeStyle = frameColor === 'none' ? '#ffabd2' : frameColor;
         ctx.lineWidth = 8;
         ctx.setLineDash([5, 8]);
         roundedRect(ctx, x - size / 2, y - size / 2, size, size, 18);
@@ -331,11 +270,10 @@
         ctx.restore();
       }
       function drawSignature(rect) {
-        if (!rect || !showSignatureInput.checked) return;
-        const mode = signatureModeSelect.value;
+        if (!rect || (!showDateInput.checked && !showSignatureTitleInput.checked)) return;
         const date = signatureDateInput.value ? signatureDateInput.value.replaceAll('-', '/') : '';
         const title = signatureTitleInput.value.trim();
-        const label = mode === 'date' ? date : mode === 'title' ? title : [date, title].filter(Boolean).join(' · ');
+        const label = [showDateInput.checked ? date : '', showSignatureTitleInput.checked ? title : ''].filter(Boolean).join(' · ');
         if (!label) return;
         ctx.save();
         ctx.font = `${Math.max(22, Number(fontSizeInput.value) * .82)}px ${fontFamily()}`;
@@ -365,9 +303,9 @@
         if (!imageLoaded) return;
         const id = ++renderId;
         ctx.clearRect(0, 0, WIDTH, HEIGHT);
-        ctx.fillStyle = frameColor;
+        ctx.fillStyle = frameColor === 'none' ? '#fffcec' : frameColor;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
-        const border = 34;
+        const border = frameColor === 'none' ? 0 : 34;
         const gap = 26;
         const innerX = border;
         const innerY = border;
@@ -417,7 +355,7 @@
           const panelX = fullX + 48;
           const panelY = fullY + fullH - panelH - 44;
           ctx.fillStyle = 'rgba(255,252,236,.94)';
-          ctx.strokeStyle = frameColor;
+          ctx.strokeStyle = frameColor === 'none' ? '#ffabd2' : frameColor;
           ctx.lineWidth = 4;
           roundedRect(ctx, panelX, panelY, panelW, panelH, 24);
           ctx.fill();
@@ -528,16 +466,15 @@
       fontSelect.addEventListener('change', syncPreview);
       fontSizeInput.addEventListener('input', syncPreview);
       function syncSignatureControls() {
-        const enabled = showSignatureInput.checked;
-        signatureOptions.hidden = !enabled;
-        signatureDateField.hidden = !enabled || signatureModeSelect.value === 'title';
-        signatureTitleField.hidden = !enabled || signatureModeSelect.value === 'date';
+        signatureOptions.hidden = !showDateInput.checked && !showSignatureTitleInput.checked;
+        signatureDateField.hidden = !showDateInput.checked;
+        signatureTitleField.hidden = !showSignatureTitleInput.checked;
         render();
       }
       const today = new Date();
       signatureDateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      showSignatureInput.addEventListener('change', syncSignatureControls);
-      signatureModeSelect.addEventListener('change', syncSignatureControls);
+      showDateInput.addEventListener('change', syncSignatureControls);
+      showSignatureTitleInput.addEventListener('change', syncSignatureControls);
       signatureDateInput.addEventListener('input', render);
       signatureTitleInput.addEventListener('input', render);
       syncSignatureControls();
