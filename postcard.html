@@ -52,10 +52,10 @@
         <div class="control-field frame-field">
           <span class="control-label" id="frameLabel">邊框顏色</span>
           <div class="palette" role="group" aria-labelledby="frameLabel">
-            <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="false"><span></span></button>
+            <button class="palette-button" type="button" data-color="none" aria-label="無邊框" title="無邊框" aria-pressed="true"><span></span></button>
             <button class="palette-button" type="button" style="--swatch:#fffcec" data-color="#fffcec" aria-label="奶油色" aria-pressed="false"><span></span></button>
             <button class="palette-button" type="button" style="--swatch:#ffecec" data-color="#ffecec" aria-label="粉色" aria-pressed="false"><span></span></button>
-            <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="true"><span></span></button>
+            <button class="palette-button" type="button" style="--swatch:#ffabd2" data-color="#ffabd2" aria-label="桃粉色" aria-pressed="false"><span></span></button>
             <button class="palette-button" type="button" style="--swatch:#6798d8" data-color="#6798d8" aria-label="藍色" aria-pressed="false"><span></span></button>
             <button class="palette-button" type="button" style="--swatch:#ffff80" data-color="#ffff80" aria-label="黃色" aria-pressed="false"><span></span></button>
             <button class="palette-button" type="button" style="--swatch:#a99bea" data-color="#a99bea" aria-label="薰衣草紫" aria-pressed="false"><span></span></button>
@@ -144,12 +144,12 @@
       const showPostmarkInput = document.querySelector('#showPostmark');
       const stampImage = new Image();
       const postmarkImage = new Image();
-      stampImage.src = 'images/郵票.PNG';
-      postmarkImage.src = 'images/郵戳.PNG';
+      stampImage.src = 'images/郵票-optimized.png';
+      postmarkImage.src = 'images/郵戳-optimized.png';
       const postcardMain = document.querySelector('.postcard-main');
       let WIDTH = canvas.width;
       let HEIGHT = canvas.height;
-      let frameColor = '#ffabd2';
+      let frameColor = 'none';
       let imageLoaded = false;
       let renderId = 0;
       let photoScale = 1;
@@ -160,6 +160,7 @@
         stamp: { x: 0.71, y: 0.16, scale: 2 },
         postmark: { x: 0.65, y: 0.34, scale: 2 }
       };
+      const decorationBounds = new WeakMap();
       let decorationRects = {};
       let photoRect = null;
       let textRect = null;
@@ -207,25 +208,48 @@
         return { x, y, w: width, h: height, clipArea: area };
       }
       const fontFamily = () => `"${fontSelect.value}", "Noto Sans TC", sans-serif`;
+      function getArtworkBounds(asset) {
+        if (decorationBounds.has(asset)) return decorationBounds.get(asset);
+        let bounds = { x: 0, y: 0, w: asset.naturalWidth, h: asset.naturalHeight };
+        try {
+          const scan = document.createElement('canvas');
+          scan.width = asset.naturalWidth;
+          scan.height = asset.naturalHeight;
+          const scanContext = scan.getContext('2d', { willReadFrequently: true });
+          scanContext.drawImage(asset, 0, 0);
+          const pixels = scanContext.getImageData(0, 0, scan.width, scan.height).data;
+          let left = scan.width, top = scan.height, right = -1, bottom = -1;
+          for (let y = 0; y < scan.height; y += 1) {
+            for (let x = 0; x < scan.width; x += 1) {
+              if (pixels[(y * scan.width + x) * 4 + 3] <= 8) continue;
+              left = Math.min(left, x); top = Math.min(top, y);
+              right = Math.max(right, x); bottom = Math.max(bottom, y);
+            }
+          }
+          if (right >= left && bottom >= top) bounds = { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+        } catch (error) {
+          console.warn('無法讀取裝飾圖透明邊界，改用原圖範圍繪製。', error);
+        }
+        decorationBounds.set(asset, bounds);
+        return bounds;
+      }
       function drawDecorations(showGuides) {
         decorationRects = {};
         [['stamp', stampImage, showStampInput], ['postmark', postmarkImage, showPostmarkInput]].forEach(([name, asset, input]) => {
           if (!input.checked || !asset.complete || !asset.naturalWidth) return;
           const placement = decorations[name];
           const baseSize = name === 'stamp' ? { w: WIDTH * 0.13, h: HEIGHT * 0.24 } : { w: WIDTH * 0.16, h: HEIGHT * 0.27 };
-          const maxWidth = baseSize.w;
-          const maxHeight = baseSize.h;
-          const fit = Math.min(maxWidth / asset.naturalWidth, maxHeight / asset.naturalHeight);
-          const w = asset.naturalWidth * fit * placement.scale;
-          const h = asset.naturalHeight * fit * placement.scale;
+          const artwork = getArtworkBounds(asset);
+          const fit = Math.min(baseSize.w / artwork.w, baseSize.h / artwork.h) * placement.scale;
+          const w = artwork.w * fit;
+          const h = artwork.h * fit;
           const rect = { x: placement.x * WIDTH, y: placement.y * HEIGHT, w, h };
-          ctx.drawImage(asset, rect.x, rect.y, rect.w, rect.h);
+          ctx.drawImage(asset, artwork.x, artwork.y, artwork.w, artwork.h, rect.x, rect.y, rect.w, rect.h);
           decorationRects[name] = rect;
-          if (showGuides && activeObject === name) drawGuide(rect, '#e66fae');
         });
       }
       function drawText(text, x, y, width, height) {
-        if (!text.trim()) return;
+        if (!text.trim()) return null;
         const size = Number(fontSizeInput.value) * 1.75;
         ctx.fillStyle = '#526e99';
         ctx.font = `${size}px ${fontFamily()}`;
@@ -250,7 +274,10 @@
         }
         const blockHeight = visibleLines.length * lineHeight;
         let lineY = y + Math.max(0, (height - blockHeight) / 2);
-        visibleLines.forEach((line) => { ctx.fillText(line, x, lineY); lineY += lineHeight; });
+        const firstY = lineY;
+        let contentWidth = 0;
+        visibleLines.forEach((line) => { ctx.fillText(line, x, lineY); contentWidth = Math.max(contentWidth, ctx.measureText(line).width); lineY += lineHeight; });
+        return { x, y: firstY, w: contentWidth, h: blockHeight };
       }
       function drawWritingLines(rect) {
         if (!rect || rect.w <= 0 || rect.h <= 0) return;
@@ -327,10 +354,9 @@
           const photoX = layout === 'left' ? innerX : innerX + innerW - photoW;
           photoRect = drawCover(image, { x: photoX, y: innerY, w: photoW, h: innerH }, photoScale, photoOffset);
           const writingRect = { x: textBaseX, y: innerY + 150, w: textW, h: innerH - 190 };
-          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
-          drawWritingLines(textRect);
-          drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(textRect);
+          drawWritingLines(writingRect);
+          textRect = drawText(messageInput.value, writingRect.x + textOffset.x, writingRect.y + textOffset.y, writingRect.w, writingRect.h);
+          drawSignature(writingRect);
         } else if (layout === 'top' || layout === 'bottom') {
           const photoH = Math.round(innerH * .48);
           const textH = innerH - photoH - gap - 48;
@@ -340,10 +366,9 @@
           const textX = innerX + 54;
           const textW = innerW - 108;
           const writingRect = { x: textX, y: textBaseY, w: textW, h: textH };
-          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
-          drawWritingLines(textRect);
-          drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(textRect);
+          drawWritingLines(writingRect);
+          textRect = drawText(messageInput.value, writingRect.x + textOffset.x, writingRect.y + textOffset.y, writingRect.w, writingRect.h);
+          drawSignature(writingRect);
         } else {
           const fullX = border;
           const fullY = border;
@@ -361,10 +386,9 @@
           ctx.fill();
           ctx.stroke();
           const writingRect = { x: panelX + 34, y: panelY + 22, w: panelW - 68, h: panelH - 44 };
-          textRect = { ...writingRect, x: writingRect.x + textOffset.x, y: writingRect.y + textOffset.y };
-          drawWritingLines(textRect);
-          drawText(messageInput.value, textRect.x, textRect.y, textRect.w, textRect.h);
-          drawSignature(textRect);
+          drawWritingLines(writingRect);
+          textRect = drawText(messageInput.value, writingRect.x + textOffset.x, writingRect.y + textOffset.y, writingRect.w, writingRect.h);
+          drawSignature(writingRect);
         }
         drawDecorations(showGuides);
         ctx.restore();
@@ -415,8 +439,8 @@
         const selected = selectedDecoration || (contains(textRect, point) ? 'text' : contains(photoRect, point) ? 'photo' : '');
         if (!selected) return;
         activeObject = selected;
-        const offset = selected === 'text' ? textOffset : selected === 'photo' ? photoOffset : { x: rect.x, y: rect.y };
         const rect = selected === 'text' ? textRect : selected === 'photo' ? photoRect : decorationRects[selected];
+        const offset = selected === 'text' ? textOffset : selected === 'photo' ? photoOffset : { x: rect.x, y: rect.y };
         drag = { selected, point, startOffset: { ...offset }, baseRect: { x: rect.x - offset.x, y: rect.y - offset.y, w: rect.w, h: rect.h }, clipArea: rect.clipArea };
         canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = 'grabbing';
@@ -433,12 +457,12 @@
         const dy = point.y - drag.point.y;
         const margin = 40;
         const horizontalBounds = drag.selected === 'stamp' || drag.selected === 'postmark'
-          ? [0, WIDTH - drag.baseRect.w]
+          ? [24 - drag.baseRect.w, WIDTH - 24]
           : drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
           ? [drag.clipArea.x + drag.clipArea.w - drag.baseRect.x - drag.baseRect.w, drag.clipArea.x - drag.baseRect.x]
           : [margin - drag.baseRect.x, WIDTH - margin - drag.baseRect.x - drag.baseRect.w];
         const verticalBounds = drag.selected === 'stamp' || drag.selected === 'postmark'
-          ? [0, HEIGHT - drag.baseRect.h]
+          ? [24 - drag.baseRect.h, HEIGHT - 24]
           : drag.selected === 'photo' && photoScale >= 1 && drag.clipArea
           ? [drag.clipArea.y + drag.clipArea.h - drag.baseRect.y - drag.baseRect.h, drag.clipArea.y - drag.baseRect.y]
           : [margin - drag.baseRect.y, HEIGHT - margin - drag.baseRect.y - drag.baseRect.h];
@@ -487,6 +511,9 @@
       showStampInput.addEventListener('change', render);
       showPostmarkInput.addEventListener('change', render);
       [stampImage, postmarkImage].forEach((asset) => asset.addEventListener('load', render));
+      [stampImage, postmarkImage].forEach((asset) => asset.addEventListener('error', () => {
+        status.textContent = '郵票或郵戳素材載入失敗，請確認 PNG 檔案仍在 images 資料夾。';
+      }));
       signatureDateInput.addEventListener('input', render);
       signatureTitleInput.addEventListener('input', render);
       syncSignatureControls();
