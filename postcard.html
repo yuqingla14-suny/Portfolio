@@ -185,6 +185,7 @@
           postcardMain.style.zoom = String(editorZoom);
         });
       }
+      fitEditorToViewport();
 
       function roundedRect(context, x, y, width, height, radius) {
         const r = Math.min(radius, width / 2, height / 2);
@@ -535,7 +536,6 @@
         });
         layoutSelect.value = sourceIsPortrait ? 'left' : 'top';
         imageLoaded = true;
-        fitEditorToViewport();
         downloadButton.disabled = false;
         shareButton.disabled = false;
         status.textContent = '';
