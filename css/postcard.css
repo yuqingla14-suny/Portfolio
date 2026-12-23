@@ -42,6 +42,8 @@
     .postcard-status { min-height: 1.5em; margin: 12px 0 0; color: #b34e76; font-size: .86rem; }
     @media (min-width: 701px) {
       body { overflow: hidden; }
+      .preview-area { display: flex; align-self: stretch; flex-direction: column; }
+      .postcard-main.is-vertical-postcard .postcard-preview { width: auto; height: 100%; aspect-ratio: 1240 / 1748; align-self: flex-start; }
     }
     @media (min-width: 1101px) {
       .postcard-main { width: 100%; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(22px, 2vw, 36px); margin-top: 16px; margin-bottom: 24px; }

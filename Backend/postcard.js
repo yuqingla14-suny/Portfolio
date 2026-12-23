@@ -26,6 +26,8 @@
       stampImage.src = 'images/郵票-optimized.png';
       postmarkImage.src = 'images/郵戳-optimized.png';
       const postcardMain = document.querySelector('.postcard-main');
+      const postcardPreview = document.querySelector('.postcard-preview');
+      const postcardControls = document.querySelector('.postcard-controls');
       let WIDTH = canvas.width;
       let HEIGHT = canvas.height;
       let frameColor = 'none';
@@ -36,8 +38,8 @@
       let textOffset = { x: 0, y: 0 };
       let activeObject = 'text';
       const decorations = {
-        stamp: { x: 0.71, y: 0.16, scale: 1.6 },
-        postmark: { x: 0.65, y: 0.34, scale: 2 }
+        stamp: { x: 0.71, y: 0.16 },
+        postmark: { x: 0.65, y: 0.34 }
       };
       const decorationBounds = new WeakMap();
       let decorationRects = {};
@@ -50,9 +52,20 @@
       canvas.style.touchAction = canvasEditing ? 'none' : 'pan-y';
 
       let editorZoom = 1;
+      function syncVerticalPreviewSize() {
+        if (!postcardMain.classList.contains('is-vertical-postcard') || window.innerWidth <= 700) {
+          postcardPreview.style.width = '';
+          postcardPreview.style.height = '';
+          return;
+        }
+        const height = postcardControls.offsetHeight;
+        postcardPreview.style.height = `${height}px`;
+        postcardPreview.style.width = `${height * WIDTH / HEIGHT}px`;
+      }
       function fitEditorToViewport() {
         postcardMain.style.zoom = '1';
         requestAnimationFrame(() => {
+          syncVerticalPreviewSize();
           const top = postcardMain.getBoundingClientRect().top;
           const marginBottom = parseFloat(getComputedStyle(postcardMain).marginBottom) || 0;
           const availableHeight = Math.max(180, window.innerHeight - top - 12);
@@ -62,6 +75,10 @@
         });
       }
       fitEditorToViewport();
+      new ResizeObserver(() => {
+        syncVerticalPreviewSize();
+        fitEditorToViewport();
+      }).observe(postcardControls);
 
       function roundedRect(context, x, y, width, height, radius) {
         const r = Math.min(radius, width / 2, height / 2);
@@ -115,9 +132,9 @@
         [['stamp', stampImage, showStampInput], ['postmark', postmarkImage, showPostmarkInput]].forEach(([name, asset, input]) => {
           if (!input.checked || !asset.complete || !asset.naturalWidth) return;
           const placement = decorations[name];
-          const baseSize = name === 'stamp' ? { w: WIDTH * 0.13, h: HEIGHT * 0.24 } : { w: WIDTH * 0.16, h: HEIGHT * 0.27 };
           const artwork = getArtworkBounds(asset);
-          const fit = Math.min(baseSize.w / artwork.w, baseSize.h / artwork.h) * placement.scale;
+          const targetWidth = WIDTH * (name === 'stamp' ? 0.208 : 0.32);
+          const fit = targetWidth / artwork.w;
           const w = artwork.w * fit;
           const h = artwork.h * fit;
           const rect = { x: placement.x * WIDTH, y: placement.y * HEIGHT, w, h };
@@ -401,6 +418,8 @@
       });
       image.addEventListener('load', () => {
         const sourceIsPortrait = image.naturalHeight > image.naturalWidth;
+        postcardMain.classList.toggle('is-horizontal-postcard', sourceIsPortrait);
+        postcardMain.classList.toggle('is-vertical-postcard', !sourceIsPortrait);
         WIDTH = sourceIsPortrait ? 1748 : 1240;
         HEIGHT = sourceIsPortrait ? 1240 : 1748;
         canvas.width = WIDTH;
@@ -412,6 +431,7 @@
         });
         layoutSelect.value = sourceIsPortrait ? 'left' : 'top';
         imageLoaded = true;
+        syncVerticalPreviewSize();
         fitEditorToViewport();
         downloadButton.disabled = false;
         shareButton.disabled = false;
