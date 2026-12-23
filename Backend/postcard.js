@@ -30,6 +30,7 @@
       const postcardControls = document.querySelector('.postcard-controls');
       let WIDTH = canvas.width;
       let HEIGHT = canvas.height;
+      const postcardCoffee = '#4b2e0b';
       let frameColor = 'none';
       let imageLoaded = false;
       let renderId = 0;
@@ -145,7 +146,7 @@
       function drawText(text, x, y, width, height) {
         if (!text.trim()) return null;
         const size = Number(fontSizeInput.value) * 1.75;
-        ctx.fillStyle = '#526e99';
+        ctx.fillStyle = postcardCoffee;
         ctx.font = `${size}px ${fontFamily()}`;
         ctx.textBaseline = 'top';
         const lineHeight = size * 1.5;
@@ -200,14 +201,14 @@
         ctx.font = `${Math.max(22, Number(fontSizeInput.value) * .82)}px ${fontFamily()}`;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillStyle = '#526e99';
+        ctx.fillStyle = postcardCoffee;
         const x = rect.x + rect.w;
         const y = rect.y + rect.h - 10;
         const textWidth = ctx.measureText(label).width;
         const fontHeight = Math.max(22, Number(fontSizeInput.value) * .82);
         ctx.fillStyle = '#fffcec';
         ctx.fillRect(x - textWidth - 10, y - fontHeight - 2, textWidth + 10, fontHeight + 8);
-        ctx.fillStyle = '#526e99';
+        ctx.fillStyle = postcardCoffee;
         ctx.fillText(label, x, y);
         ctx.restore();
       }
