@@ -1,4 +1,4 @@
-    body { min-height: 100vh; margin: 0; background: var(--pink); color: var(--ink); font-family: var(--font-body); }
+    body { height: 100vh; height: 100dvh; overflow: hidden; margin: 0; background: var(--pink); color: var(--ink); font-family: var(--font-body); }
     .postcard-return-wrap { margin: 14px auto 0; }
     .postcard-return { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 700; text-decoration: none; }
     .postcard-return:hover, .postcard-return:focus-visible { color: #e66fae; }

@@ -172,15 +172,12 @@
 
       let editorZoom = 1;
       function fitEditorToViewport() {
-        if (window.innerWidth <= 700) {
-          postcardMain.style.zoom = '';
-          editorZoom = 1;
-          return;
-        }
         postcardMain.style.zoom = '1';
         requestAnimationFrame(() => {
-          const availableHeight = Math.max(240, window.innerHeight - document.querySelector('.site-header').offsetHeight - document.querySelector('.postcard-return-wrap').offsetHeight - 72);
-          const naturalHeight = postcardMain.scrollHeight;
+          const top = postcardMain.getBoundingClientRect().top;
+          const marginBottom = parseFloat(getComputedStyle(postcardMain).marginBottom) || 0;
+          const availableHeight = Math.max(180, window.innerHeight - top - 12);
+          const naturalHeight = postcardMain.scrollHeight + marginBottom;
           editorZoom = Math.min(1, availableHeight / naturalHeight);
           postcardMain.style.zoom = String(editorZoom);
         });
@@ -536,6 +533,7 @@
         });
         layoutSelect.value = sourceIsPortrait ? 'left' : 'top';
         imageLoaded = true;
+        fitEditorToViewport();
         downloadButton.disabled = false;
         shareButton.disabled = false;
         status.textContent = '';
