@@ -134,7 +134,7 @@
           if (!input.checked || !asset.complete || !asset.naturalWidth) return;
           const placement = decorations[name];
           const artwork = getArtworkBounds(asset);
-          const targetWidth = WIDTH * (name === 'stamp' ? 0.208 : 0.32);
+          const targetWidth = Math.min(WIDTH, HEIGHT) * (name === 'stamp' ? 0.208 : 0.32);
           const fit = targetWidth / artwork.w;
           const w = artwork.w * fit;
           const h = artwork.h * fit;
