@@ -10,7 +10,7 @@
   --font-round: "Baloo 2", "Noto Sans TC", sans-serif;
   --font-body: "Noto Sans TC", sans-serif;
   scroll-behavior: smooth;
-  scroll-padding-top: 64px;
+  scroll-padding-top: 29px;
 }
 /* 限制整頁只能垂直捲動；clip 不建立新的捲動容器，不影響 sticky 導覽列。 */
 html { overflow-x: clip; }

@@ -43,8 +43,9 @@ import * as THREE from 'three';
         const kind = KINDS[item.type] ? item.type : 'design';
         const image = item.images?.[0] || '';
         const video = item.type === 'video' ? safeUrl(item.videoUrl) : '';
-        const href = video || (image ? asset(image) : 'index.html#gallery');
-        works.push({ kind, title: item.title, image, href, external: !!(video || image) });
+        // 沙拉碗中的影像作品回到首頁作品集，並開啟與首頁卡片相同的作品視窗。
+        const href = `index.html?open-artwork=${encodeURIComponent(item.title)}#gallery`;
+        works.push({ kind, title: item.title, image, href, external: false });
       });
       (content.projects || []).filter((item) => item.visible !== false).forEach((item) => {
         works.push({ kind: 'project', title: item.title, image: item.images?.[0] || '', href: `projects/view.html?id=${encodeURIComponent(item.id)}`, external: false });

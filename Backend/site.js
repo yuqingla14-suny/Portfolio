@@ -104,6 +104,17 @@
         document.querySelectorAll('[data-gallery-filter]').forEach((filter) => { const active = filter === button; filter.classList.toggle('active', active); filter.setAttribute('aria-pressed', String(active)); });
       });
     });
+    // 沙拉碗連回首頁時，依作品名稱開啟首頁相同的作品 modal。
+    const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
+    if (requestedTitle) {
+      const requestedArtwork = [...grid.querySelectorAll('.gallery-photo')]
+        .find((item) => item.dataset.artworkTitle === requestedTitle);
+      if (requestedArtwork) {
+        requestedArtwork.hidden = false;
+        requestedArtwork.click();
+        history.replaceState(null, '', `${location.pathname}#gallery`);
+      }
+    }
   }
   function renderProjects(items) {
     const grid = document.querySelector('.project-grid');
@@ -255,6 +266,16 @@
   }
   loadContent().then((content) => {
     if (!content) {
+      const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
+      if (requestedTitle) {
+        const requestedArtwork = [...document.querySelectorAll('#galleryGrid .gallery-photo')]
+          .find((item) => item.dataset.artworkTitle === requestedTitle);
+        if (requestedArtwork) {
+          requestedArtwork.hidden = false;
+          requestedArtwork.click();
+          history.replaceState(null, '', `${location.pathname}#gallery`);
+        }
+      }
       const articlePage = document.querySelector('.article-page');
       if (document.body.dataset.contentPage === 'article' && articlePage) {
         articlePage.hidden = false;
