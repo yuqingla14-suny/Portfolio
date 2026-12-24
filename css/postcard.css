@@ -76,21 +76,34 @@
       .postcard-controls > .signature-bottom-row { display: grid; grid-template-columns: 1fr; gap: 0; }
       .postcard-controls > .signature-bottom-row #signatureOptions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
       .postcard-actions { grid-column: 2; flex-direction: column; align-self: start; }
+      .postcard-controls { padding: 15px; font-size: .88rem; }
+      .postcard-controls h1 { font-size: 1.45rem; }
+      .postcard-controls > p { font-size: .82rem; margin-bottom: 14px; }
+      .control-field { margin: 11px 0; gap: 5px; }
+      .control-field label, .control-label, .signature-toggle, .decoration-toggle { font-size: .8rem; }
+      .control-field select, .control-field input[type="text"], .control-field input[type="date"] { min-height: 38px; padding: 6px 9px; font-size: .82rem; }
+      .control-field textarea { min-height: 96px; padding: 9px; font-size: .82rem; }
+      .palette { gap: 5px; }
+      .palette-button { width: 30px; height: 30px; }
+      .palette-button span { width: 22px; height: 22px; }
+      .postcard-button { min-height: 40px; padding-inline: 11px; font-size: .84rem; }
     }
     @media (max-width: 900px) {
       .postcard-main { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 22px; }
       .postcard-controls { padding: 20px; }
     }
     @media (max-width: 700px) {
+      body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
       .postcard-return-wrap { margin-top: 12px; }
-      .postcard-main { grid-template-columns: 1fr; width: 100%; margin-top: 20px; }
-      .preview-area { position: static; }
+      .postcard-main { grid-template-columns: minmax(0, 1fr); width: calc(100% + 24px); margin: 20px -12px 30px; gap: 20px; }
+      .preview-area { position: static; width: 100%; max-width: none; }
+      .postcard-preview { width: 100%; }
       .postcard-controls { grid-row: 2; }
       .preview-area { grid-row: 1; }
       .postcard-actions .postcard-button { flex: 1; }
       .postcard-controls > .signature-bottom-row { display: grid; grid-template-columns: 1fr; gap: 0; }
       .postcard-controls > .signature-bottom-row #signatureOptions { display: grid; grid-template-columns: 1fr; gap: 0; }
-      .postcard-controls { display: block; }
+      .postcard-controls { display: block; width: 100%; padding: 18px; }
     }
     @media (max-width: 767.98px) {
       .postcard-return { margin-left: 8px; }
