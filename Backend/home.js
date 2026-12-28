@@ -5,7 +5,7 @@
     galleryItems.forEach((item) => { item.hidden = !initialGallerySelection.has(item); });
     galleryFilters.forEach((button) => button.addEventListener('click', () => {
       const selectedCategory = button.dataset.galleryFilter;
-      galleryItems.forEach((item) => { item.hidden = item.dataset.category !== selectedCategory; });
+      galleryItems.forEach((item) => { item.hidden = selectedCategory !== 'all' && item.dataset.category !== selectedCategory; });
       galleryFilters.forEach((filter) => {
         const selected = filter === button;
         filter.classList.toggle('active', selected);

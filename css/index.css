@@ -91,6 +91,7 @@ a { color: inherit; }
 .gallery-filters { gap: 9px; margin-top: 24px; }
 .gallery-filters .nav-link { padding: 8px 17px; border: 1px solid #ffc5dd; border-radius: 30px; background: #fff4f7; color: #5782c3; font: 700 .95rem/1.35 var(--font-body); transition: color .2s, background .2s, transform .2s; }
 .gallery-filters .nav-link:hover { transform: translateY(-2px); }
+.gallery-filters [data-gallery-filter="all"] { --filter-color: #ee65ac; }
 .gallery-filters [data-gallery-filter="video"] { --filter-color: #6798d8; }
 .gallery-filters [data-gallery-filter="photo"] { --filter-color: #f29bc1; }
 .gallery-filters [data-gallery-filter="design"] { --filter-color: #f0cf42; }
@@ -146,7 +147,7 @@ a { color: inherit; }
 .journal-item:hover { transform: translateX(4px); background: #b2d5fb; }
 .journal-item time { padding: 4px 8px; border-radius: 30px; background: #fff7fb; font: .76rem var(--font-round); text-align: center; }
 .journal-copy { display: grid; line-height: 1.45; }
-.journal-copy strong { font-size: .93rem; font-weight: 700; }
+.journal-copy strong { color: #2b5699; font-size: .93rem; font-weight: 700; }
 .journal-copy small { margin-top: 2px; font-size: calc(.68rem + 5px); }
 .journal-category { padding: 3px 10px; border-radius: 30px; background: var(--yellow); color: #6190d0; font-size: calc(.62rem + 5px); white-space: nowrap; }
 .journal-arrow { font-size: 1.2rem; }
@@ -585,7 +586,7 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 .article-outline-item strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
 .article-outline-item strong { font-size: .78rem; line-height: 1.45; -webkit-line-clamp: 2; }
 .article-page:not(.project-detail) h1, .article-content-section h2 { scroll-margin-top: 72px; }
-.article-page:not(.project-detail) h1 { font-size: calc(var(--article-title-size) - 10px); line-height: 1.4; }
+.article-page:not(.project-detail) h1 { color: #2b5699; font-size: calc(var(--article-title-size) - 10px); line-height: 1.4; }
 .article-page:not(.project-detail) .article-subtitle { margin: 4px 0 30px; color: #ed6dad; font-size: min(20px, calc(var(--article-title-size) - 17px)); line-height: 1.5; }
 .article-page:not(.project-detail) .article-subtitle[hidden] { display: none !important; }
 .article-content-section + .article-content-section { margin-top: 28px; }

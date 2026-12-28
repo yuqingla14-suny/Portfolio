@@ -153,7 +153,7 @@
     document.querySelectorAll('[data-gallery-filter]').forEach((button) => {
       button.addEventListener('click', () => {
         const category = button.dataset.galleryFilter;
-        grid.querySelectorAll('.gallery-photo').forEach((item) => { item.hidden = item.dataset.category !== category; });
+        grid.querySelectorAll('.gallery-photo').forEach((item) => { item.hidden = category !== 'all' && item.dataset.category !== category; });
         document.querySelectorAll('[data-gallery-filter]').forEach((filter) => { const active = filter === button; filter.classList.toggle('active', active); filter.setAttribute('aria-pressed', String(active)); });
       });
     });
