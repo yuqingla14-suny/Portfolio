@@ -35,18 +35,20 @@ import * as THREE from 'three';
       article:  { label: '文章',     food: '生菜葉',   color: '#7ccf6a' }
     };
     const articlePages = { bamboo: 'article-bamboo.html', museum: 'article-museum.html', pomelo: 'article-pomelo.html' };
+    // 作品圖片可能是純路徑，也可能是「圖片＋說明」。
+    const coverOf = (item) => { const first = item.images?.[0]; return (typeof first === 'string' ? first : first?.image) || ''; };
     function collectWorks(content) {
       const works = [];
       (content.gallery || []).forEach((item) => {
         const kind = KINDS[item.type] ? item.type : 'design';
-        const image = item.images?.[0] || '';
+        const image = coverOf(item);
         const video = item.type === 'video' ? safeUrl(item.videoUrl) : '';
         // 沙拉碗中的影像作品回到首頁作品集，並開啟與首頁卡片相同的作品視窗。
         const href = `index.html?open-artwork=${encodeURIComponent(item.title)}#gallery`;
         works.push({ kind, title: item.title, image, href, external: false });
       });
       (content.projects || []).filter((item) => item.visible !== false).forEach((item) => {
-        works.push({ kind: 'project', title: item.title, image: item.images?.[0] || '', href: `projects/view.html?id=${encodeURIComponent(item.id)}`, external: false });
+        works.push({ kind: 'project', title: item.title, image: coverOf(item), href: `projects/view.html?id=${encodeURIComponent(item.id)}`, external: false });
       });
       (content.articles || []).forEach((item) => {
         const image = item.images?.[0] || item.image || (item.sections || []).flatMap((s) => s.images || [])[0] || '';

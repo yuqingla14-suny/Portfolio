@@ -44,13 +44,17 @@ function field(label, name, value, options = {}) {
     : `<input name="${name}" value="${escapeHtml(value)}" ${options.type ? `type="${options.type}"` : ''}>`;
   return `<label class="${className}">${label}${control}</label>`;
 }
+// 圖片可能是舊格式的純路徑，統一轉成「圖片＋說明」。
+const imageEntry = (entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry.image, description: entry.description || '' };
 function imageList(images = []) {
-  const highlightList = images.some((item) => typeof item !== 'string');
-  return `<ul class="image-list${highlightList ? ' highlight-image-list' : ''}">${images.map((entry, index) => {
-    const src = typeof entry === 'string' ? entry : entry.image;
-    const caption = typeof entry === 'string' ? '' : entry.description || '';
-    return `<li class="image-item${highlightList ? ' highlight-image-item' : ''}"${highlightList ? ` data-highlight-image="${index}"` : ''}><img src="../${escapeHtml(src)}" alt="已上傳的作品圖片">${highlightList ? `<button type="button" class="highlight-drag-handle" draggable="true" data-drag-highlight="${index}" aria-label="拖曳調整第 ${index + 1} 張亮點圖片順序" title="拖曳調整順序">⠿</button>` : ''}<button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button>${highlightList ? `<label class="highlight-caption-field">圖片說明<textarea rows="2" data-highlight-caption="${index}" maxlength="240" placeholder="補充這張照片的活動、角色或亮點">${escapeHtml(caption)}</textarea></label>` : ''}</li>`;
-  }).join('')}</ul>`;
+  return `<ul class="image-list highlight-image-list">${images.map(imageEntry).map(({ image, description }, index) => `<li class="image-item highlight-image-item" data-highlight-image="${index}"><img src="../${escapeHtml(image)}" alt="已上傳的圖片 ${index + 1}"><button type="button" class="highlight-drag-handle" draggable="true" data-drag-highlight="${index}" aria-label="拖曳調整第 ${index + 1} 張圖片順序" title="拖曳調整順序">⠿</button><button type="button" data-remove-image="${index}" aria-label="移除圖片">×</button><label class="highlight-caption-field">圖片說明<textarea rows="2" data-highlight-caption="${index}" maxlength="240" placeholder="補充這張照片的活動、角色或亮點">${escapeHtml(description)}</textarea></label></li>`).join('')}</ul>`;
+}
+// 圖片編輯區：近期亮點、精選作品與專案作品共用，圖片資料暫存在外層的 data-images。
+const imageOwner = (node) => node.closest('.editor-card, [data-image-owner]');
+const readImages = (owner) => JSON.parse(owner.dataset.images || '[]').map(imageEntry);
+function writeImages(owner, images) {
+  owner.dataset.images = JSON.stringify(images);
+  owner.querySelector('.image-list').outerHTML = imageList(images);
 }
 function guestbookAdminHeaders() {
   return {
@@ -137,8 +141,10 @@ function articleSectionMarkup(section = {}, index = 0) {
 }
 function cardMarkup(kind, item, index) {
   const names = { gallery: '精選作品', projects: '專案作品', articles: '文章' };
-  const images = kind === 'articles' ? (item.images || (item.image ? [item.image] : [])) : (item.images || []);
-  const uploadText = kind === 'articles' ? '上傳文章圖片（可多選）' : '上傳圖片（可多選）';
+  const images = kind === 'articles' ? (item.images || (item.image ? [item.image] : [])) : (item.images || []).map(imageEntry);
+  const imageHelp = kind === 'gallery'
+    ? '第一張是首頁封面；影片作品的其他圖片會排在影片後面。拖曳左上角的 ⠿ 可調整順序。'
+    : '第一張是首頁封面，其他圖片會在專案頁輪播。拖曳左上角的 ⠿ 可調整順序。';
   let fields = '';
   if (kind === 'gallery') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
@@ -167,7 +173,7 @@ function cardMarkup(kind, item, index) {
   return `<article class="editor-card" data-kind="${kind}" data-id="${escapeHtml(item.id)}" data-images="${escapeHtml(JSON.stringify(images))}">
     <div class="card-top"><h3>${escapeHtml(heading)}</h3><button class="remove-button" type="button" data-remove-card>刪除此${names[kind]}</button></div>
     <div class="card-fields">${fields}</div>
-    ${kind === 'articles' ? '' : `<div class="image-tools"><label class="button secondary upload-button">${uploadText}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label>${imageList(images)}</div>`}
+    ${kind === 'articles' ? '' : `<div class="image-tools"><strong class="image-editor-title">作品圖片</strong><p class="muted">${imageHelp}</p><label class="button secondary upload-button">上傳圖片（可多選）<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label>${imageList(images)}</div>`}
   </article>`;
 }
 function hashtagMarkup(entry = {}) {
@@ -199,10 +205,7 @@ function render() {
   $('#aboutHashtags').innerHTML = (content.about.hashtags || []).map(hashtagMarkup).join('');
   $('#sectionTextCards').innerHTML = Object.keys(SECTION_DEFAULTS).map(sectionTextMarkup).join('');
   $('#aboutBio').value = content.about.bio || '';
-  const aboutImages = (content.about.highlights || []).map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry.image, description: entry.description || '' });
-  const highlightEditor = $('#aboutHighlightImages');
-  highlightEditor.dataset.images = JSON.stringify(aboutImages);
-  highlightEditor.querySelector('.image-list').outerHTML = imageList(aboutImages);
+  writeImages($('#aboutHighlightImages'), (content.about.highlights || []).map(imageEntry));
   for (const kind of ['gallery', 'projects', 'articles']) {
     const holder = $(`#${kind === 'gallery' ? 'galleryCards' : kind === 'projects' ? 'projectCards' : 'articleCards'}`);
     holder.innerHTML = content[kind].map((item, index) => cardMarkup(kind, item, index)).join('') || '<p class="muted">目前沒有內容，按右上方按鈕新增。</p>';
@@ -223,16 +226,15 @@ function collect() {
     Object.fromEntries($$('input[name],textarea[name]', card).map((node) => [node.name, node.value.trim()]))
   ]));
   next.about.bio = $('#aboutBio').value.trim();
-  next.about.highlights = JSON.parse($('#aboutHighlightImages').dataset.images || '[]').map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : entry);
+  next.about.highlights = readImages($('#aboutHighlightImages'));
   for (const kind of ['gallery', 'projects', 'articles']) {
     next[kind] = $$(`.editor-card[data-kind="${kind}"]`).map((card) => {
       const item = { id: card.dataset.id };
       const formControls = $$('input[name],textarea[name],select[name]', card).filter((node) => !node.closest('[data-article-section]'));
       const values = Object.fromEntries(formControls.map((node) => [node.name, node.type === 'checkbox' ? node.checked : node.value.trim()]));
       Object.assign(item, values);
-      const images = JSON.parse(card.dataset.images || '[]');
-      if (kind === 'gallery') { item.images = images; }
-      if (kind === 'projects') { item.images = images; item.tags = (values.tags || '').split('\n').map((v) => v.trim()).filter(Boolean); }
+      if (kind !== 'articles') item.images = readImages(card);
+      if (kind === 'projects') { item.tags = (values.tags || '').split('\n').map((v) => v.trim()).filter(Boolean); }
       if (kind === 'articles') {
         item.images = [];
         item.sections = $$('[data-article-section]', card).map((section) => ({
@@ -539,7 +541,6 @@ $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
 
 $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) => {
   const remove = event.target.closest('[data-remove-card]');
-  const removeImage = event.target.closest('[data-remove-image]');
   const removeSectionImage = event.target.closest('[data-remove-section-image]');
   const addSection = event.target.closest('[data-add-section]');
   const removeSection = event.target.closest('[data-remove-section]');
@@ -548,13 +549,6 @@ $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) =>
     const card = remove.closest('.editor-card');
     content[card.dataset.kind] = content[card.dataset.kind].filter((item) => item.id !== card.dataset.id);
     render();
-  }
-  if (removeImage) {
-    const card = removeImage.closest('.editor-card');
-    const images = JSON.parse(card.dataset.images || '[]');
-    images.splice(Number(removeImage.dataset.removeImage), 1);
-    card.dataset.images = JSON.stringify(images);
-    card.querySelector('.image-list').outerHTML = imageList(images);
   }
   if (removeSectionImage) {
     const section = removeSectionImage.closest('[data-article-section]');
@@ -577,24 +571,23 @@ $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) =>
   }
 }));
 
-$('#aboutHighlightImages').addEventListener('click', (event) => {
+dashboard.addEventListener('click', (event) => {
   const removeImage = event.target.closest('[data-remove-image]');
   if (!removeImage) return;
-  const editor = $('#aboutHighlightImages');
-  const images = JSON.parse(editor.dataset.images || '[]');
+  const owner = imageOwner(removeImage);
+  const images = readImages(owner);
   images.splice(Number(removeImage.dataset.removeImage), 1);
-  editor.dataset.images = JSON.stringify(images);
-  editor.querySelector('.image-list').outerHTML = imageList(images);
+  writeImages(owner, images);
 });
 
-$('#aboutHighlightImages').addEventListener('input', (event) => {
+dashboard.addEventListener('input', (event) => {
   const caption = event.target.closest('[data-highlight-caption]');
   if (!caption) return;
-  const editor = $('#aboutHighlightImages');
-  const highlights = JSON.parse(editor.dataset.images || '[]');
-  const item = highlights[Number(caption.dataset.highlightCaption)];
-  if (item && typeof item === 'object') item.description = caption.value;
-  editor.dataset.images = JSON.stringify(highlights);
+  const owner = imageOwner(caption);
+  const images = readImages(owner);
+  images[Number(caption.dataset.highlightCaption)].description = caption.value;
+  // 只更新資料、不重畫清單，避免打字時游標跳掉。
+  owner.dataset.images = JSON.stringify(images);
 });
 
 document.addEventListener('change', async (event) => {
@@ -633,7 +626,7 @@ document.addEventListener('change', async (event) => {
   const input = event.target.closest('[data-upload]');
   if (!input) return;
   if (!input.files.length) return;
-  const card = input.closest('.editor-card') || input.closest('[data-image-owner]');
+  const card = imageOwner(input);
   input.disabled = true;
   try {
     const files = await compressImages(input.files);
@@ -652,20 +645,18 @@ document.addEventListener('change', async (event) => {
       const result = await api('/api/upload', { method: 'POST', body: form });
       uploadedFiles = result.files;
     }
-    const images = JSON.parse(card.dataset.images || '[]');
-    const nextImages = card.dataset.imageOwner === 'about'
-      ? [...images, ...uploadedFiles.map((image) => ({ image, description: '' }))]
-      : [...images, ...uploadedFiles];
-    card.dataset.images = JSON.stringify(nextImages);
-    card.querySelector('.image-list').outerHTML = imageList(nextImages);
+    writeImages(card, [...readImages(card), ...uploadedFiles.map(imageEntry)]);
     setStatus(githubMode ? `已提交 ${uploadedFiles.length} 張圖片到 GitHub；編輯完成後請再提交內容。` : `已上傳 ${uploadedFiles.length} 張圖片，請記得儲存內容。`);
   } catch (error) { setStatus(error.message, true); }
   finally { input.disabled = false; input.value = ''; }
 });
 
+// 拖曳中的圖片屬於哪個編輯區；只能在同一件作品內調整順序。
+let draggedImageOwner = null;
 document.addEventListener('dragstart', (event) => {
   const highlightHandle = event.target.closest('[data-drag-highlight]');
   if (highlightHandle) {
+    draggedImageOwner = imageOwner(highlightHandle);
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'highlight-image', sourceIndex: Number(highlightHandle.dataset.dragHighlight) }));
     highlightHandle.closest('.highlight-image-item')?.classList.add('dragging');
@@ -698,13 +689,15 @@ document.addEventListener('dragstart', (event) => {
 });
 
 document.addEventListener('dragend', (event) => {
+  draggedImageOwner = null;
   event.target.closest('.article-section-image-item')?.classList.remove('dragging');
   event.target.closest('.highlight-image-item')?.classList.remove('dragging');
   document.querySelectorAll('.drag-over').forEach((element) => element.classList.remove('drag-over'));
 });
 
 document.addEventListener('dragover', (event) => {
-  const highlightList = event.target.closest('.highlight-image-list');
+  const hoveredList = event.target.closest('.highlight-image-list');
+  const highlightList = hoveredList && imageOwner(hoveredList) === draggedImageOwner ? hoveredList : null;
   const imageList = event.target.closest('[data-section-image-list]');
   const section = event.target.closest('[data-article-section]');
   if (highlightList || imageList || section) {
@@ -724,17 +717,15 @@ document.addEventListener('drop', (event) => {
   try { payload = JSON.parse(event.dataTransfer.getData('text/plain')); } catch { return; }
 
   if (payload.type === 'highlight-image') {
-    if (!targetHighlightList) return;
-    const editor = $('#aboutHighlightImages');
-    const highlights = JSON.parse(editor.dataset.images || '[]');
+    if (!targetHighlightList || imageOwner(targetHighlightList) !== draggedImageOwner) return;
+    const images = readImages(draggedImageOwner);
+    // 拖到某張圖片上就佔用它的位置，拖到空白處則排到最後。
     const targetItem = event.target.closest('[data-highlight-image]');
-    let targetIndex = targetItem ? Number(targetItem.dataset.highlightImage) : highlights.length;
-    const [moved] = highlights.splice(payload.sourceIndex, 1);
+    const targetIndex = targetItem ? Number(targetItem.dataset.highlightImage) : images.length;
+    const [moved] = images.splice(payload.sourceIndex, 1);
     if (!moved) return;
-    if (payload.sourceIndex < targetIndex) targetIndex -= 1;
-    highlights.splice(targetIndex, 0, moved);
-    editor.dataset.images = JSON.stringify(highlights);
-    editor.querySelector('.image-list').outerHTML = imageList(highlights);
+    images.splice(targetIndex, 0, moved);
+    writeImages(draggedImageOwner, images);
     return;
   }
 

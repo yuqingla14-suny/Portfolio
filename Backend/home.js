@@ -17,29 +17,59 @@
     const artworkModal = document.querySelector('#galleryArtworkModal');
     let artworkPageScrollY = 0;
     let artworkBodyLockStyles = null;
-    artworkModal.addEventListener('show.bs.modal', (event) => {
-      const trigger = event.relatedTarget;
-      const artworkImage = artworkModal.querySelector('.artwork-modal-image');
-      const artworkVideo = artworkModal.querySelector('.artwork-modal-video');
-      const postcardLink = artworkModal.querySelector('.artwork-print-link');
-      // 只允許 YouTube 嵌入網址放進 iframe，避免被塞入 javascript: 等危險連結。
-      const videoUrl = trigger.dataset.artworkVideo || '';
-      const isVideo = trigger.dataset.artworkType === 'video' && /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{11}(\?|$)/.test(videoUrl);
+    const artworkImage = artworkModal.querySelector('.artwork-modal-image');
+    const artworkVideo = artworkModal.querySelector('.artwork-modal-video');
+    const artworkCaption = artworkModal.querySelector('.artwork-modal-caption');
+    const artworkNav = artworkModal.querySelector('.artwork-modal-nav');
+    const postcardLink = artworkModal.querySelector('.artwork-print-link');
+    let artworkSlides = [];
+    let artworkIndex = 0;
+    let artworkTitle = '';
+    // 換張：影片作品的第一張是影片，其餘為圖片；離開影片時清掉網址讓它停止播放。
+    const showArtworkSlide = (index) => {
+      artworkIndex = (index + artworkSlides.length) % artworkSlides.length;
+      const slide = artworkSlides[artworkIndex];
+      const isVideo = Boolean(slide.video);
       artworkImage.hidden = isVideo;
       artworkVideo.hidden = !isVideo;
       postcardLink.hidden = isVideo;
       if (isVideo) {
-        artworkVideo.src = videoUrl;
-        artworkVideo.title = trigger.dataset.artworkTitle;
+        artworkVideo.src = slide.video;
+        artworkVideo.title = artworkTitle;
       } else {
         artworkVideo.removeAttribute('src');
-        artworkImage.src = trigger.dataset.artworkSrc;
-        artworkImage.alt = trigger.dataset.artworkTitle;
+        artworkImage.src = slide.src;
+        artworkImage.alt = slide.description || artworkTitle;
         const postcardUrl = new URL('postcard.html', location.href);
-        postcardUrl.searchParams.set('image', trigger.dataset.artworkSrc || '');
-        postcardUrl.searchParams.set('title', trigger.dataset.artworkTitle || '');
+        postcardUrl.searchParams.set('image', slide.src);
+        postcardUrl.searchParams.set('title', artworkTitle);
         postcardLink.href = postcardUrl.href;
       }
+      artworkCaption.textContent = slide.description;
+      artworkCaption.hidden = !slide.description;
+      artworkNav.hidden = artworkSlides.length < 2;
+      artworkNav.querySelector('span').textContent = `${artworkIndex + 1} / ${artworkSlides.length}`;
+    };
+    artworkNav.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-artwork-step]');
+      if (button) showArtworkSlide(artworkIndex + Number(button.dataset.artworkStep));
+    });
+    artworkModal.addEventListener('keydown', (event) => {
+      if (artworkSlides.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      showArtworkSlide(artworkIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    artworkModal.addEventListener('show.bs.modal', (event) => {
+      const trigger = event.relatedTarget;
+      artworkTitle = trigger.dataset.artworkTitle || '';
+      let images = [];
+      try { images = JSON.parse(trigger.dataset.artworkImages || '[]'); } catch {}
+      if (!images.length) images = [{ src: trigger.dataset.artworkSrc || '', description: '' }];
+      // 只允許 YouTube 嵌入網址放進 iframe，避免被塞入 javascript: 等危險連結。
+      const videoUrl = trigger.dataset.artworkVideo || '';
+      const isVideo = trigger.dataset.artworkType === 'video' && /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{11}(\?|$)/.test(videoUrl);
+      artworkSlides = isVideo ? [{ video: videoUrl, description: images[0].description }, ...images.slice(1)] : images;
+      showArtworkSlide(0);
       artworkModal.querySelector('#artworkModalTitle').textContent = trigger.dataset.artworkTitle;
       artworkModal.querySelector('.artwork-modal-english-title').textContent = trigger.dataset.artworkEnglishTitle || '';
       artworkModal.querySelector('.artwork-modal-medium').textContent = trigger.dataset.artworkMedium;

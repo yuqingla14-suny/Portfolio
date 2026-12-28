@@ -4,6 +4,8 @@
   const rootPrefix = nested ? '../' : '';
   const asset = (value) => /^(https?:|data:|\/)/.test(value || '') ? value : `${rootPrefix}${value || ''}`;
   const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[char]);
+  // 作品圖片：支援純路徑與「圖片＋說明」兩種格式。
+  const imageEntry = (entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry?.image || '', description: (entry?.description || '').trim() };
   const safeExternalUrl = (value) => {
     try {
       const url = new URL(value);
@@ -134,11 +136,13 @@
     const grid = document.querySelector('#galleryGrid');
     if (!grid || !Array.isArray(items)) return;
     grid.innerHTML = items.map((item, index) => {
-      const first = item.images?.[0] || '';
+      const images = (item.images || []).map(imageEntry);
+      const first = images[0]?.image || '';
+      const modalImages = JSON.stringify(images.map((entry) => ({ src: asset(entry.image), description: entry.description })));
       const videoUrl = item.type === 'video' ? youtubeEmbed(item.videoUrl) : '';
       const isVideo = Boolean(videoUrl);
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
-      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
+      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
     const galleryCards = [...grid.querySelectorAll('.gallery-photo')];
     const selected = new Set(galleryCards.slice(0, 3));
@@ -171,7 +175,7 @@
       const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
       const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
       const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
-      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(item.images?.[0]))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(imageEntry(item.images?.[0]).image))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
     }).join('');
   }
   function renderArticles(items) {
@@ -236,9 +240,9 @@
     if (!main) return;
     if (!item) { main.innerHTML = '<article class="container"><h1>找不到這個專案</h1><a href="../index.html#projects">返回專案作品</a></article>'; return; }
     document.title = `${item.title}｜桑尼 Sunny`;
-    const images = item.images || [];
+    const images = (item.images || []).map(imageEntry);
     const carouselId = 'managedProjectCarousel';
-    main.innerHTML = `<article class="container"><a class="project-back" href="../index.html#projects">← 專案作品</a>${images.length ? `<div id="${carouselId}" class="carousel slide project-carousel" aria-label="${esc(item.title)}作品照片"><div class="carousel-inner">${images.map((image, index) => `<div class="carousel-item ${index === 0 ? 'active' : ''}"><img src="${esc(asset(image))}" alt="${esc(item.title)}作品照片 ${index + 1}"></div>`).join('')}</div>${images.length > 1 ? `<button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" aria-label="上一張作品"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button><button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" aria-label="下一張作品"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>` : ''}</div>` : ''}<div class="project-detail-information"><aside class="project-detail-meta"><span class="section-tag">Selected Project</span><h1>${esc(item.title)}</h1><p class="project-en">${esc(item.englishTitle)}</p><div class="project-detail-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><p class="project-detail-year"><strong>年份</strong><span>${esc(item.year || '未標註')}</span></p></aside><section class="project-detail-copy"><h2>作品介紹</h2><p>${esc(item.description)}</p></section></div></article>`;
+    main.innerHTML = `<article class="container"><a class="project-back" href="../index.html#projects">← 專案作品</a>${images.length ? `<div id="${carouselId}" class="carousel slide project-carousel" aria-label="${esc(item.title)}作品照片"><div class="carousel-inner">${images.map(({ image, description }, index) => `<div class="carousel-item ${index === 0 ? 'active' : ''}"><img src="${esc(asset(image))}" alt="${esc(description || `${item.title}作品照片 ${index + 1}`)}">${description ? `<p class="highlight-image-caption">${esc(description)}</p>` : ''}</div>`).join('')}</div>${images.length > 1 ? `<button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" aria-label="上一張作品"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button><button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" aria-label="下一張作品"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>` : ''}</div>` : ''}<div class="project-detail-information"><aside class="project-detail-meta"><span class="section-tag">Selected Project</span><h1>${esc(item.title)}</h1><p class="project-en">${esc(item.englishTitle)}</p><div class="project-detail-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><p class="project-detail-year"><strong>年份</strong><span>${esc(item.year || '未標註')}</span></p></aside><section class="project-detail-copy"><h2>作品介紹</h2><p>${esc(item.description)}</p></section></div></article>`;
   }
   function renderArticlePage(content) {
     if (document.body.dataset.contentPage !== 'article') return;

@@ -685,3 +685,17 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 .gallery-hook { max-width: 24em; font-size: .9rem; font-weight: 400; line-height: 1.6; }
 .project-hook { margin: 0 0 4px; font-size: calc(.75rem + 5px); line-height: 1.8; }
 @media (max-width: 575.98px) { .gallery-caption { padding: 8px; } .gallery-hook { display: none; } }
+
+/* 作品多張圖片：放大視窗的圖片說明與換張按鈕，以及專案頁輪播的圖片說明。 */
+.artwork-modal-caption { contain: inline-size; width: 100%; margin: 12px 0 0; color: #55769e; font-size: .95rem; line-height: 1.7; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+.artwork-modal-nav { display: flex; align-items: center; gap: 16px; margin-top: 12px; color: var(--ink); font: 700 1rem var(--font-round); }
+.artwork-modal-caption[hidden], .artwork-modal-nav[hidden] { display: none; }
+.artwork-modal-nav button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--blue); color: #fff; font-size: 1.6rem; line-height: 1; }
+.artwork-modal-nav button:hover { background: #4f7fbd; }
+.artwork-modal-nav button:focus-visible { outline: 3px solid var(--pink-strong); outline-offset: 2px; }
+.project-carousel .carousel-item { position: relative; }
+.project-carousel .highlight-image-caption { position: absolute; inset: auto 0 0; margin: 0; padding: 36px 24px 18px; background: linear-gradient(transparent, rgba(25, 38, 57, .78)); color: #fff; font-size: clamp(.88rem, 1.35vw, 1.08rem); font-weight: 600; line-height: 1.65; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+/* 有說明或換張按鈕時縮小圖片，讓整個視窗仍放得進畫面。 */
+@media (min-width: 768px) { .artwork-modal-image-wrap:has(.artwork-modal-caption:not([hidden]), .artwork-modal-nav:not([hidden])) .artwork-modal-image { max-height: 62vh; } }
+/* 手機版：替右下角的「做成明信片」按鈕留空間，避免蓋住作品說明。 */
+@media (max-width: 767.98px) { .artwork-modal:has(.artwork-print-link:not([hidden])) .artwork-modal-info { padding-bottom: 78px; } }
