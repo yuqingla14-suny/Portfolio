@@ -67,6 +67,12 @@
         postcardMain.style.zoom = '1';
         requestAnimationFrame(() => {
           syncVerticalPreviewSize();
+          // 手機版可以往下捲，不縮小編輯區，文字維持和網頁版相同的大小。
+          if (window.innerWidth <= 700) {
+            editorZoom = 1;
+            alignReturnLink();
+            return;
+          }
           const top = postcardMain.getBoundingClientRect().top;
           const marginBottom = parseFloat(getComputedStyle(postcardMain).marginBottom) || 0;
           const availableHeight = Math.max(180, window.innerHeight - top - 12);
