@@ -804,6 +804,11 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 .contact-fab-panel a:hover, .contact-fab-panel a:focus-visible { background: var(--yellow); color: var(--ink); }
 .contact-fab-panel svg { flex: none; color: var(--blue); }
 @keyframes fab-pop { from { opacity: 0; translate: 0 8px; } }
-@media (max-width: 575.98px) { .contact-fab { right: 12px; bottom: 12px; } .contact-fab-toggle span { display: none; } .contact-fab-toggle { width: 50px; padding: 0; justify-content: center; } }
+@media (max-width: 575.98px) { .contact-fab { right: 27px; bottom: 27px; } .contact-fab-toggle span { display: none; } .contact-fab-toggle { width: 50px; padding: 0; justify-content: center; } }
 body.modal-open .contact-fab { display: none; }
 @media (prefers-reduced-motion: reduce) { .contact-fab, .contact-fab-panel { animation: none; transition: none; } }
+
+/* 手機版文章副標（粉色字）：原本由「主標題字級 − 17px」算出來，手機上只剩約 8px，固定放大。 */
+@media (max-width: 767.98px) {
+  .article-page:not(.project-detail) .article-subtitle { font-size: 1.125rem; line-height: 1.6; }
+}
