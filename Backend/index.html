@@ -38,15 +38,16 @@
       </section>
       <p class="notice" id="statusMessage" aria-live="polite"></p>
       <nav class="admin-tabs" aria-label="後台功能區塊">
-        <a href="#aboutEditor">關於我</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a><a href="#guestbookEditor">留言便利貼</a>
+        <a href="#sectionTextEditor">區塊標題</a><a href="#aboutEditor">關於我</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a><a href="#guestbookEditor">留言便利貼</a>
       </nav>
+      <section class="panel editor-section" id="sectionTextEditor"><div class="section-heading"><div><p class="eyebrow">SECTION TITLES</p><h2>區塊標題與引言</h2><p class="muted">修改首頁各區的標題、英文副標、導覽列名稱和引言。標題或導覽列名稱留空時，會沿用網站原本的文字。</p></div></div><div class="card-list" id="sectionTextCards"></div></section>
       <section class="panel editor-section" id="aboutEditor"><div class="section-heading"><div><p class="eyebrow">ABOUT ME</p><h2>關於我</h2></div></div>
         <div class="form-grid">
           <label>姓名標題<input id="aboutName"></label>
           <label>近期想說的一句話<input id="announcement"></label>
           <label class="checkbox-field wide"><input id="announcementVisible" type="checkbox" checked>顯示近期想說的一句話</label>
           <label class="wide">人物標籤（每行一個）<textarea id="aboutLabels" rows="3"></textarea></label>
-          <label class="wide">個人標籤文字（每行一個，不用輸入 #）<textarea id="aboutHashtags" rows="3"></textarea></label>
+          <div class="wide"><strong class="image-editor-title">Hashtag 與說明</strong><p class="muted">有填說明的 hashtag，訪客點下去會跳出小框；沒填的只顯示文字。</p><div class="hashtag-list" id="aboutHashtags"></div><button class="button secondary" id="addHashtagButton" type="button">＋ 新增 hashtag</button></div>
           <label class="wide">關於我內文<textarea id="aboutBio" rows="7"></textarea></label>
           <div class="wide" id="aboutHighlightImages" data-images="[]" data-image-owner="about">
             <strong class="image-editor-title">近期亮點輪播圖</strong>

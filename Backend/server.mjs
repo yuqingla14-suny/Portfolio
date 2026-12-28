@@ -89,18 +89,24 @@ function safeContent(input) {
   };
   const id = (value) => cleanText(value, 80).replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || randomBytes(6).toString('hex');
   const category = (value) => ['video', 'photo', 'design', 'painting'].includes(value) ? value : 'photo';
+  const sectionText = (key) => {
+    const value = input.sections?.[key] || {};
+    return { nav: cleanText(value.nav, 30), title: cleanText(value.title, 80), subtitle: cleanText(value.subtitle, 120), intro: cleanText(value.intro, 300) };
+  };
   return {
+    // 舊資料沒有 sections 時不補空值，讓前台沿用 HTML 原本的標題。
+    ...(input.sections ? { sections: Object.fromEntries(['about', 'highlights', 'gallery', 'projects', 'journal', 'guestbook', 'contact'].map((key) => [key, sectionText(key)])) } : {}),
     about: {
       name: cleanText(input.about?.name, 120), labels: list(input.about?.labels, 12).map((v) => cleanText(v, 50)),
-      hashtags: list(input.about?.hashtags, 12).map((v) => cleanText(v, 180)), bio: cleanText(input.about?.bio, 5000), announcement: cleanText(input.about?.announcement, 500),
+      hashtags: list(input.about?.hashtags, 12).map((v) => (typeof v === 'string' ? { text: cleanText(v, 180), note: '' } : { text: cleanText(v?.text, 180), note: cleanText(v?.note, 500) })), bio: cleanText(input.about?.bio, 5000), announcement: cleanText(input.about?.announcement, 500),
       announcementVisible: input.about?.announcementVisible !== false,
       highlights: list(input.about?.highlights, 30).map((entry) => {
         const image = typeof entry === 'string' ? entry : entry?.image;
         return { image: safeImages([image])[0], description: cleanText(typeof entry === 'string' ? '' : entry?.description, 240) };
       }).filter((entry) => entry.image)
     },
-    gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), description: cleanText(item.description, 5000), images: safeImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
-    projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), link: projectLink(item.link), description: cleanText(item.description, 5000), images: safeImages(item.images), visible: item.visible !== false })),
+    gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), hook: cleanText(item.hook, 120), description: cleanText(item.description, 5000), images: safeImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
+    projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), hook: cleanText(item.hook, 200), link: projectLink(item.link), description: cleanText(item.description, 5000), images: safeImages(item.images), visible: item.visible !== false })),
     articles: list(input.articles, 200).map((item) => ({
       id: id(item.id), title: cleanText(item.title, 250), subtitle: cleanText(item.subtitle, 500), date: cleanText(item.date, 30),
       category: cleanText(item.category, 100), summary: cleanText(item.summary, 500),

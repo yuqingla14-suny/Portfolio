@@ -89,3 +89,10 @@ input:focus,textarea:focus,select:focus { border-color:var(--hot); box-shadow:0 
 .guestbook-admin-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; gap:8px; }
 .guestbook-admin-actions .button { min-height:36px; padding:7px 11px; }
 @media(max-width:720px) { .guestbook-admin-connect { align-items:stretch; flex-direction:column; }.guestbook-admin-connect>* { width:100%; }.guestbook-admin-item { flex-direction:column; }.guestbook-admin-actions { width:100%; }.guestbook-admin-actions .button { flex:1; } }
+
+/* Hashtag 編輯列：左邊填 hashtag，右邊填點擊後的說明。 */
+.hashtag-list { display:grid; gap:12px; margin:12px 0; }
+.hashtag-editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto; gap:13px; align-items:start; padding:15px; border:1px solid #f3c9dc; border-radius:14px; background:#fff; }
+.hashtag-editor-actions { display:grid; gap:8px; justify-items:center; padding-top:26px; }
+@media(max-width:720px) { .hashtag-editor { grid-template-columns:1fr; }.hashtag-editor-actions { display:flex; align-items:center; padding-top:0; } }
+[data-section-text] label { align-content:start; }

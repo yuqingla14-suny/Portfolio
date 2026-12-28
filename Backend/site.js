@@ -38,6 +38,56 @@
     } catch {}
     return null;
   }
+  // hashtag 說明框：後台有填說明的 hashtag 會變成按鈕，點擊後在下方跳出小框；沒填說明的維持純文字。
+  function renderHashtags(list, items) {
+    list.innerHTML = items.map((entry, index) => {
+      const text = typeof entry === 'string' ? entry : entry?.text || '';
+      const note = typeof entry === 'string' ? '' : (entry?.note || '').trim();
+      if (!note) return `<li># ${esc(text)}</li>`;
+      return `<li class="has-note"><button class="hashtag-toggle" type="button" aria-expanded="false" aria-controls="hashtagNote${index}"># ${esc(text)}<span class="hashtag-icon" aria-hidden="true">＋</span></button><div class="hashtag-note" id="hashtagNote${index}" hidden>${esc(note)}</div></li>`;
+    }).join('');
+    const toggle = (item, open) => {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.hashtag-toggle').setAttribute('aria-expanded', String(open));
+      item.querySelector('.hashtag-note').hidden = !open;
+    };
+    const closeAll = (except) => list.querySelectorAll('.has-note.is-open').forEach((item) => { if (item !== except) toggle(item, false); });
+    document.addEventListener('click', (event) => {
+      const current = event.target.closest('.about-hashtags .has-note');
+      closeAll(current);
+      if (current && event.target.closest('.hashtag-toggle')) toggle(current, !current.classList.contains('is-open'));
+    });
+    document.addEventListener('keydown', (event) => {
+      const opened = event.key === 'Escape' && list.querySelector('.has-note.is-open');
+      if (!opened) return;
+      toggle(opened, false);
+      opened.querySelector('.hashtag-toggle').focus();
+    });
+  }
+  // 區塊標題：後台可修改各區的導覽名稱、標題、英文副標與引言。標題與導覽名稱留空時沿用 HTML 原本的文字。
+  function renderSectionText(sections) {
+    if (!sections) return;
+    const sectionIds = ['about', 'highlights', 'gallery', 'projects', 'journal', 'guestbook', 'contact'];
+    sectionIds.forEach((id) => {
+      const data = sections[id];
+      if (!data) return;
+      if (data.nav) document.querySelectorAll(`.site-header .nav-link[href$="#${id}"]`).forEach((link) => { link.textContent = data.nav; });
+      if (data.title) document.querySelectorAll(`.project-back[href$="#${id}"]`).forEach((link) => { link.textContent = `← ${data.title.replace(/\n/g, '')}`; });
+      const head = document.querySelector(id === 'highlights' ? '.highlight-heading' : id === 'contact' ? '#contact .contact-main' : `#${id} .section-head`);
+      if (!head) return;
+      const title = head.querySelector('h1, h2');
+      if (title && data.title) textWithBreaks(title, data.title);
+      const subtitle = head.querySelector('.section-subtitle, .contact-en');
+      if (subtitle) { subtitle.textContent = data.subtitle || ''; subtitle.hidden = !data.subtitle; }
+      let intro = head.querySelector('.guest-intro, .section-intro');
+      if (!intro && data.intro) {
+        intro = document.createElement('p');
+        intro.className = 'section-intro';
+        (subtitle || title).after(intro);
+      }
+      if (intro) { textWithBreaks(intro, data.intro); intro.hidden = !data.intro; }
+    });
+  }
   function renderAbout(data) {
     const name = document.querySelector('.name-title');
     if (name && data.name) {
@@ -49,7 +99,7 @@
     const labels = [...document.querySelectorAll('.portrait-label')];
     labels.forEach((label, index) => { if (data.labels?.[index]) { label.textContent = data.labels[index]; label.hidden = false; } else label.hidden = true; });
     const hashtags = document.querySelector('.about-hashtags');
-    if (hashtags && data.hashtags) hashtags.innerHTML = data.hashtags.map((text) => `<li># ${esc(text)}</li>`).join('');
+    if (hashtags && data.hashtags) renderHashtags(hashtags, data.hashtags);
     const bio = document.querySelector('.bio');
     if (bio) textWithBreaks(bio, data.bio);
     const announcement = document.querySelector('.highlight-announcement p');
@@ -88,7 +138,7 @@
       const videoUrl = item.type === 'video' ? youtubeEmbed(item.videoUrl) : '';
       const isVideo = Boolean(videoUrl);
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
-      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption">${esc(item.title)}</span></a>`;
+      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
     const galleryCards = [...grid.querySelectorAll('.gallery-photo')];
     const selected = new Set(galleryCards.slice(0, 3));
@@ -121,7 +171,7 @@
       const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
       const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
       const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
-      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(item.images?.[0]))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p><a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(item.images?.[0]))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
     }).join('');
   }
   function renderArticles(items) {
@@ -286,6 +336,7 @@
     renderArticles(content.articles || []);
     renderProjectPage(content);
     renderArticlePage(content);
+    renderSectionText(content.sections);
   }).finally(() => {
     // projects/view.html 的標題要等內容載入後才知道，所以這頁的 GA 在標題換好後才啟動。
     if (typeof window.startAnalytics === 'function') window.startAnalytics();

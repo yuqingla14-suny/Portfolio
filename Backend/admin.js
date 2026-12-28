@@ -18,6 +18,17 @@ const GUESTBOOK_ADMIN_TOKEN_KEY = 'sunny-guestbook-admin-token';
 const GUESTBOOK_SUPABASE_URL = 'https://ekhvwigfbfxcgvaaxxdu.supabase.co';
 const GUESTBOOK_SUPABASE_KEY = 'sb_publishable_K2V6hWR0gHlQoJQHDUVsuw_XWKYJXRF';
 
+// 各區塊可修改的標題文字；這裡的文字與 index.html 相同，尚未在後台儲存過時用來預先填入。
+const SECTION_DEFAULTS = {
+  about: { label: '關於我', nav: '關於', title: '關於我', subtitle: 'About Me', intro: '' },
+  highlights: { label: '近期亮點', title: '近期亮點', subtitle: 'Recent Highlights', intro: '' },
+  gallery: { label: '精選作品', nav: '影像', title: '精選作品', subtitle: 'Featured Gallery', intro: '' },
+  projects: { label: '專案作品', nav: '專案', title: '專案作品', subtitle: 'Selected Projects', intro: '' },
+  journal: { label: '最新文章', nav: '文章', title: '最新文章', subtitle: 'Latest Stories', intro: '' },
+  guestbook: { label: '留言便利貼', nav: '便利貼', title: '留言便利貼', subtitle: 'Leave a Sticky Note', intro: '隨意留下你的想法或想說的話，我會把它貼在這面牆上。' },
+  contact: { label: '聯絡我', nav: '聯絡我', title: '一起做點\n有趣的事吧。', subtitle: "Let's make something fun together!", intro: '' }
+};
+
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
@@ -132,12 +143,13 @@ function cardMarkup(kind, item, index) {
   if (kind === 'gallery') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
       + field('作品類型','type',item.type,{select:[['video','影片'],['photo','照片'],['design','平面設計'],['painting','繪畫']]})
-      + field('媒介／小標籤','medium',item.medium) + field('作品內文','description',item.description,{multiline:true,wide:true,rows:4})
+      + field('媒介／小標籤','medium',item.medium) + field('滑過圖片時的一句故事（選填，建議 25 字內）','hook',item.hook || '',{wide:true}) + field('作品內文','description',item.description,{multiline:true,wide:true,rows:4})
       + field('YouTube 內嵌連結（影片作品）','videoUrl',item.videoUrl || '',{wide:true});
   } else if (kind === 'projects') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
       + field('標籤（每行一個）','tags',lines(item.tags),{multiline:true,rows:2}) + field('年份','year',item.year)
       + field('專案連結（選填，需含 http:// 或 https://）','link',item.link || '',{type:'url',wide:true})
+      + field('首頁卡片的一句開場（選填，建議 40 字內）','hook',item.hook || '',{wide:true})
       + field('作品介紹','description',item.description,{multiline:true,wide:true,rows:5})
       + `<label class="checkbox-field wide"><input type="checkbox" name="visible" ${item.visible !== false ? 'checked' : ''}>顯示於首頁專案區</label>`;
   } else {
@@ -158,12 +170,34 @@ function cardMarkup(kind, item, index) {
     ${kind === 'articles' ? '' : `<div class="image-tools"><label class="button secondary upload-button">${uploadText}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label>${imageList(images)}</div>`}
   </article>`;
 }
+function hashtagMarkup(entry = {}) {
+  const { text = '', note = '' } = typeof entry === 'string' ? { text: entry } : entry;
+  return `<div class="hashtag-editor" data-hashtag>
+    <label>Hashtag（不用輸入 #）<input data-hashtag-text maxlength="180" value="${escapeHtml(text)}"></label>
+    <label>點擊後跳出的說明<textarea data-hashtag-note rows="3" maxlength="500" placeholder="留空的話，這個 hashtag 就不能點">${escapeHtml(note)}</textarea></label>
+    <div class="hashtag-editor-actions"><button class="button light" type="button" data-move-hashtag>↑ 上移</button><button class="remove-button" type="button" data-remove-hashtag>刪除</button></div>
+  </div>`;
+}
+function sectionTextMarkup(key) {
+  const { label, ...defaults } = SECTION_DEFAULTS[key];
+  const value = { ...defaults, ...content.sections?.[key] };
+  return `<div class="editor-card" data-section-text="${key}">
+    <div class="card-top"><h3>${label}</h3></div>
+    <div class="card-fields">
+      ${field('標題（可換行）', 'title', value.title, { multiline: true, rows: 2 })}
+      ${field('英文副標', 'subtitle', value.subtitle)}
+      ${'nav' in defaults ? field('導覽列名稱', 'nav', value.nav) : ''}
+      ${field('標題下的引言（留空就不顯示）', 'intro', value.intro, { multiline: true, wide: true, rows: 2 })}
+    </div>
+  </div>`;
+}
 function render() {
   $('#aboutName').value = content.about.name || '';
   $('#announcement').value = content.about.announcement || '';
   $('#announcementVisible').checked = content.about.announcementVisible !== false;
   $('#aboutLabels').value = lines(content.about.labels);
-  $('#aboutHashtags').value = lines(content.about.hashtags);
+  $('#aboutHashtags').innerHTML = (content.about.hashtags || []).map(hashtagMarkup).join('');
+  $('#sectionTextCards').innerHTML = Object.keys(SECTION_DEFAULTS).map(sectionTextMarkup).join('');
   $('#aboutBio').value = content.about.bio || '';
   const aboutImages = (content.about.highlights || []).map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry.image, description: entry.description || '' });
   const highlightEditor = $('#aboutHighlightImages');
@@ -180,7 +214,14 @@ function collect() {
   next.about.announcement = $('#announcement').value.trim();
   next.about.announcementVisible = $('#announcementVisible').checked;
   next.about.labels = $('#aboutLabels').value.split('\n').map((value) => value.trim()).filter(Boolean);
-  next.about.hashtags = $('#aboutHashtags').value.split('\n').map((value) => value.trim().replace(/^#\s*/, '')).filter(Boolean);
+  next.about.hashtags = $$('[data-hashtag]').map((row) => ({
+    text: $('[data-hashtag-text]', row).value.trim().replace(/^#\s*/, ''),
+    note: $('[data-hashtag-note]', row).value.trim()
+  })).filter((entry) => entry.text);
+  next.sections = Object.fromEntries($$('[data-section-text]').map((card) => [
+    card.dataset.sectionText,
+    Object.fromEntries($$('input[name],textarea[name]', card).map((node) => [node.name, node.value.trim()]))
+  ]));
   next.about.bio = $('#aboutBio').value.trim();
   next.about.highlights = JSON.parse($('#aboutHighlightImages').dataset.images || '[]').map((entry) => typeof entry === 'string' ? { image: entry, description: '' } : entry);
   for (const kind of ['gallery', 'projects', 'articles']) {
@@ -449,6 +490,16 @@ $('#guestbookAdminList').addEventListener('click', async (event) => {
     status.textContent = error.message;
     button.disabled = false;
   }
+});
+
+$('#addHashtagButton').addEventListener('click', () => {
+  $('#aboutHashtags').insertAdjacentHTML('beforeend', hashtagMarkup());
+  $('#aboutHashtags [data-hashtag]:last-child [data-hashtag-text]').focus();
+});
+$('#aboutHashtags').addEventListener('click', (event) => {
+  const row = event.target.closest('[data-hashtag]');
+  if (event.target.closest('[data-remove-hashtag]')) row.remove();
+  if (event.target.closest('[data-move-hashtag]')) row.previousElementSibling?.before(row);
 });
 
 $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
