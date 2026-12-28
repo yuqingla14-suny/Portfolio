@@ -87,7 +87,7 @@
         const link = document.querySelector('.postcard-return');
         link.style.marginLeft = '0';
         const offset = postcardPreview.getBoundingClientRect().left - link.getBoundingClientRect().left;
-        link.style.marginLeft = `${Math.max(0, offset)}px`;
+        link.style.marginLeft = `${offset}px`;
       }
       fitEditorToViewport();
       new ResizeObserver(() => {

@@ -704,3 +704,12 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 /* 文章載入中：保留整個畫面高度與底色，只隱藏文字，避免頁尾先閃到最上方。 */
 .article-page[hidden] { display: block !important; min-height: 100vh; }
 .article-page[hidden] > * { visibility: hidden; }
+/* 近期亮點手機版捲線：圈數減少但每圈大小接近網頁版，寬度自動填滿標題左右兩側。 */
+@media (max-width: 767.98px) {
+  .highlight-heading { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 10px; }
+  .highlight-heading h2, .highlight-heading .section-subtitle { grid-column: 2; }
+  .highlight-heading .section-intro { grid-column: 1 / -1; }
+  .highlight-heading::before, .highlight-heading::after { position: static; grid-row: 1 / span 2; align-self: center; width: 100%; max-width: 124px; height: auto; aspect-ratio: 124 / 34; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 34'%3E%3Cpath d='M3 10 C14 26 28 27 36 16 C43 6 30 3 27 12 C24 24 47 29 57 17 C65 7 52 3 49 12 C46 24 69 29 79 17 C87 7 74 3 71 12 C68 24 92 27 121 10' fill='none' stroke='%23ffca47' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .highlight-heading::before { grid-column: 1; justify-self: end; }
+  .highlight-heading::after { grid-column: 3; justify-self: start; }
+}

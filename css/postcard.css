@@ -95,7 +95,7 @@
     @media (max-width: 700px) {
       body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
       .postcard-return-wrap { margin-top: 12px; }
-      .postcard-main { grid-template-columns: minmax(0, 1fr); width: calc(100% + 24px); margin: 20px -12px 30px; gap: 20px; }
+      .postcard-main { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 20px auto 30px; padding-inline: 10px; gap: 20px; }
       .preview-area { position: static; width: 100%; max-width: none; }
       .postcard-preview { width: 100%; }
       .postcard-controls { grid-row: 2; }
