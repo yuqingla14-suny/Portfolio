@@ -52,7 +52,7 @@
       "type": "video",
       "medium": "紀錄片、客家、水",
       "hook": "",
-      "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
+      "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將紀錄片議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
       "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
       "images": [
         "images/uploads/1796009045914-67d8f620-682-----------.webp"
@@ -78,7 +78,7 @@
       "type": "painting",
       "medium": "水彩、手繪插畫",
       "hook": "",
-      "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。",
+      "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。\n下方是我為作品書寫的新詩：\n藝術是神聖的\n所以我 被捏造成美麗模樣\n承受著 那些輕佻目光\n\n觀眾是高尚的\n所以我 沒有資格發出聲響\n感受著 一隻隻骯髒手掌\n\n個體是渺小的\n所以我 變得麻木不再反抗\n忍受著 活在藝術殿堂",
       "videoUrl": "",
       "images": [
         "images/平面創作/藝術玷堂.webp"
@@ -383,13 +383,13 @@
     "gallery": {
       "title": "視覺展台",
       "subtitle": "Featured Gallery",
-      "nav": "小作品",
+      "nav": "作品",
       "intro": ""
     },
     "projects": {
-      "title": "跨域敘事",
-      "subtitle": "Selected Projects",
-      "nav": "大專案",
+      "title": "跨域敘事專案",
+      "subtitle": "Narrative Projects",
+      "nav": "專案",
       "intro": ""
     },
     "journal": {
