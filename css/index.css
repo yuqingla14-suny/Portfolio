@@ -132,7 +132,7 @@ a { color: inherit; }
 .project-image-hint span { font-size: 1.5rem; line-height: 1; }
 .project-image.is-external:hover .project-image-hint, .project-image.is-external:focus-visible .project-image-hint { opacity: 1; }
 .project-image.is-external:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-@media (hover: none) { .project-image.is-external .project-image-hint { opacity: 1; inset: auto 0 0; display: block; padding: 8px 12px; background: rgb(217 79 147 / 94%); font-size: .85rem; } .project-image-hint span { font-size: 1rem; } }
+@media (hover: none) { .project-image.is-external .project-image-hint { opacity: 1; inset: auto 0 0; display: block; padding: 8px 12px; background: rgb(103 152 216 / 94%); font-size: .85rem; } .project-image-hint span { font-size: 1rem; } }
 .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .project-tags span { padding: 2px 9px; border: 1px solid #ffc7db; border-radius: 30px; background: var(--yellow); color: var(--blue); font-size: calc(.62rem + 5px); }
 .project-card h3 { margin: 10px 0 1px; font-size: 1.2rem; font-weight: 700; }
