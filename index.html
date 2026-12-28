@@ -122,6 +122,8 @@
           <a class="gallery-photo photo-three" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/封面/畢業歌照片.webp" data-artwork-title="畢業歌拍攝現場" data-artwork-medium="活動攝影、紀實攝影" data-artwork-description="記錄畢業歌曲影像拍攝時的戶外場景與團隊工作。" aria-label="查看照片：畢業歌拍攝現場"><img src="images/封面/畢業歌照片.webp" alt="畢業歌戶外拍攝團隊合照" loading="lazy"><span class="gallery-caption">畢業歌拍攝現場</span></a>
           <a class="gallery-photo photo-five" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/紀錄片照片.webp" data-artwork-title="紀錄片獲獎紀錄" data-artwork-medium="紀錄攝影" data-artwork-description="記錄紀錄片作品獲獎時刻，保存創作歷程中的重要回憶。" aria-label="查看照片：紀錄片獲獎紀錄"><img src="images/紀錄片照片.webp" alt="紀錄片作品獲獎紀錄" loading="lazy"><span class="gallery-caption">紀錄片獲獎紀錄</span></a>
         </div>
+        <!-- 顯示更多：電腦版作品超過兩排時，先收合多出來的作品。 -->
+        <button class="gallery-more" id="galleryMore" type="button" aria-controls="galleryGrid" aria-expanded="false" hidden></button>
         <!-- 作品放大視窗：左側顯示放大的作品，右側列出標題、媒介和簡介。 -->
         <div class="modal fade" id="galleryArtworkModal" tabindex="-1" aria-labelledby="artworkModalTitle" aria-hidden="true">
           <div class="modal-dialog modal-xl modal-dialog-centered">
@@ -130,7 +132,6 @@
                 <div class="artwork-modal-image-wrap"><img class="artwork-modal-image" alt="" hidden><iframe class="artwork-modal-video" title="作品影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe><p class="artwork-modal-caption" aria-live="polite" hidden></p><div class="artwork-modal-nav" hidden><button type="button" data-artwork-step="-1" aria-label="上一張">‹</button><span></span><button type="button" data-artwork-step="1" aria-label="下一張">›</button></div><a class="artwork-print-link" href="postcard.html" aria-label="用這張照片製作明信片" title="製作列印明信片" hidden><i class="fa-solid fa-print" aria-hidden="true"></i><span>做成明信片</span></a></div>
                 <div class="artwork-modal-info">
                   <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="關閉作品資訊"></button>
-                  <p class="artwork-modal-eyebrow">SELECTED ARTWORK</p>
                   <h2 id="artworkModalTitle"></h2>
                   <p class="artwork-modal-english-title"></p>
                   <p class="artwork-modal-medium"></p>

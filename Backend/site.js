@@ -135,6 +135,27 @@
       carousel.querySelectorAll('.carousel-control-prev, .carousel-control-next').forEach((control) => { control.hidden = data.highlights.length < 2; });
     }
   }
+  // 作品太多時（電腦版超過兩排 = 6 件）：先收合多出來的，點「顯示更多」才展開。
+  const GALLERY_COLLAPSED_COUNT = 6;
+  let galleryExpanded = false;
+  function refreshGalleryMore() {
+    const grid = document.querySelector('#galleryGrid');
+    const button = document.querySelector('#galleryMore');
+    if (!grid || !button) return;
+    const visible = [...grid.querySelectorAll('.gallery-photo:not([hidden])')];
+    const extra = visible.length - GALLERY_COLLAPSED_COUNT;
+    grid.querySelectorAll('.gallery-photo').forEach((item) => item.classList.remove('is-extra'));
+    visible.slice(GALLERY_COLLAPSED_COUNT).forEach((item) => item.classList.add('is-extra'));
+    grid.classList.toggle('is-collapsed', extra > 0 && !galleryExpanded);
+    button.hidden = extra <= 0;
+    button.setAttribute('aria-expanded', String(galleryExpanded));
+    button.textContent = galleryExpanded ? '收合作品 ↑' : `顯示更多（還有 ${Math.max(extra, 0)} 件）↓`;
+  }
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#galleryMore')) { galleryExpanded = !galleryExpanded; refreshGalleryMore(); return; }
+    // 切換分類後（home.js 先處理完），回到收合狀態並重新計算。
+    if (event.target.closest('[data-gallery-filter]')) { galleryExpanded = false; refreshGalleryMore(); }
+  });
   function renderGallery(items) {
     const grid = document.querySelector('#galleryGrid');
     if (!grid || !Array.isArray(items)) return;
@@ -148,6 +169,7 @@
       return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
     const galleryCards = [...grid.querySelectorAll('.gallery-photo')];
+    window.setTimeout(refreshGalleryMore);
     const selected = new Set(galleryCards.slice(0, 3));
     galleryCards.forEach((item) => { item.hidden = !selected.has(item); });
     document.querySelectorAll('[data-gallery-filter]').forEach((button) => {

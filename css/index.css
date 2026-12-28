@@ -117,7 +117,6 @@ a { color: inherit; }
 .artwork-print-link[hidden] { display: none !important; }
 .artwork-modal-info { position: relative; flex: 0 0 340px; width: 340px; padding: 38px 32px; background: var(--pink); color: var(--ink); }
 .artwork-modal-info .btn-close { display: block; margin: 0 0 32px auto; }
-.artwork-modal-eyebrow { margin: 0 0 12px; color: #ee79b5; font: 800 .95rem/1.35 var(--font-round); letter-spacing: .1em; }
 .artwork-modal-info h2 { margin: 0 0 20px; color: var(--blue); font-size: clamp(1.65rem, 3vw, 2.3rem); font-weight: 800; line-height: 1.3; }
 .artwork-modal-medium { margin: 0 0 20px; color: #e66fae; font-size: 1.15rem; font-weight: 700; }
 .artwork-modal-description { margin: 0; color: #55769e; font-size: 1rem; line-height: 2; }
@@ -712,4 +711,13 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
   .highlight-heading::before, .highlight-heading::after { position: static; grid-row: 1 / span 2; align-self: center; width: 100%; max-width: 124px; height: auto; aspect-ratio: 124 / 34; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 34'%3E%3Cpath d='M3 10 C14 26 28 27 36 16 C43 6 30 3 27 12 C24 24 47 29 57 17 C65 7 52 3 49 12 C46 24 69 29 79 17 C87 7 74 3 71 12 C68 24 92 27 121 10' fill='none' stroke='%23ffca47' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .highlight-heading::before { grid-column: 1; justify-self: end; }
   .highlight-heading::after { grid-column: 3; justify-self: start; }
+}
+
+/* 精選作品「顯示更多」：只在電腦版收合超過兩排的作品，手機與平板直接全部顯示。 */
+.gallery-more { display: none; margin: 30px auto 0; padding: 10px 26px; border: 1px solid var(--blue); border-radius: 30px; background: #fffafd; color: #526e99; font: 700 1rem/1.4 var(--font-body); cursor: pointer; transition: background .2s ease; }
+.gallery-more:hover { background: var(--yellow); }
+.gallery-more:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (min-width: 992px) {
+  .gallery-more:not([hidden]) { display: block; }
+  .gallery-grid.is-collapsed .gallery-photo.is-extra { display: none; }
 }
