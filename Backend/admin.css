@@ -96,3 +96,5 @@ input:focus,textarea:focus,select:focus { border-color:var(--hot); box-shadow:0 
 .hashtag-editor-actions { display:grid; gap:8px; justify-items:center; padding-top:26px; }
 @media(max-width:720px) { .hashtag-editor { grid-template-columns:1fr; }.hashtag-editor-actions { display:flex; align-items:center; padding-top:0; } }
 [data-section-text] label { align-content:start; }
+/* 後台分頁：標示目前顯示的區塊。 */
+.admin-tabs a[aria-current] { background:var(--blue); color:#fff; }

@@ -253,6 +253,7 @@ function validateProjectLinks() {
     let url;
     try { url = new URL(value); } catch {}
     if (url && ['http:', 'https:'].includes(url.protocol)) continue;
+    showTab('#projectEditor');
     input.setCustomValidity('請輸入有效的 HTTP 或 HTTPS 網址。');
     input.reportValidity();
     input.setCustomValidity('');
@@ -491,6 +492,26 @@ $('#guestbookAdminList').addEventListener('click', async (event) => {
     button.disabled = false;
   }
 });
+
+// 後台分頁：一次只顯示一個區塊。其他區塊只是隱藏，未儲存的文字都還在，按儲存時會一起送出。
+const adminTabs = $$('.admin-tabs a');
+function showTab(hash) {
+  const active = adminTabs.find((tab) => tab.hash === hash) || adminTabs[0];
+  adminTabs.forEach((tab) => {
+    const selected = tab === active;
+    if (selected) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
+    $(tab.hash).hidden = !selected;
+  });
+  return $(active.hash);
+}
+adminTabs.forEach((tab) => tab.addEventListener('click', (event) => {
+  event.preventDefault();
+  const panel = showTab(tab.hash);
+  history.replaceState(null, '', tab.hash);
+  // 已經往下捲時，切換後回到新區塊的開頭。
+  if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: 'instant' });
+}));
+showTab(location.hash);
 
 $('#addHashtagButton').addEventListener('click', () => {
   $('#aboutHashtags').insertAdjacentHTML('beforeend', hashtagMarkup());
