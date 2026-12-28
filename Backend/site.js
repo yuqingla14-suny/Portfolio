@@ -22,11 +22,6 @@
     return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : '';
   };
   const categoryNames = { video:'影片', photo:'照片', design:'平面設計', painting:'繪畫' };
-  const pickThree = (items) => {
-    const shuffled = [...items];
-    for (let i = shuffled.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
-    return new Set(shuffled.slice(0, 3));
-  };
   const textWithBreaks = (element, value) => {
     if (!element) return;
     element.replaceChildren();
@@ -95,8 +90,9 @@
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
       return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption">${esc(item.title)}</span></a>`;
     }).join('');
-    const selected = pickThree([...grid.querySelectorAll('.gallery-photo')]);
-    grid.querySelectorAll('.gallery-photo').forEach((item) => { item.hidden = !selected.has(item); });
+    const galleryCards = [...grid.querySelectorAll('.gallery-photo')];
+    const selected = new Set(galleryCards.slice(0, 3));
+    galleryCards.forEach((item) => { item.hidden = !selected.has(item); });
     document.querySelectorAll('[data-gallery-filter]').forEach((button) => {
       button.addEventListener('click', () => {
         const category = button.dataset.galleryFilter;

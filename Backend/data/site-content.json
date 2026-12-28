@@ -37,15 +37,39 @@
   },
   "gallery": [
     {
+      "id": "gallery-documentary",
+      "title": "刻在心底的流水",
+      "englishTitle": "Documentary Award",
+      "type": "video",
+      "medium": "紀錄片、客家、水",
+      "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
+      "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
+      "images": [
+        "images/uploads/1796009045914-67d8f620-682-----------.webp"
+      ]
+    },
+    {
       "id": "gallery-drama",
-      "title": "Before the Last Note",
-      "englishTitle": "Before the Last Note",
+      "title": "Before the Next Note",
+      "englishTitle": "Before the Next Note",
       "type": "video",
       "medium": "劇情短片、影像創作",
       "description": "即將畢業的五人正要完成畢業前的最後一場表演，曾經的他們可以天真的玩樂團，而如今他們即將面臨不同的人生抉擇。",
       "videoUrl": "https://www.youtube.com/watch?v=bCgb_QluHw4",
       "images": [
         "images/封面/劇情片劇照.webp"
+      ]
+    },
+    {
+      "id": "gallery-art-hall",
+      "title": "藝術殿堂",
+      "englishTitle": "",
+      "type": "painting",
+      "medium": "水彩、手繪插畫",
+      "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。",
+      "videoUrl": "",
+      "images": [
+        "images/平面創作/藝術玷堂.webp"
       ]
     },
     {
@@ -73,18 +97,6 @@
       ]
     },
     {
-      "id": "gallery-art-hall",
-      "title": "藝術玷堂",
-      "englishTitle": "",
-      "type": "painting",
-      "medium": "水彩、手繪插畫",
-      "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。",
-      "videoUrl": "",
-      "images": [
-        "images/平面創作/藝術玷堂.webp"
-      ]
-    },
-    {
       "id": "gallery-daily-moment",
       "title": "日落",
       "englishTitle": "sunset",
@@ -106,18 +118,6 @@
       "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
       "images": [
         "images/封面/畢業歌照片.webp"
-      ]
-    },
-    {
-      "id": "gallery-documentary",
-      "title": "客在心底的流水",
-      "englishTitle": "Documentary Award",
-      "type": "video",
-      "medium": "紀錄片、客家、水",
-      "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
-      "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
-      "images": [
-        "images/uploads/1796009045914-67d8f620-682-----------.webp"
       ]
     },
     {

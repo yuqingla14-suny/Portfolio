@@ -1,12 +1,7 @@
-// 影像分類：載入時隨機顯示三張作品，點選分類後顯示該類別全部作品。
+// 影像分類：載入時依 HTML 順序顯示前三張作品，點選分類後顯示該類別全部作品。
     const galleryFilters = document.querySelectorAll('[data-gallery-filter]');
     const galleryItems = document.querySelectorAll('.gallery-photo[data-category]');
-    const initialGalleryItems = [...galleryItems];
-    for (let index = initialGalleryItems.length - 1; index > 0; index -= 1) {
-      const randomIndex = Math.floor(Math.random() * (index + 1));
-      [initialGalleryItems[index], initialGalleryItems[randomIndex]] = [initialGalleryItems[randomIndex], initialGalleryItems[index]];
-    }
-    const initialGallerySelection = new Set(initialGalleryItems.slice(0, 3));
+    const initialGallerySelection = new Set([...galleryItems].slice(0, 3));
     galleryItems.forEach((item) => { item.hidden = !initialGallerySelection.has(item); });
     galleryFilters.forEach((button) => button.addEventListener('click', () => {
       const selectedCategory = button.dataset.galleryFilter;
