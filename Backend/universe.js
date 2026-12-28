@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const touch = matchMedia('(hover: none)').matches;
     const $ = (s) => document.querySelector(s);
     const canvas = $('#world');
     const startBtn = $('.start');
@@ -11,7 +10,6 @@ import * as THREE from 'three';
     const againBtn = $('.again');
     const counter = $('.counter');
     const chiliFeedback = $('.chili-feedback');
-    if (touch) $('.intro-control').textContent = '用手指左右拖曳';
     const track = (name, params) => { if (typeof window.gtag === 'function') window.gtag('event', name, params); };
 
     // ---------- 作品資料：與主頁同一份後台內容 ----------
