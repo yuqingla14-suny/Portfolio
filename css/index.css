@@ -576,7 +576,7 @@ a.portrait-label:hover { color: var(--blue); }
 body[data-content-page="article"] .site-header { position: sticky; top: 0; z-index: 1030; }
 body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: clamp(28px, 5vw, 64px); align-items: start; }
-.article-main { min-width: 0; transform: translateX(30px); }
+.article-main, body[data-content-page="article"] .project-back { min-width: 0; transform: translateX(30px); }
 .article-outline { position: sticky; top: 72px; transform: translateX(-30px); padding: 16px 14px; border: 1px solid var(--pink-strong); border-radius: 16px; background: rgba(255, 244, 247, .76); }
 .article-outline h2 { margin: 0 0 10px; color: var(--blue); font-size: .95rem; font-weight: 800; }
 .article-outline-list { display: grid; gap: 7px; }
@@ -602,7 +602,7 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 @media (max-width: 767.98px) {
   .article-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .article-page:not(.project-detail) h1 { font-size: clamp(1.65rem, 6vw, 2rem); }
-  .article-main, .article-outline { transform: none; }
+  .article-main, .article-outline, body[data-content-page="article"] .project-back { transform: none; }
   .article-outline { position: static; grid-row: 1; }
   .article-outline-list { display: flex; overflow-x: auto; padding-bottom: 4px; }
   .article-outline-item { flex: 0 0 min(68vw, 220px); }
@@ -699,3 +699,7 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
 @media (min-width: 768px) { .artwork-modal-image-wrap:has(.artwork-modal-caption:not([hidden]), .artwork-modal-nav:not([hidden])) .artwork-modal-image { max-height: 62vh; } }
 /* 手機版：替右下角的「做成明信片」按鈕留空間，避免蓋住作品說明。 */
 @media (max-width: 767.98px) { .artwork-modal:has(.artwork-print-link:not([hidden])) .artwork-modal-info { padding-bottom: 78px; } }
+
+/* 文章載入中：保留整個畫面高度與底色，只隱藏文字，避免頁尾先閃到最上方。 */
+.article-page[hidden] { display: block !important; min-height: 100vh; }
+.article-page[hidden] > * { visibility: hidden; }

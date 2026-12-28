@@ -73,7 +73,15 @@
           const naturalHeight = postcardMain.scrollHeight + marginBottom;
           editorZoom = Math.min(1, availableHeight / naturalHeight);
           postcardMain.style.zoom = String(editorZoom);
+          alignReturnLink();
         });
+      }
+      // 明信片會隨視窗縮放，返回連結每次都重新對齊明信片的左緣。
+      function alignReturnLink() {
+        const link = document.querySelector('.postcard-return');
+        link.style.marginLeft = '0';
+        const offset = postcardPreview.getBoundingClientRect().left - link.getBoundingClientRect().left;
+        link.style.marginLeft = `${Math.max(0, offset)}px`;
       }
       fitEditorToViewport();
       new ResizeObserver(() => {

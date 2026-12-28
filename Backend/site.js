@@ -30,10 +30,13 @@
     String(value || '').split('\n').forEach((line, index) => { if (index) element.append(document.createElement('br')); element.append(document.createTextNode(line)); });
   };
   async function loadContent() {
-    try {
-      const response = await fetch('/api/content', { cache: 'no-store' });
-      if (response.ok) return await response.json();
-    } catch {}
+    // 後台 API 只存在於本機；線上網站直接讀資料檔，不必多等一次失敗的請求。
+    if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
+      try {
+        const response = await fetch('/api/content', { cache: 'no-store' });
+        if (response.ok) return await response.json();
+      } catch {}
+    }
     try {
       const response = await fetch(`${rootPrefix}Backend/data/site-content.json`, { cache: 'no-store' });
       if (response.ok) return await response.json();
@@ -314,6 +317,19 @@
     document.title = `${item.title}｜桑尼 Sunny`;
     article.closest('.article-page')?.removeAttribute('hidden');
   }
+  // 換頁不閃爍：同一分頁看過的網站資料先存著，下一頁立刻用它顯示文章、專案與選單文字；
+  // 最新資料載入後若有不同，再更新一次。
+  const CONTENT_CACHE_KEY = 'sunny-portfolio-content';
+  let cachedText = null;
+  try { cachedText = sessionStorage.getItem(CONTENT_CACHE_KEY); } catch {}
+  if (cachedText) {
+    try {
+      const cached = JSON.parse(cachedText);
+      renderProjectPage(cached);
+      renderArticlePage(cached);
+      renderSectionText(cached.sections);
+    } catch { cachedText = null; }
+  }
   loadContent().then((content) => {
     if (!content) {
       const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
@@ -327,7 +343,7 @@
         }
       }
       const articlePage = document.querySelector('.article-page');
-      if (document.body.dataset.contentPage === 'article' && articlePage) {
+      if (document.body.dataset.contentPage === 'article' && articlePage && !cachedText) {
         articlePage.hidden = false;
         const article = articlePage.querySelector('#managedArticle');
         if (article) article.innerHTML = '<p class="container" role="status">文章載入失敗，請重新整理頁面。</p>';
@@ -338,8 +354,12 @@
     renderGallery(content.gallery || []);
     renderProjects(content.projects || []);
     renderArticles(content.articles || []);
-    renderProjectPage(content);
-    renderArticlePage(content);
+    const contentText = JSON.stringify(content);
+    if (contentText !== cachedText) {
+      renderProjectPage(content);
+      renderArticlePage(content);
+      try { sessionStorage.setItem(CONTENT_CACHE_KEY, contentText); } catch {}
+    }
     renderSectionText(content.sections);
   }).finally(() => {
     // projects/view.html 的標題要等內容載入後才知道，所以這頁的 GA 在標題換好後才啟動。
