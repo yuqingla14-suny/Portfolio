@@ -1,6 +1,6 @@
 {
   "about": {
-    "name": "「說故事的人」桑尼 Sunny",
+    "name": "桑尼 Sunny",
     "labels": [
       "視覺設計",
       "影像製作",
@@ -22,7 +22,7 @@
         "note": ""
       }
     ],
-    "bio": "嗨，我是桑尼。\n目前就讀於國立陽明交通大學百川學士學位學程，主修傳播科技。我喜歡嘗試有趣的事情～\n從影像、文字、設計，到地方議題與數位科技，我總是在不同領域之間尋找有趣的連結。這個網站記錄了我的學習、創作與探索，也整理了我一路累積的作品。希望透過作品，讓你看見我如何觀察、思考，以及想把想法付諸實踐。",
+    "bio": "嗨，我是桑尼。\n我喜歡嘗試有趣的事情～\n從影像、文字、設計，到地方議題與數位科技，我總是在不同領域之間尋找有趣的連結。這個網站記錄了我的學習、創作與探索，也整理了我一路累積的作品。希望透過作品，讓你看見我如何觀察、思考，以及想把想法付諸實踐。",
     "announcement": "今天是專題探索發表～",
     "announcementVisible": true,
     "highlights": [
@@ -164,7 +164,7 @@
       "link": "https://www.youtube.com/watch?v=MZvesmLeorM",
       "hook": "",
       "description": "《Belongings》是我與夥伴結合現代舞風與表演靜物策展的作品。作品有動靜兩種形式，是為了讓沒看到現場舞蹈表演的觀眾，也能透過靜物與照片，明白作品意涵。Belongings 象徵在我們身上揮之不去的框架，舞蹈講述我們在成長過程中，因為性別角色而發生的不同故事 。\n\n觀看連結：https://youtu.be/MZvesmLeorM",
-      "visible": true,
+      "visible": false,
       "images": [
         "images/策展/跳舞.webp",
         "images/策展/策展道具.webp",
@@ -182,7 +182,7 @@
         "專題"
       ],
       "year": "2025",
-      "link": "",
+      "link": "https://heyzine.com/flip-book/7a70a2c7e1.html",
       "hook": "",
       "description": "《影》是一本記錄身份轉變的攝影小誌。在大學期間，我透過底片相機，拍攝下那些看似相似、卻在時間推移中逐漸產生差異的生活片段，以及對自己而言重要的時刻。\n\n在媒材選擇上，面對印刷、修圖軟體與數位攝影高度成熟的創作環境，我選擇回到傳統底片攝影與手縫小誌的形式。透過不可即時檢視、無法修正的底片拍攝方式，以及需要耗時製作的手作書結構，讓我想珍藏的畫面與記憶，以最真實、最有溫度的方式被保存。",
       "visible": true,
@@ -373,7 +373,7 @@
       "title": "關於我...",
       "subtitle": "My Story",
       "nav": "關於",
-      "intro": ""
+      "intro": "在閱讀作品前，先看看我的故事吧～"
     },
     "highlights": {
       "title": "近期亮點",
@@ -381,7 +381,7 @@
       "intro": ""
     },
     "gallery": {
-      "title": "",
+      "title": "我創作",
       "subtitle": "Featured Gallery",
       "nav": "影像",
       "intro": ""
@@ -393,8 +393,8 @@
       "intro": ""
     },
     "journal": {
-      "title": "最新文章",
-      "subtitle": "Latest Stories",
+      "title": "落筆寫下的故事",
+      "subtitle": "Writing Stories",
       "nav": "文章",
       "intro": ""
     },
