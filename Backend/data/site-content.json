@@ -164,7 +164,7 @@
       "link": "https://www.youtube.com/watch?v=MZvesmLeorM",
       "hook": "",
       "description": "《Belongings》是我與夥伴結合現代舞風與表演靜物策展的作品。作品有動靜兩種形式，是為了讓沒看到現場舞蹈表演的觀眾，也能透過靜物與照片，明白作品意涵。Belongings 象徵在我們身上揮之不去的框架，舞蹈講述我們在成長過程中，因為性別角色而發生的不同故事 。\n\n觀看連結：https://youtu.be/MZvesmLeorM",
-      "visible": false,
+      "visible": true,
       "images": [
         "images/策展/跳舞.webp",
         "images/策展/策展道具.webp",
@@ -381,15 +381,15 @@
       "intro": ""
     },
     "gallery": {
-      "title": "我創作",
+      "title": "視覺展台",
       "subtitle": "Featured Gallery",
-      "nav": "影像",
+      "nav": "小作品",
       "intro": ""
     },
     "projects": {
-      "title": "專案作品",
+      "title": "跨域敘事",
       "subtitle": "Selected Projects",
-      "nav": "專案",
+      "nav": "大專案",
       "intro": ""
     },
     "journal": {
