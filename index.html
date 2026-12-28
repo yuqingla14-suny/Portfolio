@@ -6,16 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffecec">
   <meta name="description" content="桑尼 Sunny 的個人作品集，收錄影像、平面設計、專案與文字作品。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://yuqingla14-suny.github.io/Portfolio/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="桑尼 Sunny｜Portfolio">
+  <meta property="og:title" content="桑尼 Sunny｜Portfolio">
+  <meta property="og:description" content="用影像、文字與策展，把地方故事變成作品。收錄影像、平面設計、專案與文字作品，還有一個接作品的沙拉碗小遊戲。">
+  <meta property="og:url" content="https://yuqingla14-suny.github.io/Portfolio/">
+  <meta property="og:image" content="https://yuqingla14-suny.github.io/Portfolio/images/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <noscript><style>[data-scroll-animate] { opacity: 1 !important; }</style></noscript>
   <title>桑尼 Sunny｜Portfolio</title>
   <!-- 外部樣式資源：載入網站字體、Bootstrap 元件與本專案版面樣式。 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" integrity="sha384-Gu3KVV2H9d+yA4QDpVB7VcOyhJlAVrcXd0thEjr4KznfaFPLe0xQJyonVxONa4ZC" crossorigin="anonymous">
   <link href="css/index.css" rel="stylesheet">
-   <!--以下是fontawesome的預加載-->
-    <script src="https://kit.fontawesome.com/97cdf6fe51.js" crossorigin="anonymous"></script> 
+   <!--以下是 fontawesome（defer：不阻擋畫面繪製）-->
+    <script src="https://kit.fontawesome.com/97cdf6fe51.js" crossorigin="anonymous" defer></script> 
   <!-- Google Analytics 4：記錄頁面瀏覽，點擊事件由 Backend/site.js 送出。 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-J8JHYSSPBG"></script>
   <script src="Backend/analytics.js"></script>
@@ -23,6 +32,7 @@
   <script src="Backend/clarity.js"></script>
 </head>
 <body data-bs-spy="scroll" data-bs-target="#siteNav" data-bs-root-margin="-70px 0px -50% 0px">
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <!-- 頂部導覽：提供網站名稱與頁內各作品區塊的快速連結。 -->
   <header class="site-header sticky-top">
     <nav class="navbar navbar-expand-lg container" aria-label="主要導覽">
@@ -31,7 +41,7 @@
       <div class="collapse navbar-collapse" id="siteNav">
         <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
           <li class="nav-item"><a class="nav-link" href="#about">關於</a></li>
-          <li class="nav-item"><a class="nav-link" href="#gallery">影像</a></li>
+          <li class="nav-item"><a class="nav-link" href="#gallery">作品</a></li>
           <li class="nav-item"><a class="nav-link" href="#projects">專案</a></li>
           <li class="nav-item"><a class="nav-link" href="#journal">文章</a></li>
           <li class="nav-item"><a class="nav-link" href="#guestbook">便利貼</a></li>
@@ -42,14 +52,14 @@
   </header>
 
   <!-- 主要內容：依序呈現個人介紹、作品、文章、留言與聯絡資訊。 -->
-  <main>
+  <main id="main" tabindex="-1">
     <!-- 關於我：展示個人簡介、去背人物照片與近期亮點輪播。 -->
     <section class="about-section section-pad" id="about">
       <div class="container">
         <div class="section-head">
           <span class="section-tag">01 · About Me</span>
           <h1 class="section-title">關於我</h1>
-          <p class="section-subtitle">About Me</p>
+          <p class="section-subtitle">My Story</p>
         </div>
         <div class="row align-items-center gy-4 about-content">
           <div class="col-lg-5 text-center">
@@ -59,7 +69,7 @@
               <a class="portrait-label label-right" href="#projects">地方創生</a>
               <a class="portrait-label label-bottom" href="#projects">策展</a>
               <a class="portrait-label label-creative" href="#projects">創意發想</a>
-              <span class="portrait-star star-one" aria-hidden="true">✦</span><span class="portrait-star star-two" aria-hidden="true">✧</span>
+              <span class="portrait-star star-one" aria-hidden="true">✦</span><span class="portrait-star star-two" aria-hidden="true">✧</span><span class="portrait-star star-three" aria-hidden="true">✧</span>
               <!-- 宇宙入口：點擊照片進入 3D 作品宇宙。 -->
               <a class="portrait-portal" href="universe.html" aria-label="進入 Sunny 的作品宇宙"><img src="images/去背我.webp" alt="桑尼 Sunny" fetchpriority="high"><span class="portal-hint" aria-hidden="true">✦ 點我進入宇宙</span></a>
             </div>
@@ -67,9 +77,13 @@
           <div class="col-lg-7 about-copy" data-scroll-animate="animate__zoomInRight">
             <p class="name-title">桑尼 <span>Sunny</span></p>
             <ul class="about-hashtags">
-              <li># 陽明交大百川學程</li><li># 見域工作室、山海屯社會企業實習生</li><li># 跨領域學習者</li>
+              <li># 陽明交大百川學程</li><li># 2026見域工作室蹲點實作生</li><li># 山海屯社會企業實習生</li>
             </ul>
-            <p class="bio">嗨，我是鈺晴。<br>來自台南，目前就讀於國立陽明交通大學百川學士學位學程，主修傳播科技。<br>我喜歡探索，也喜歡動手做。<br>從影像、文字、設計，到地方議題與數位科技，我總是在不同領域之間尋找有趣的連結。這個網站記錄了我的學習、創作與探索，也整理了我一路累積的作品。希望透過作品，讓你看見我如何觀察、思考，以及想把想法付諸實踐。</p>
+            <p class="bio">嗨，我是桑尼。<br>一個不斷透過影像、文字說故事的人，喜歡嘗試有趣的事情～<br>這個網站是個會持續更新作品的空間，我擅長將地方文化內涵與想法變成作品</p>
+            <div class="about-actions">
+              <a class="about-cta primary" href="#gallery">看作品 <span aria-hidden="true">↓</span></a>
+              <a class="about-cta" href="universe.html" data-universe-entry>玩作品沙拉碗 <span aria-hidden="true">✦</span></a>
+            </div>
           </div>
         </div>
         <!-- 近期亮點：Bootstrap 輪播展示活動與攝影紀錄，兩側配置人物插圖。 -->
@@ -77,18 +91,14 @@
           <div class="highlight-heading"><h2>近期亮點</h2><p class="section-subtitle">Recent Highlights</p></div>
           <div class="highlights-frame">
           <div id="highlightsCarousel" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-inner">
-              <div class="carousel-item active"><img src="images/紀錄片照片.webp" alt="紀錄片作品獲獎紀錄"></div>
-              <div class="carousel-item"><img src="images/策展/策展道具.webp" alt="策展活動道具紀錄"></div>
-              <div class="carousel-item"><img src="images/攝影/側拍照.webp" alt="活動拍攝側拍紀錄"></div>
-            </div>
+            <div class="carousel-inner"></div>
             <button class="carousel-control-prev" type="button" data-bs-target="#highlightsCarousel" data-bs-slide="prev" aria-label="上一張"><span aria-hidden="true">‹</span></button>
             <button class="carousel-control-next" type="button" data-bs-target="#highlightsCarousel" data-bs-slide="next" aria-label="下一張"><span aria-hidden="true">›</span></button>
           </div>
           </div>
           <!-- 近期分享：顯示可由後台更新與隱藏的一句話。 -->
-          <div class="highlight-announcement" aria-label="近期想說的話">
-            <p>在這裡放上近期想說的一句話。</p>
+          <div class="highlight-announcement" aria-label="近期想說的話" hidden>
+            <p></p>
           </div>
         </div>
       </div>
@@ -99,11 +109,12 @@
       <div class="container">
         <div class="section-head">
           <span class="section-tag">02 · Gallery</span>
-          <h2 class="section-title">精選作品</h2>
+          <h2 class="section-title">視覺作品展區</h2>
           <p class="section-subtitle">Featured Gallery</p>
         </div>
         <!-- 作品分類：使用 Bootstrap pills 切換影片、照片、平面設計與繪畫。 -->
         <ul class="nav nav-pills gallery-filters" aria-label="影像作品分類">
+          <li class="nav-item"><button class="nav-link active" type="button" data-gallery-filter="featured" aria-controls="galleryGrid" aria-pressed="true">精選</button></li>
           <li class="nav-item"><button class="nav-link" type="button" data-gallery-filter="all" aria-controls="galleryGrid" aria-pressed="false">全部</button></li>
           <li class="nav-item"><button class="nav-link" type="button" data-gallery-filter="video" aria-controls="galleryGrid" aria-pressed="false">影片</button></li>
           <li class="nav-item"><button class="nav-link" type="button" data-gallery-filter="photo" aria-controls="galleryGrid" aria-pressed="false">照片</button></li>
@@ -112,16 +123,8 @@
         </ul>
         <!-- 作品格線：依分類標記圖片，並以分類色彩顯示外框。 -->
         <div class="gallery-grid" id="galleryGrid">
-          <a class="gallery-photo photo-one" data-category="video" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="video" data-artwork-video="https://www.youtube-nocookie.com/embed/t2jgAbTGrwo" data-artwork-title="刻在心底的流水" data-artwork-english-title="Documentary Award" data-artwork-medium="紀錄片、客家、水" data-artwork-description="作品以水為主題，探討水對客家人生活的意義。" aria-label="播放影片：刻在心底的流水"><img src="images/uploads/1796009045914-67d8f620-682-----------.webp" alt="刻在心底的流水紀錄片劇照" loading="lazy"><span class="gallery-caption">刻在心底的流水</span></a>
-          <a class="gallery-photo photo-two" data-category="video" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="video" data-artwork-video="https://www.youtube-nocookie.com/embed/bCgb_QluHw4" data-artwork-title="Before the Next Note" data-artwork-english-title="Before the Next Note" data-artwork-medium="劇情短片、影像創作" data-artwork-description="即將畢業的五人正要完成畢業前的最後一場表演，曾經的他們可以天真的玩樂團，而如今他們即將面臨不同的人生抉擇。" aria-label="播放影片：Before the Next Note"><img src="images/封面/劇情片劇照.webp" alt="Before the Next Note 劇情片劇照" loading="lazy"><span class="gallery-caption">Before the Next Note</span></a>
-          <a class="gallery-photo photo-three" data-category="painting" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/平面創作/藝術玷堂.webp" data-artwork-title="藝術殿堂" data-artwork-medium="水彩、手繪插畫" data-artwork-description="受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。" aria-label="查看作品：藝術殿堂"><img src="images/平面創作/藝術玷堂.webp" alt="藝術殿堂水彩插畫" loading="lazy"><span class="gallery-caption">藝術殿堂</span></a>
-          <a class="gallery-photo photo-four" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/封面/DSC01108.webp" data-artwork-title="日常採集簿" data-artwork-medium="日常攝影" data-artwork-description="從日常場景中收集值得停留的畫面，保存生活裡細微的觀察。" aria-label="查看照片：日常採集簿"><img src="images/封面/DSC01108.webp" alt="日常攝影作品" loading="lazy"><span class="gallery-caption">日常採集簿</span></a>
-          <a class="gallery-photo photo-five" data-category="video" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="video" data-artwork-video="https://www.youtube-nocookie.com/embed/bCgb_QluHw4" data-artwork-title="belongings" data-artwork-medium="舞蹈影像、策展紀錄" data-artwork-description="以舞蹈呈現性別故事與身體經驗，記錄作品的策展現場。點擊影片即可播放。" aria-label="播放影片：belongings"><img src="images/策展/IMG_2517.webp" alt="belongings 舞蹈作品紀錄" loading="lazy"><span class="gallery-caption">belongings</span></a>
-          <a class="gallery-photo photo-six" data-category="painting" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/平面創作/藝術玷堂.webp" data-artwork-title="藝術玷堂" data-artwork-medium="水彩、手繪插畫" data-artwork-description="以經典藝術作品為靈感，重新描繪美術館裡的人物與雕塑，加入現代角色，呈現幽默的藝術互動。" aria-label="查看作品：藝術玷堂"><img src="images/平面創作/藝術玷堂.webp" alt="藝術玷堂水彩插畫" loading="lazy"><span class="gallery-caption">藝術玷堂</span></a>
-          <a class="gallery-photo photo-two" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/封面/IMG_3193.webp" data-artwork-title="日常片刻" data-artwork-medium="攝影、生活紀錄" data-artwork-description="以影像留住日常片刻，記錄生活中的人物與場景。" aria-label="查看照片：日常片刻"><img src="images/封面/IMG_3193.webp" alt="日常影像作品" loading="lazy"><span class="gallery-caption">日常片刻</span></a>
-          <a class="gallery-photo photo-three" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/封面/畢業歌照片.webp" data-artwork-title="畢業歌拍攝現場" data-artwork-medium="活動攝影、紀實攝影" data-artwork-description="記錄畢業歌曲影像拍攝時的戶外場景與團隊工作。" aria-label="查看照片：畢業歌拍攝現場"><img src="images/封面/畢業歌照片.webp" alt="畢業歌戶外拍攝團隊合照" loading="lazy"><span class="gallery-caption">畢業歌拍攝現場</span></a>
-          <a class="gallery-photo photo-five" data-category="photo" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" data-artwork-type="image" data-artwork-src="images/紀錄片照片.webp" data-artwork-title="紀錄片獲獎紀錄" data-artwork-medium="紀錄攝影" data-artwork-description="記錄紀錄片作品獲獎時刻，保存創作歷程中的重要回憶。" aria-label="查看照片：紀錄片獲獎紀錄"><img src="images/紀錄片照片.webp" alt="紀錄片作品獲獎紀錄" loading="lazy"><span class="gallery-caption">紀錄片獲獎紀錄</span></a>
         </div>
+        <p class="gallery-empty" id="galleryEmpty" role="status" hidden>這個分類還沒有作品，換一個看看吧！</p>
         <!-- 顯示更多：電腦版作品超過兩排時，先收合多出來的作品。 -->
         <button class="gallery-more" id="galleryMore" type="button" aria-controls="galleryGrid" aria-expanded="false" hidden></button>
         <!-- 作品放大視窗：左側顯示放大的作品，右側列出標題、媒介和簡介。 -->
@@ -149,25 +152,10 @@
       <div class="container">
         <div class="section-head">
           <span class="section-tag">03 · Projects</span>
-          <h2 class="section-title">專案作品</h2>
-          <p class="section-subtitle">Selected Projects</p>
+          <h2 class="section-title">跨域敘事專案</h2>
+          <p class="section-subtitle">Narrative Projects</p>
         </div>
         <div class="row g-4 project-grid">
-          <article class="col-lg-4 col-md-6 project-card">
-            <a class="project-image" href="projects/belongings.html"><img src="images/策展/跳舞.webp" alt="舞蹈策展現場紀錄" loading="lazy"></a>
-            <div class="project-tags"><span>策劃展覽</span><span>性別議題</span><span>舞蹈</span></div>
-            <h3>舞蹈策展</h3><p class="project-en">belongings</p><a class="project-link" href="projects/belongings.html">了解更多 <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="col-lg-4 col-md-6 project-card">
-            <a class="project-image" href="projects/zine.html"><img src="images/小誌發表.webp" alt="影像小誌專案成果" loading="lazy"></a>
-            <div class="project-tags"><span>手作書</span><span>設計概念</span><span>專題</span></div>
-            <h3>影像小誌</h3><p class="project-en">zine</p><a class="project-link" href="projects/zine.html">了解更多 <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="col-lg-4 col-md-6 project-card">
-            <a class="project-image" href="projects/sunini.html"><img src="images/平面創作/sunini作品.webp" alt="Sunini 平面設計作品" loading="lazy"></a>
-            <div class="project-tags"><span>平面設計</span><span>角色創作</span><span>插畫</span></div>
-            <h3>Sunini 的想像世界</h3><p class="project-en">Sunini</p><a class="project-link" href="projects/sunini.html">了解更多 <span aria-hidden="true">→</span></a>
-          </article>
         </div>
       </div>
     </section>
@@ -177,18 +165,14 @@
       <div class="container">
         <div class="section-head">
           <span class="section-tag">04 · Journal</span>
-          <h2 class="section-title">最新文章</h2>
-          <p class="section-subtitle">Latest Stories</p>
+          <h2 class="section-title">落筆寫下的故事</h2>
+          <p class="section-subtitle">Writing Stories</p>
         </div>
         <div class="journal-layout">
         <div class="journal-list">
-          <a class="journal-item" href="article.html"><time datetime="2026-08">2026.8</time><span class="journal-copy"><strong>中央商場的美麗製造所：玉蘭美容工作室</strong><small>介紹傳統美容技藝</small></span><span class="journal-category">專題報導</span><span class="journal-arrow">→</span></a>
-          <a class="journal-item" href="article-bamboo.html"><time datetime="2025-11">2025.11</time><span class="journal-copy"><strong>把這麼變希望，台南竹產業的復興之旅</strong><small>看見異「竹」維生的人們</small></span><span class="journal-category">專題報導</span><span class="journal-arrow">→</span></a>
-          <a class="journal-item" href="article-museum.html"><time datetime="2025-10">2025.10</time><span class="journal-copy"><strong>沒有預設的人生路，輾轉走進史博館</strong><small>人生沒有白走的路</small></span><span class="journal-category">人物報導</span><span class="journal-arrow">→</span></a>
-          <a class="journal-item" href="article-pomelo.html"><time datetime="2025-09">2025.09</time><span class="journal-copy"><strong>麻豆「梁爺爺柚農園」採果樂，親子同樂體驗食農教育</strong><small>有機農園與親子體驗活動</small></span><span class="journal-category">紀實報導</span><span class="journal-arrow">→</span></a>
         </div>
-        <div class="journal-feature" role="region" aria-roledescription="輪播" aria-label="採訪花絮照">
-          <div class="journal-feature-slides"><img src="images/小誌發表.webp" alt="採訪花絮照" loading="lazy"></div>
+        <div class="journal-feature" hidden role="region" aria-roledescription="輪播" aria-label="採訪花絮照">
+          <div class="journal-feature-slides"></div>
           <button class="journal-feature-control previous" type="button" aria-label="上一張採訪花絮照" hidden>‹</button>
           <button class="journal-feature-control next" type="button" aria-label="下一張採訪花絮照" hidden>›</button>
           <div class="journal-feature-dots" aria-label="選擇採訪花絮照" hidden></div>
@@ -218,6 +202,7 @@
             <p id="formStatus" class="form-status" aria-live="polite"></p>
           </form>
           <div class="note-grid" id="guestNotes" aria-live="polite">
+            <p class="note-empty">便利貼載入中…</p>
           </div>
           <button class="guestbook-expand" id="guestNotesExpand" type="button" aria-controls="guestNotes" aria-expanded="false" hidden>展開更多留言</button>
         </div>
@@ -263,6 +248,7 @@
   <script src="Backend/home.js"></script>
   <script src="Backend/guestbook.js"></script>
   <script src="Backend/site.js"></script>
+  <script src="Backend/contact-fab.js"></script>
   <script src="Backend/about-motion.js"></script>
 </body>
 </html>

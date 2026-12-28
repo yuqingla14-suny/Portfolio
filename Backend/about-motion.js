@@ -19,9 +19,9 @@
 
 // 宇宙入口轉場：點擊關於我的照片時，人像被吸進去、星空從照片位置擴散，再前往作品宇宙。
 (() => {
-  const portal = document.querySelector('.portrait-portal');
-  if (!portal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  portal.addEventListener('click', (event) => {
+  const portals = document.querySelectorAll('.portrait-portal, [data-universe-entry]');
+  if (!portals.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  portals.forEach((portal) => portal.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     const box = portal.querySelector('img')?.getBoundingClientRect() || portal.getBoundingClientRect();
@@ -31,12 +31,12 @@
     warp.style.setProperty('--y', `${Math.round(box.top + box.height / 2)}px`);
     portal.closest('.portrait-wrap')?.classList.add('is-entering');
     document.body.append(warp);
-    if (typeof window.gtag === 'function') window.gtag('event', 'enter_universe', { link_target: portal.getAttribute('href') });
+    if (typeof window.gtag === 'function') window.gtag('event', 'enter_universe', { link_target: portal.getAttribute('href'), entry: portal.matches('[data-universe-entry]') ? 'button' : 'portrait' });
     setTimeout(() => { window.location.href = portal.href; }, 820);
-  });
+  }));
   // 從宇宙按上一頁回來時（bfcache），清掉轉場畫面。
   window.addEventListener('pageshow', () => {
     document.querySelectorAll('.portal-warp').forEach((warp) => warp.remove());
-    portal.closest('.portrait-wrap')?.classList.remove('is-entering');
+    document.querySelector('.portrait-wrap')?.classList.remove('is-entering');
   });
 })();

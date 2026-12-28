@@ -19,9 +19,11 @@ import * as THREE from 'three';
     // 直接用瀏覽器開檔案（file://）時，瀏覽器不允許讀本機 JSON，所以改讀線上那份。
     const ONLINE_CONTENT = 'https://yuqingla14-suny.github.io/Portfolio/Backend/data/site-content.json';
     async function loadContent() {
-      const sources = location.protocol === 'file:' ? [ONLINE_CONTENT] : ['/api/content', 'Backend/data/site-content.json', ONLINE_CONTENT];
+      // 只有本機後台才有 /api/content；線上網站直接讀資料檔，不必多等一次必定失敗的請求。
+      const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+      const sources = location.protocol === 'file:' ? [ONLINE_CONTENT] : [...(local ? ['/api/content'] : []), 'Backend/data/site-content.json', ONLINE_CONTENT];
       for (const url of sources) {
-        try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
+        try { const r = await fetch(url, { cache: local ? 'no-store' : 'no-cache' }); if (r.ok) return await r.json(); } catch {}
       }
       return null;
     }
@@ -34,7 +36,6 @@ import * as THREE from 'three';
       project:  { label: '專案',     food: '酪梨',     color: '#a8d98a' },
       article:  { label: '文章',     food: '生菜葉',   color: '#7ccf6a' }
     };
-    const articlePages = { bamboo: 'article-bamboo.html', museum: 'article-museum.html', pomelo: 'article-pomelo.html' };
     // 作品圖片可能是純路徑，也可能是「圖片＋說明」。
     const coverOf = (item) => { const first = item.images?.[0]; return (typeof first === 'string' ? first : first?.image) || ''; };
     function collectWorks(content) {
@@ -44,7 +45,7 @@ import * as THREE from 'three';
         const image = coverOf(item);
         const video = item.type === 'video' ? safeUrl(item.videoUrl) : '';
         // 沙拉碗中的影像作品回到首頁作品集，並開啟與首頁卡片相同的作品視窗。
-        const href = `index.html?open-artwork=${encodeURIComponent(item.title)}#gallery`;
+        const href = `index.html#gallery/${encodeURIComponent(item.id || item.title)}`;
         works.push({ kind, title: item.title, image, href, external: false });
       });
       (content.projects || []).filter((item) => item.visible !== false).forEach((item) => {
@@ -52,7 +53,7 @@ import * as THREE from 'three';
       });
       (content.articles || []).forEach((item) => {
         const image = item.images?.[0] || item.image || (item.sections || []).flatMap((s) => s.images || [])[0] || '';
-        works.push({ kind: 'article', title: item.title, image, href: articlePages[item.id] || `article.html?id=${encodeURIComponent(item.id)}`, external: false });
+        works.push({ kind: 'article', title: item.title, image, href: `article.html?id=${encodeURIComponent(item.id)}`, external: false });
       });
       return works.filter((w) => w.title);
     }

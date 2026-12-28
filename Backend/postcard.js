@@ -484,11 +484,13 @@
         }
       });
 
+      // 明信片一定要從作品視窗的「做成明信片」進來；沒有帶照片（或照片不在 images/ 底下）就回到作品牆。
+      const backToGallery = () => location.replace('index.html#gallery');
       const imagePath = params.get('image') || '';
       const imageBase = new URL('images/', location.href);
       try {
         const candidate = new URL(imagePath, location.href);
-        if (candidate.origin === location.origin && candidate.pathname.startsWith(imageBase.pathname) && /\.(?:webp|png|jpe?g)$/i.test(candidate.pathname)) image.src = candidate.href;
-        else status.textContent = '請從精選影像的照片燈箱進入明信片工坊。';
-      } catch { status.textContent = '請從精選影像的照片燈箱進入明信片工坊。'; }
+        if (imagePath && candidate.origin === location.origin && candidate.pathname.startsWith(imageBase.pathname) && /\.(?:webp|png|jpe?g)$/i.test(candidate.pathname)) image.src = candidate.href;
+        else backToGallery();
+      } catch { backToGallery(); }
     })();

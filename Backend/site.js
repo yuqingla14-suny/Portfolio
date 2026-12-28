@@ -37,10 +37,16 @@
         if (response.ok) return await response.json();
       } catch {}
     }
-    try {
-      const response = await fetch(`${rootPrefix}Backend/data/site-content.json`, { cache: 'no-store' });
-      if (response.ok) return await response.json();
-    } catch {}
+    // 直接用瀏覽器開檔案（file://）時，瀏覽器不允許讀本機 JSON，改讀線上那份（圖片仍用本機的）。
+    const sources = location.protocol === 'file:'
+      ? ['https://yuqingla14-suny.github.io/Portfolio/Backend/data/site-content.json']
+      : [`${rootPrefix}Backend/data/site-content.json`];
+    for (const url of sources) {
+      try {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (response.ok) return await response.json();
+      } catch {}
+    }
     return null;
   }
   // hashtag 說明框：後台有填說明的 hashtag 會變成按鈕，點擊後在下方跳出小框；沒填說明的維持純文字。
@@ -135,9 +141,11 @@
       carousel.querySelectorAll('.carousel-control-prev, .carousel-control-next').forEach((control) => { control.hidden = data.highlights.length < 2; });
     }
   }
-  // 作品太多時（電腦版超過兩排 = 6 件）：先收合多出來的，點「顯示更多」才展開。
+  // 作品牆：預設「精選」= 前 3 件；其他分類顯示該類全部。電腦版超過 6 件時先收合，點「顯示更多」才展開。
   const GALLERY_COLLAPSED_COUNT = 6;
+  const FEATURED_COUNT = 3;
   let galleryExpanded = false;
+  let galleryFilter = 'featured';
   function refreshGalleryMore() {
     const grid = document.querySelector('#galleryGrid');
     const button = document.querySelector('#galleryMore');
@@ -151,11 +159,45 @@
     button.setAttribute('aria-expanded', String(galleryExpanded));
     button.textContent = galleryExpanded ? '收合作品 ↑' : `顯示更多（還有 ${Math.max(extra, 0)} 件）↓`;
   }
+  // 套用分類：同步作品顯示、按鈕選中狀態與「沒有作品」提示（頭像旁的標籤也會讓對應按鈕亮起）。
+  function applyGalleryFilter(category) {
+    const grid = document.querySelector('#galleryGrid');
+    if (!grid) return;
+    galleryFilter = category;
+    galleryExpanded = false;
+    [...grid.querySelectorAll('.gallery-photo')].forEach((item, index) => {
+      item.hidden = category === 'featured' ? index >= FEATURED_COUNT : category !== 'all' && item.dataset.category !== category;
+    });
+    document.querySelectorAll('.gallery-filters [data-gallery-filter]').forEach((pill) => {
+      const active = pill.dataset.galleryFilter === category;
+      pill.classList.toggle('active', active);
+      pill.setAttribute('aria-pressed', String(active));
+    });
+    const empty = document.querySelector('#galleryEmpty');
+    if (empty) empty.hidden = grid.querySelector('.gallery-photo:not([hidden])') !== null || !grid.children.length;
+    refreshGalleryMore();
+  }
   document.addEventListener('click', (event) => {
     if (event.target.closest('#galleryMore')) { galleryExpanded = !galleryExpanded; refreshGalleryMore(); return; }
-    // 切換分類後（home.js 先處理完），回到收合狀態並重新計算。
-    if (event.target.closest('[data-gallery-filter]')) { galleryExpanded = false; refreshGalleryMore(); }
+    const trigger = event.target.closest('[data-gallery-filter]');
+    if (trigger) applyGalleryFilter(trigger.dataset.galleryFilter);
   });
+  // 開啟指定作品：用於分享連結（#gallery/作品代號）與沙拉碗回連。
+  function openArtworkById(grid, matcher) {
+    const target = [...grid.querySelectorAll('.gallery-photo')].find(matcher);
+    if (!target) return false;
+    applyGalleryFilter('all');
+    document.querySelector('#gallery')?.scrollIntoView({ behavior: 'auto' });
+    target.click();
+    return true;
+  }
+  function openArtworkFromLocation(grid) {
+    const hashId = decodeURIComponent((location.hash.match(/^#gallery\/(.+)$/) || [])[1] || '');
+    if (hashId) { openArtworkById(grid, (item) => item.dataset.artworkId === hashId); return; }
+    // 舊版連結：?open-artwork=作品名稱。
+    const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
+    if (requestedTitle && openArtworkById(grid, (item) => item.dataset.artworkTitle === requestedTitle)) history.replaceState(null, '', `${location.pathname}#gallery`);
+  }
   function renderGallery(items) {
     const grid = document.querySelector('#galleryGrid');
     if (!grid || !Array.isArray(items)) return;
@@ -166,30 +208,10 @@
       const videoUrl = item.type === 'video' ? youtubeEmbed(item.videoUrl) : '';
       const isVideo = Boolean(videoUrl);
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
-      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" href="#galleryArtworkModal" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
+      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" data-artwork-id="${esc(item.id)}" href="#gallery/${encodeURIComponent(item.id)}" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
-    const galleryCards = [...grid.querySelectorAll('.gallery-photo')];
-    window.setTimeout(refreshGalleryMore);
-    const selected = new Set(galleryCards.slice(0, 3));
-    galleryCards.forEach((item) => { item.hidden = !selected.has(item); });
-    document.querySelectorAll('[data-gallery-filter]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const category = button.dataset.galleryFilter;
-        grid.querySelectorAll('.gallery-photo').forEach((item) => { item.hidden = category !== 'all' && item.dataset.category !== category; });
-        document.querySelectorAll('[data-gallery-filter]').forEach((filter) => { const active = filter === button; filter.classList.toggle('active', active); filter.setAttribute('aria-pressed', String(active)); });
-      });
-    });
-    // 沙拉碗連回首頁時，依作品名稱開啟首頁相同的作品 modal。
-    const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
-    if (requestedTitle) {
-      const requestedArtwork = [...grid.querySelectorAll('.gallery-photo')]
-        .find((item) => item.dataset.artworkTitle === requestedTitle);
-      if (requestedArtwork) {
-        requestedArtwork.hidden = false;
-        requestedArtwork.click();
-        history.replaceState(null, '', `${location.pathname}#gallery`);
-      }
-    }
+    applyGalleryFilter(galleryFilter);
+    openArtworkFromLocation(grid);
   }
   function renderProjects(items) {
     const grid = document.querySelector('.project-grid');
@@ -206,8 +228,7 @@
   function renderArticles(items) {
     const list = document.querySelector('.journal-list');
     if (!list || !Array.isArray(items)) return;
-    const articlePages = { bamboo: 'article-bamboo.html', museum: 'article-museum.html', pomelo: 'article-pomelo.html' };
-    list.innerHTML = items.map((item) => `<a class="journal-item" href="${articlePages[item.id] || `article.html?id=${encodeURIComponent(item.id)}`}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
+    list.innerHTML = items.map((item) => `<a class="journal-item" href="article.html?id=${encodeURIComponent(item.id)}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
     const feature = document.querySelector('.journal-feature');
     if (feature) feature.hidden = items.length === 0;
     if (feature && items.length) {
@@ -252,7 +273,12 @@
         feature.querySelector('.next')?.addEventListener('click', () => showSlide(activeIndex + 1));
         feature.querySelectorAll('.journal-feature-control, .journal-feature-dots').forEach((control) => { control.hidden = images.length < 2; });
         if (images.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          window.setInterval(() => showSlide(activeIndex + 1), 5000);
+          let paused = false;
+          feature.addEventListener('mouseenter', () => { paused = true; });
+          feature.addEventListener('mouseleave', () => { paused = false; });
+          feature.addEventListener('focusin', () => { paused = true; });
+          feature.addEventListener('focusout', () => { paused = false; });
+          window.setInterval(() => { if (!paused && !document.hidden) showSlide(activeIndex + 1); }, 5000);
         }
       }
     }
@@ -267,7 +293,12 @@
     document.title = `${item.title}｜桑尼 Sunny`;
     const images = (item.images || []).map(imageEntry);
     const carouselId = 'managedProjectCarousel';
-    main.innerHTML = `<article class="container"><a class="project-back" href="../index.html#projects">← 專案作品</a>${images.length ? `<div id="${carouselId}" class="carousel slide project-carousel" aria-label="${esc(item.title)}作品照片"><div class="carousel-inner">${images.map(({ image, description }, index) => `<div class="carousel-item ${index === 0 ? 'active' : ''}"><img src="${esc(asset(image))}" alt="${esc(description || `${item.title}作品照片 ${index + 1}`)}">${description ? `<p class="highlight-image-caption">${esc(description)}</p>` : ''}</div>`).join('')}</div>${images.length > 1 ? `<button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" aria-label="上一張作品"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button><button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" aria-label="下一張作品"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>` : ''}</div>` : ''}<div class="project-detail-information"><aside class="project-detail-meta"><span class="section-tag">Selected Project</span><h1>${esc(item.title)}</h1><p class="project-en">${esc(item.englishTitle)}</p><div class="project-detail-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><p class="project-detail-year"><strong>年份</strong><span>${esc(item.year || '未標註')}</span></p></aside><section class="project-detail-copy"><h2>作品介紹</h2><p>${esc(item.description)}</p></section></div></article>`;
+    const externalUrl = safeExternalUrl(item.link);
+    const visibleProjects = (content.projects || []).filter((project) => project.visible !== false);
+    const position = visibleProjects.findIndex((project) => project.id === item.id);
+    const pagerLink = (project, direction) => project ? `<a class="detail-pager-link ${direction}" href="view.html?id=${encodeURIComponent(project.id)}"><small>${direction === 'previous' ? '← 上一個專案' : '下一個專案 →'}</small><strong>${esc(project.title)}</strong></a>` : '<span></span>';
+    const pager = visibleProjects.length > 1 && position >= 0 ? `<nav class="detail-pager" aria-label="其他專案">${pagerLink(visibleProjects[position - 1], 'previous')}${pagerLink(visibleProjects[position + 1], 'next')}</nav>` : '';
+    main.innerHTML = `<article class="container"><a class="project-back" href="../index.html#projects">← 專案作品</a>${images.length ? `<div id="${carouselId}" class="carousel slide project-carousel" aria-label="${esc(item.title)}作品照片"><div class="carousel-inner">${images.map(({ image, description }, index) => `<div class="carousel-item ${index === 0 ? 'active' : ''}"><img src="${esc(asset(image))}" alt="${esc(description || `${item.title}作品照片 ${index + 1}`)}">${description ? `<p class="highlight-image-caption">${esc(description)}</p>` : ''}</div>`).join('')}</div>${images.length > 1 ? `<button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" aria-label="上一張作品"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button><button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" aria-label="下一張作品"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>` : ''}</div>` : ''}<div class="project-detail-information"><aside class="project-detail-meta"><span class="section-tag">Selected Project</span><h1>${esc(item.title)}</h1><p class="project-en">${esc(item.englishTitle)}</p><div class="project-detail-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><p class="project-detail-year"><strong>年份</strong><span>${esc(item.year || '未標註')}</span></p></aside><section class="project-detail-copy"><h2>作品介紹</h2><p>${esc(item.description)}</p>${externalUrl ? `<a class="detail-cta" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer">觀看作品 <span aria-hidden="true">↗</span></a>` : ''}</section></div>${pager}</article>`;
   }
   function renderArticlePage(content) {
     if (document.body.dataset.contentPage !== 'article') return;
@@ -336,6 +367,25 @@
     imageList.forEach((src, index) => { const image = document.createElement('img'); image.className = 'article-cover'; image.src = asset(src); image.alt = `${item.title}文章圖片 ${index + 1}`; image.loading = 'lazy'; imageGrid.append(image); });
     imageGrid.hidden = imageList.length === 0;
     imageGrid.classList.toggle('single-image', imageList.length === 1);
+    article.querySelectorAll('.detail-pager').forEach((node) => node.remove());
+    const articles = content.articles || [];
+    const index = articles.findIndex((entry) => entry.id === item.id);
+    const pagerLink = (entry, direction) => {
+      if (!entry) return document.createElement('span');
+      const link = document.createElement('a');
+      link.className = `detail-pager-link ${direction}`;
+      link.href = `article.html?id=${encodeURIComponent(entry.id)}`;
+      const label = document.createElement('small'); label.textContent = direction === 'previous' ? '← 較新的文章' : '較舊的文章 →';
+      const title = document.createElement('strong'); title.textContent = entry.title;
+      link.append(label, title);
+      return link;
+    };
+    const pager = document.createElement('nav');
+    pager.className = 'detail-pager';
+    pager.setAttribute('aria-label', '其他文章');
+    pager.append(pagerLink(articles[index - 1], 'previous'), pagerLink(articles[index + 1], 'next'));
+    const main = article.querySelector('.article-main');
+    main.append(pager);
     document.title = `${item.title}｜桑尼 Sunny`;
     article.closest('.article-page')?.removeAttribute('hidden');
   }
@@ -354,16 +404,10 @@
   }
   loadContent().then((content) => {
     if (!content) {
-      const requestedTitle = new URLSearchParams(location.search).get('open-artwork');
-      if (requestedTitle) {
-        const requestedArtwork = [...document.querySelectorAll('#galleryGrid .gallery-photo')]
-          .find((item) => item.dataset.artworkTitle === requestedTitle);
-        if (requestedArtwork) {
-          requestedArtwork.hidden = false;
-          requestedArtwork.click();
-          history.replaceState(null, '', `${location.pathname}#gallery`);
-        }
-      }
+      const failed = (selector, message) => { const box = document.querySelector(selector); if (box && !box.children.length) box.innerHTML = `<p class="load-failed" role="status">${message}</p>`; };
+      failed('#galleryGrid', '作品載入失敗，請重新整理頁面。');
+      failed('.project-grid', '專案載入失敗，請重新整理頁面。');
+      failed('.journal-list', '文章載入失敗，請重新整理頁面。');
       const articlePage = document.querySelector('.article-page');
       if (document.body.dataset.contentPage === 'article' && articlePage && !cachedText) {
         articlePage.hidden = false;
@@ -388,6 +432,22 @@
     if (typeof window.startAnalytics === 'function') window.startAnalytics();
   });
 
+  // 「← 返回」連結：如果是從首頁點進來的，就直接回上一頁，瀏覽器會把畫面還原在原本的位置，
+  // 不會先回到頁首再滑下來。從其他地方（分享連結、沙拉碗、上一則／下一則）進來才照一般連結前往。
+  document.addEventListener('click', (event) => {
+    const back = event.target.closest('a.project-back');
+    if (!back || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try {
+      const normalize = (url) => url.pathname.replace(/index\.html$/, '');
+      const from = new URL(document.referrer);
+      const to = new URL(back.href);
+      if (from.origin === to.origin && normalize(from) === normalize(to) && history.length > 1) {
+        event.preventDefault();
+        history.back();
+      }
+    } catch {}
+  });
+
   // Google Analytics 點擊追蹤：用事件委派監聽整頁，後台新增的作品、專案、文章也會自動被記錄。
   function track(eventName, params) {
     if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
@@ -409,7 +469,7 @@
     const link = event.target.closest('a');
     if (!link) return;
     // 導覽列與「關於我」頭像旁的標籤：記錄使用者想跳去哪個區塊。
-    if (link.closest('.site-header, .portrait-label') || link.classList.contains('portrait-label')) {
+    if (link.closest('.site-header, .portrait-label, .about-cta') || link.classList.contains('portrait-label')) {
       track('nav_click', { link_text: link.textContent.trim(), link_target: link.getAttribute('href') || '' });
       return;
     }
@@ -430,7 +490,7 @@
     }
     // 分析聯絡點擊時只看 contact_click，不要和加強型評估的 click 相加。
     // 只送聯絡方式分類，不送連結網址或信箱地址。
-    const method = link.matches('.email-pill, .contact-social, .toolbox-form-link')
+    const method = link.matches('.email-pill, .contact-social, .toolbox-form-link, .contact-fab-panel a')
       ? contactMethod(link.getAttribute('href') || '')
       : '';
     if (method) track('contact_click', { contact_method: method });

@@ -7,6 +7,14 @@
   <meta name="theme-color" content="#ffecec">
   <meta name="description" content="桑尼 Sunny 的作品沙拉碗：移動沙拉碗接住從天而降的食材，每個食材都是一件作品。">
   <title>作品沙拉碗｜桑尼 Sunny</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://yuqingla14-suny.github.io/Portfolio/universe.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="作品沙拉碗｜桑尼 Sunny">
+  <meta property="og:description" content="七秒內移動沙拉碗，接住掉下來的食材，每個食材都是一件作品。小心辣椒！">
+  <meta property="og:url" content="https://yuqingla14-suny.github.io/Portfolio/universe.html">
+  <meta property="og:image" content="https://yuqingla14-suny.github.io/Portfolio/images/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -58,5 +66,15 @@
   </div>
 
   <script type="module" src="Backend/universe.js"></script>
+  <script>
+    // 3D 程式或作品資料遲遲沒載入（網路慢、舊版瀏覽器不支援 importmap）時，給出明確提示與出口。
+    (() => {
+      const button = document.querySelector('.start');
+      const status = document.querySelector('.status');
+      const notice = (text) => { if (button.disabled) { button.textContent = '暫時無法開始'; status.hidden = false; status.textContent = text; } };
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap')) notice('這個瀏覽器版本比較舊，無法執行 3D 小遊戲。請更新瀏覽器，或直接看作品。');
+      else setTimeout(() => notice('載入比預期久，請檢查網路後重新整理，或直接看作品。'), 10000);
+    })();
+  </script>
 </body>
 </html>

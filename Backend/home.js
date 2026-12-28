@@ -1,17 +1,4 @@
-// 影像分類：載入時依 HTML 順序顯示前三張作品，點選分類後顯示該類別全部作品。
-    const galleryFilters = document.querySelectorAll('[data-gallery-filter]');
-    const galleryItems = document.querySelectorAll('.gallery-photo[data-category]');
-    const initialGallerySelection = new Set([...galleryItems].slice(0, 3));
-    galleryItems.forEach((item) => { item.hidden = !initialGallerySelection.has(item); });
-    galleryFilters.forEach((button) => button.addEventListener('click', () => {
-      const selectedCategory = button.dataset.galleryFilter;
-      galleryItems.forEach((item) => { item.hidden = selectedCategory !== 'all' && item.dataset.category !== selectedCategory; });
-      galleryFilters.forEach((filter) => {
-        const selected = filter === button;
-        filter.classList.toggle('active', selected);
-        filter.setAttribute('aria-pressed', String(selected));
-      });
-    }));
+// 作品分類篩選已移到 Backend/site.js（和作品牆一起由資料檔產生）。
 
     // 作品放大視窗：依作品類型顯示放大照片或 YouTube 影片，並更新作品資訊。
     const artworkModal = document.querySelector('#galleryArtworkModal');
@@ -59,9 +46,15 @@
       event.preventDefault();
       showArtworkSlide(artworkIndex + (event.key === 'ArrowLeft' ? -1 : 1));
     });
+    // 瀏覽紀錄：開啟作品時寫入 #gallery/作品代號，手機按返回鍵會先關閉視窗，也能分享單一作品。
+    let artworkId = '';
+    let closingFromHistory = false;
+    const artworkHash = () => `#gallery/${encodeURIComponent(artworkId)}`;
     artworkModal.addEventListener('show.bs.modal', (event) => {
       const trigger = event.relatedTarget;
       artworkTitle = trigger.dataset.artworkTitle || '';
+      artworkId = trigger.dataset.artworkId || '';
+      if (artworkId && history.state?.artwork !== artworkId) history.pushState({ artwork: artworkId }, '', artworkHash());
       let images = [];
       try { images = JSON.parse(trigger.dataset.artworkImages || '[]'); } catch {}
       if (!images.length) images = [{ src: trigger.dataset.artworkSrc || '', description: '' }];
@@ -95,6 +88,9 @@
     });
     artworkModal.addEventListener('hidden.bs.modal', () => {
       artworkModal.querySelector('.artwork-modal-video').removeAttribute('src');
+      // 用關閉鈕、Esc 或點背景關閉時，把剛剛寫入的紀錄退回去；按返回鍵關閉時則不用。
+      if (history.state?.artwork && !closingFromHistory) history.back();
+      closingFromHistory = false;
       if (!artworkBodyLockStyles) return;
       Object.assign(document.body.style, artworkBodyLockStyles);
       artworkBodyLockStyles = null;
@@ -141,4 +137,16 @@
       scrollAnimateElements.forEach((element) => {
         element.classList.add('animate__animated', element.dataset.scrollAnimate, 'is-scroll-animated');
       });
+    }
+
+    // 按瀏覽器的返回鍵：作品視窗開著就先關掉它。
+    window.addEventListener('popstate', () => {
+      if (!artworkModal.classList.contains('show') || history.state?.artwork) return;
+      closingFromHistory = true;
+      bootstrap.Modal.getInstance(artworkModal)?.hide();
+    });
+    // 減少動態效果：近期亮點輪播不自動換張。
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const highlights = document.querySelector('#highlightsCarousel');
+      if (highlights) bootstrap.Carousel.getOrCreateInstance(highlights).pause();
     }

@@ -99,6 +99,12 @@ const GUESTBOOK_CONFIG = {
   // 初始顯示最新六則；其餘留言可由訪客展開查看。
   function renderNotes(notes) {
     guestNotes.replaceChildren();
+    if (!notes.length) {
+      const empty = document.createElement('p');
+      empty.className = 'note-empty';
+      empty.textContent = '牆上還空空的，來貼第一張便利貼吧！';
+      guestNotes.append(empty);
+    }
     notes.forEach((note, index) => {
       const card = document.createElement('article');
       card.className = `sticky-note ${colors[index % colors.length]}`;
@@ -134,7 +140,10 @@ const GUESTBOOK_CONFIG = {
   });
   async function refresh() {
     try { expanded = false; renderNotes(await loadNotes()); }
-    catch { formStatus.textContent = '留言牆暫時載入不了，請稍後再試。'; }
+    catch {
+      formStatus.textContent = '留言牆暫時載入不了，請稍後再試。';
+      if (!guestNotes.querySelector('.sticky-note')) guestNotes.innerHTML = '<p class="note-empty">便利貼暫時載入不了，請稍後重新整理。</p>';
+    }
   }
 
   messageInput.addEventListener('input', () => { characterCount.textContent = `${messageInput.value.length} / 160`; });
