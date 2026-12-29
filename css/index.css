@@ -871,3 +871,16 @@ body.modal-open .contact-fab { display: none; }
 @media (max-width: 767.98px) {
   .article-page:not(.project-detail) .article-info .article-subtitle { font-size: 1.125rem; }
 }
+
+/* ===== 文章頁改為兩欄：左＝標題資訊＋文章導覽（左下角），右＝內文拉寬到最右邊 ===== */
+.article-layout { grid-template-columns: 260px minmax(0, 1fr); }
+.article-side { position: sticky; top: 72px; display: grid; gap: 22px; min-width: 0; max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.article-info { position: static; }
+.article-outline { position: static; }
+.article-main .article-body, .article-page:not(.project-detail) .article-body .article-images { max-width: none; }
+@media (max-width: 1099.98px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); }
+  .article-side { position: static; max-height: none; overflow: visible; }
+  .article-outline { order: 0; }
+  .article-main { order: 0; }
+}
