@@ -50,7 +50,6 @@
       "title": "客在心底的流水",
       "englishTitle": "Documentary Award",
       "type": "video",
-      "medium": "紀錄片、客家、水",
       "hook": "",
       "description": "作品以水為主題，探討水對客家人生活的意義。透過不同角色的訪談，也進一步將紀錄片議題延伸至環境保育、文化流失等層面。\n另外，這部紀錄片有幸在2026年獲得客家委員會所舉辦的客家影像故事佳作。",
       "videoUrl": "https://www.youtube.com/watch?v=t2jgAbTGrwo",
@@ -63,15 +62,17 @@
       "tags": [
         "紀錄片",
         "客家",
-        "水"
-      ]
+        "水",
+        "攝影",
+        "剪輯"
+      ],
+      "medium": "紀錄片、客家、水、攝影、剪輯"
     },
     {
       "id": "gallery-drama",
       "title": "Before the Next Note",
       "englishTitle": "Before the Next Note",
       "type": "video",
-      "medium": "劇情短片、影像創作",
       "hook": "",
       "description": "在這部劇情片中擔任導演，負責畫分鏡與確認鏡頭運動。這部作品在講述即將畢業的五人正要完成畢業前的最後一場表演，曾經的他們可以天真的玩樂團，而如今他們即將面臨不同的人生抉擇。",
       "videoUrl": "https://www.youtube.com/watch?v=bCgb_QluHw4",
@@ -83,15 +84,16 @@
       ],
       "tags": [
         "劇情短片",
-        "影像創作"
-      ]
+        "影像創作",
+        "導演"
+      ],
+      "medium": "劇情短片、影像創作、導演"
     },
     {
       "id": "gallery-art-hall",
       "title": "藝術殿堂",
       "englishTitle": "",
       "type": "painting",
-      "medium": "水彩、手繪插畫",
       "hook": "",
       "description": "受到 me too 新聞的啟發，透過較為諷刺手法，呈現凝視與物化的過程。\n下方是我為作品書寫的新詩：\n藝術是神聖的\n所以我 被捏造成美麗模樣\n承受著 那些輕佻目光\n\n觀眾是高尚的\n所以我 沒有資格發出聲響\n感受著 一隻隻骯髒手掌\n\n個體是渺小的\n所以我 變得麻木不再反抗\n忍受著 活在藝術殿堂",
       "videoUrl": "",
@@ -103,15 +105,16 @@
       ],
       "tags": [
         "水彩",
-        "手繪插畫"
-      ]
+        "手繪插畫",
+        "性別"
+      ],
+      "medium": "水彩、手繪插畫、性別"
     },
     {
       "id": "gallery-sunini",
       "title": "Sunini 的想像世界",
       "englishTitle": "Sunini",
       "type": "design",
-      "medium": "數位插畫、平面設計",
       "hook": "",
       "description": "我喜歡畫畫、貓咪還有各種夢幻的元素，Sunny是我的英文名字，太陽也一直都是我的代表符號。因此，這張圖中，我的AI夥伴是貓咪機器人，它有著代表我的太陽與眼睛，還有揮灑創作的能力，這個功能也象徵它可以帶給我無窮的靈感。 Sunini 是結合Sunny與gemini 所產生的，想營造我們融為一體的感覺。",
       "videoUrl": "",
@@ -124,14 +127,14 @@
       "tags": [
         "數位插畫",
         "平面設計"
-      ]
+      ],
+      "medium": "數位插畫、平面設計"
     },
     {
       "id": "gallery-daily",
       "title": "新埔稻田",
       "englishTitle": "Rice Paddies in Xinpu",
       "type": "photo",
-      "medium": "日常攝影",
       "hook": "",
       "description": "為了拍攝紀錄片空景，我到了新埔拍攝。",
       "videoUrl": "",
@@ -142,15 +145,16 @@
         }
       ],
       "tags": [
-        "日常攝影"
-      ]
+        "日常攝影",
+        "生活紀錄"
+      ],
+      "medium": "日常攝影、生活紀錄"
     },
     {
       "id": "gallery-daily-moment",
       "title": "日落",
       "englishTitle": "sunset",
       "type": "photo",
-      "medium": "底片攝影、生活紀錄",
       "hook": "",
       "description": "",
       "videoUrl": "",
@@ -161,16 +165,17 @@
         }
       ],
       "tags": [
+        "日常攝影",
         "底片攝影",
         "生活紀錄"
-      ]
+      ],
+      "medium": "日常攝影、底片攝影、生活紀錄"
     },
     {
       "id": "gallery-grad",
       "title": "畢業歌拍攝",
       "englishTitle": "關於我考上陽明交作業大學卻陷入通宵人生這檔事",
       "type": "video",
-      "medium": "製片助理、MV製作",
       "hook": "",
       "description": "我在畢業歌MV劇組中，主要擔任製片助理的角色，協助幕後大小事。",
       "videoUrl": "youtube.com/watch?si=rfeJjTaYgj5B3F73&v=hPWIrGty2ws&feature=youtu.be",
@@ -183,14 +188,14 @@
       "tags": [
         "製片助理",
         "MV製作"
-      ]
+      ],
+      "medium": "製片助理、MV製作"
     },
     {
       "id": "gallery-ae6be1b1",
       "title": "平行時空狂想",
       "englishTitle": "Parallel Universe Fantasies",
       "type": "design",
-      "medium": "Photoshop、影像合成",
       "hook": "",
       "description": "這張照片是我高中畢業照的其中一張。那時的我，正站在人生的分水嶺，準備揮別成堆的書海與熟悉的舒適圈。面對將要獨自踏上的未知旅途，我的心中有無窮的想像。我以此情感為基調，畫面中的我輕閉雙眼，手中的時空瓶是封存夢想的容器。當閉上眼的那刻，意識與瓶中的光芒交會，想像中的平行世界便隨之發散、渲染整個天空。",
       "videoUrl": "",
@@ -203,14 +208,14 @@
       "tags": [
         "Photoshop",
         "影像合成"
-      ]
+      ],
+      "medium": "Photoshop、影像合成"
     },
     {
       "id": "gallery-564c6a24",
       "title": "市場日常",
       "englishTitle": "Market Routine",
       "type": "photo",
-      "medium": "生活紀錄",
       "hook": "",
       "description": "我在山海屯實習的兩個約中，幾乎每天都在市場蹲點，漸漸感受到市場的熱鬧與熱情。",
       "videoUrl": "",
@@ -222,7 +227,8 @@
       ],
       "tags": [
         "生活紀錄"
-      ]
+      ],
+      "medium": "生活紀錄"
     }
   ],
   "projects": [
@@ -231,8 +237,8 @@
       "title": "舞蹈策展",
       "englishTitle": "belongings",
       "tags": [
-        "策劃展覽",
-        "性別議題",
+        "策展",
+        "性別",
         "舞蹈"
       ],
       "year": "2026",
@@ -264,9 +270,10 @@
       "title": "影像小誌",
       "englishTitle": "zine",
       "tags": [
-        "手作書",
-        "設計概念",
-        "專題"
+        "手縫書",
+        "攝影",
+        "文字",
+        "個人經歷"
       ],
       "year": "2025",
       "link": "https://heyzine.com/flip-book/7a70a2c7e1.html",
@@ -285,7 +292,8 @@
       "title": "成為大聲公，走入巴哩嘓",
       "englishTitle": "Local Stories",
       "tags": [
-        "地方紀錄",
+        "地方",
+        "田調",
         "廣播"
       ],
       "year": "2025",
@@ -321,6 +329,12 @@
       "date": "2026.08",
       "category": "專題報導",
       "summary": "（已在見域貢丸湯第41期出版）",
+      "tags": [
+        "報導",
+        "傳統技藝",
+        "新竹",
+        "中央商場"
+      ],
       "images": [],
       "sections": [
         {
@@ -355,9 +369,6 @@
             "images/uploads/1797449794142-6a1a497c-e1e-B5_01726.webp"
           ]
         }
-      ],
-      "tags": [
-        "報導"
       ]
     },
     {
@@ -367,6 +378,12 @@
       "date": "2025.11",
       "category": "專題報導",
       "summary": "看見以「竹」維生的人們",
+      "tags": [
+        "報導",
+        "地方",
+        "活動",
+        "竹"
+      ],
       "images": [],
       "sections": [
         {
@@ -403,9 +420,6 @@
           "body": "回望交流會的會場，人群熙熙攘攘，彷彿當年的那群從事竹筍加工的人們，又回到了這片土地。「竹」曾經在這片土地上走下坡，而現在，有一群人在復興傳統，也有一群人在政策與技術的浪潮中，為竹找到新的位置。\n\n竹產業的復興並不容易，它需要跨過人力不足、產量低迷、技藝斷層的問題，也必須面對制度、碳權與市場的現實。但正因如此，每一個願意投入的人，顯得格外重要。從穆益新的竹筍鐵三角，到林山對工藝的堅持，再到蘇莞婷把竹光生活故事館重新點亮的那一刻，竹不只是材料或食品，它是這群人理解家鄉、接上土地、重新定義自己的方式。",
           "images": []
         }
-      ],
-      "tags": [
-        "報導"
       ]
     },
     {
@@ -415,6 +429,12 @@
       "date": "2025.10",
       "category": "人物報導",
       "summary": "人生沒有白走的路",
+      "tags": [
+        "報導",
+        "台史博",
+        "地方",
+        "策展"
+      ],
       "images": [],
       "sections": [
         {
@@ -448,9 +468,6 @@
             "images/uploads/1798484386445-7dad41df-b90-IMG_8944.webp"
           ]
         }
-      ],
-      "tags": [
-        "報導"
       ]
     },
     {
@@ -460,6 +477,12 @@
       "date": "2025.09",
       "category": "紀實報導",
       "summary": "有機農園與親子體驗活動",
+      "tags": [
+        "報導",
+        "地方",
+        "教育",
+        "活動"
+      ],
       "images": [],
       "sections": [
         {
@@ -486,9 +509,6 @@
             "images/uploads/1798483990542-949dd992-5a3-_MG_5164.webp"
           ]
         }
-      ],
-      "tags": [
-        "報導"
       ]
     }
   ],
@@ -538,7 +558,16 @@
   "articleTags": [
     "報導",
     "筆記",
-    "觀點"
+    "觀點",
+    "傳統技藝",
+    "新竹",
+    "中央商場",
+    "台史博",
+    "地方",
+    "策展",
+    "教育",
+    "活動",
+    "竹"
   ],
   "galleryTags": [
     "紀錄片",
@@ -556,7 +585,15 @@
     "製片助理",
     "MV製作",
     "Photoshop",
+<<<<<<< HEAD
     "影像合成"
+=======
+    "影像合成",
+    "導演",
+    "攝影",
+    "剪輯",
+    "性別"
+>>>>>>> 86ef2c5e6cfe28079056e5a1262210a14dd69631
   ],
   "toolbox": {
     "title": "我的工具與能力",
