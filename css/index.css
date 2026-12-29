@@ -957,30 +957,30 @@ html, body { overscroll-behavior-y: none; }
 }
 
 /* ===== 跨域敘事專案：每個專案是一本書（平塗、簡約）=====
-   一個色面當封面、左邊一條實色書背、右側一條細線加一顆圓點當釦子，後面墊一塊同色系的色面。
+   一塊馬卡龍色的封面，左邊一條淡淡的書背，只有一層柔和的陰影；左側小圓角、右側大圓角。
    點下去封面很快向左翻開，立刻進入專案頁。 */
 .project-card { color: #2b4f86; }
-.project-book { --cover: #f7c6dc; --back: #e9a9c6; --ink: #2b4f86; position: relative; flex: 1; margin: 0 12px 12px 0; perspective: 1400px; }
-.book-tone-1 { --cover: #bcd8f7; --back: #94bbe8; }
-.book-tone-2 { --cover: #ddd0f5; --back: #bba9e3; }
+.project-book { --cover: #fbd6e3; --spine: rgba(60, 70, 110, .07); --ink: #2b4f86; position: relative; flex: 1; margin: 0 8px 14px 0; perspective: 1400px; }
+.book-tone-1 { --cover: #d3e5f8; }
+.book-tone-2 { --cover: #e6dff6; }
 .project-book.is-opening { z-index: 5; }
 
-/* 襯底：同色系深一階的色面，往右下偏移一點。 */
-.book-pages { position: absolute; inset: 0; border-radius: 4px 12px 12px 4px; background: var(--back); translate: 12px 12px; }
+/* 封面翻開後露出的內頁：和封面同色的一塊平面，翻開時只會閃過去。 */
+.book-pages { position: absolute; inset: 0; border-radius: 6px 18px 18px 6px; background: var(--cover); filter: brightness(1.04); }
 
-.book-cover { position: relative; display: flex; flex-direction: column; height: 100%; padding: 22px 46px 20px 46px; border-radius: 4px 12px 12px 4px; background: var(--cover); color: var(--ink); cursor: pointer;
+.book-cover { position: relative; display: flex; flex-direction: column; height: 100%; padding: 22px 26px 20px 38px; border-radius: 6px 18px 18px 6px; background: var(--cover); color: var(--ink); cursor: pointer;
+  box-shadow: 6px 10px 22px rgba(60, 70, 100, .2);
   transform-origin: left center; backface-visibility: hidden; transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 .project-book:hover .book-cover, .project-book:focus-within .book-cover { transform: rotateY(-5deg); }
 .project-book.is-opening .book-cover { transform: rotateY(-105deg); transition-duration: .32s; }
 
-/* 書背：左邊一條實色。 */
-.book-spine { position: absolute; inset: 0 auto 0 0; width: 22px; border-radius: 4px 0 0 4px; background: var(--back); }
+/* 書背：左邊一條比封面深一點點的色帶。 */
+.book-spine { position: absolute; inset: 0 auto 0 0; width: 16px; border-radius: 6px 0 0 6px; background: var(--spine); }
 
-.project-book .project-image { border: 0; border-radius: 4px; }
-.project-book .project-tags { display: block; margin-top: 14px; font-size: .9rem; line-height: 1.6; }
-.project-book .project-tags span { display: inline; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: inherit; opacity: .8; }
-.project-book .project-tags span + span::before { margin: 0 .5em; content: "/"; opacity: .5; }
-.project-book h3 { margin: 6px 0 0; color: var(--ink); font-size: 1.35rem; font-weight: 700; }
+.project-book .project-image { border: 0; border-radius: 6px; }
+.project-book .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.project-book .project-tags span { padding: 2px 10px; border: 1px solid #ffc7db; border-radius: 30px; background: var(--yellow); color: var(--blue); font-size: calc(.62rem + 5px); }
+.project-book h3 { margin: 12px 0 0; color: var(--ink); font-size: 1.35rem; font-weight: 700; }
 .project-book .project-en { margin: 2px 0 10px; color: var(--ink); font: 400 .95rem var(--font-round); letter-spacing: .03em; opacity: .7; }
 .project-book .project-hook { margin: 0 0 14px; color: var(--ink); font-size: .95rem; }
 
@@ -991,12 +991,8 @@ html, body { overscroll-behavior-y: none; }
 .book-open:hover i, .book-open:focus-visible i { translate: 4px 0; }
 .book-open:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-/* 釦子：封面右側一條細線，中間一顆圓點。 */
-.book-band { position: absolute; top: 0; right: 28px; bottom: 0; width: 2px; background: var(--back); pointer-events: none; }
-.book-button { position: absolute; top: 50%; right: 21px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--ink); pointer-events: none; }
-
 @media (max-width: 575.98px) {
-  .book-cover { padding: 18px 42px 18px 40px; }
+  .book-cover { padding: 18px 20px 18px 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .book-cover { transition: none; }

@@ -384,7 +384,7 @@
       const cover = imageEntry(item.images?.[0]).image;
       const tags = (item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('');
       const hook = item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : '';
-      // 每個專案做成一本平塗的書：襯底色面、封面（圖片、標籤、書名、英文名）、書背、右側細線與圓點釦子，右下角「翻開閱讀」。
+      // 每個專案做成一本平塗的書：封面（圖片、標籤、書名、英文名）加淡淡的書背，右下角「翻開閱讀」。
       return `<article class="col-lg-4 col-md-6 project-card"><div class="project-book book-tone-${index % 3}">
         <div class="book-pages" aria-hidden="true"></div>
         <div class="book-cover">
@@ -393,7 +393,6 @@
           <div class="project-tags">${tags}</div>
           <h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${hook}
           <a class="book-open" href="${detailUrl}"><span>翻開閱讀</span><i aria-hidden="true">→</i></a>
-          <span class="book-band" aria-hidden="true"></span><span class="book-button" aria-hidden="true"></span>
         </div></div></article>`;
     }).join('');
   }
