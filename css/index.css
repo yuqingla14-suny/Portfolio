@@ -812,3 +812,6 @@ body.modal-open .contact-fab { display: none; }
 @media (max-width: 767.98px) {
   .article-page:not(.project-detail) .article-subtitle { font-size: 1.125rem; line-height: 1.6; }
 }
+
+/* 近期想說的一句話：與「近期亮點」標題同為咖啡色。 */
+.highlight-announcement, .highlight-announcement p { color: var(--amber-text); }
