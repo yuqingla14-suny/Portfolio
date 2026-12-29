@@ -1002,3 +1002,14 @@ html, body { overscroll-behavior-y: none; }
 /* 採訪花絮照輪播固定在右側，不跟著捲動、也不隨左側文章增加而移動（上方留白由 site.js 在一開始算好）。 */
 .journal-side { position: static; align-self: start; }
 @media (max-width: 767.98px) { .journal-side { align-self: auto; } }
+
+/* ===== 導覽列最右邊的「聯絡我」：和其他項目同樣是純文字（不再是藍色膠囊，避免看起來像會直接跳到外部連結）===== */
+.site-header .navbar-nav > .nav-item:last-child > .nav-link,
+#siteNav .nav-item:last-child > .nav-link.nav-contact,
+.nav-contact { padding: var(--bs-nav-link-padding-y) var(--bs-navbar-nav-link-padding-x) !important; border-radius: 0; background: none; box-shadow: none; color: var(--ink) !important; }
+.site-header .navbar-nav > .nav-item:last-child > .nav-link:hover,
+.nav-contact:hover { color: #ed6dad !important; box-shadow: none; }
+#siteNav .nav-contact.active { color: #ed6dad !important; text-decoration: underline 2px; text-underline-offset: 6px; box-shadow: none; }
+@media (max-width: 991.98px) {
+  #siteNav .nav-item:last-child > .nav-link.nav-contact, .site-header .navbar-nav > .nav-item:last-child > .nav-link { padding-right: 12px !important; padding-left: 12px !important; }
+}
