@@ -172,6 +172,22 @@
           "description": ""
         }
       ]
+    },
+    {
+      "id": "gallery-564c6a24",
+      "title": "市場日常",
+      "englishTitle": "Market Routine",
+      "type": "photo",
+      "medium": "生活紀錄",
+      "hook": "",
+      "description": "我在山海屯實習的兩個約中，幾乎每天都在市場蹲點，漸漸感受到市場的熱鬧與熱情。",
+      "videoUrl": "",
+      "images": [
+        {
+          "image": "images/uploads/1798510696623-e6891309-fca-1798468075276-5e130bfb-883-LINE_ALBUM_2025.8.11_250811_20-2.webp",
+          "description": ""
+        }
+      ]
     }
   ],
   "projects": [
