@@ -108,9 +108,12 @@ function safeContent(input) {
     },
     gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), hook: cleanText(item.hook, 120), description: cleanText(item.description, 5000), images: captionedImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
     projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), hook: cleanText(item.hook, 200), link: projectLink(item.link), description: cleanText(item.description, 5000), images: captionedImages(item.images), visible: item.visible !== false })),
+    // 文章標籤清單：後台記錄過的所有標籤，新增文章時可直接點選。
+    articleTags: list(input.articleTags, 40).map((v) => cleanText(v, 30).trim()).filter((v, i, all) => v && all.indexOf(v) === i),
     articles: list(input.articles, 200).map((item) => ({
       id: id(item.id), title: cleanText(item.title, 250), subtitle: cleanText(item.subtitle, 500), date: cleanText(item.date, 30),
       category: cleanText(item.category, 100), summary: cleanText(item.summary, 500),
+      tags: list(item.tags, 12).map((v) => cleanText(v, 30).trim()).filter((v, i, all) => v && all.indexOf(v) === i),
       sections: list(item.sections, 100).map((section) => ({ heading: cleanText(section.heading, 250), body: cleanText(section.body, 20000), images: safeImages(section.images) })),
       images: safeImages(item.images?.length ? item.images : [item.image])
     }))

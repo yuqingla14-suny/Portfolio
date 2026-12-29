@@ -225,63 +225,127 @@
       return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(imageEntry(item.images?.[0]).image))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
     }).join('');
   }
-  function renderArticles(items) {
+  // 首頁文章區：標籤篩選（右側輪播上方）＋搜尋框＋文章列表；輪播只放目前篩出來的文章照片。
+  function renderArticles(items, content = {}) {
     const list = document.querySelector('.journal-list');
     if (!list || !Array.isArray(items)) return;
-    list.innerHTML = items.map((item) => `<a class="journal-item" href="article.html?id=${encodeURIComponent(item.id)}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('');
+    const PAGE_SIZE = 8;
+    const searchInput = document.querySelector('#journalSearch');
+    const count = document.querySelector('.journal-count');
+    const moreButton = document.querySelector('.journal-more');
+    const tagBar = document.querySelector('.journal-tags');
     const feature = document.querySelector('.journal-feature');
-    if (feature) feature.hidden = items.length === 0;
-    if (feature && items.length) {
-      const imageTitles = new Map();
-      items.forEach((article) => {
-        const sources = [
-          ...(Array.isArray(article.images) ? article.images : []),
-          ...(article.image ? [article.image] : []),
-          ...(article.sections || []).flatMap((section) => Array.isArray(section.images) ? section.images : [])
-        ];
-        sources.filter(Boolean).forEach((src) => { if (!imageTitles.has(src)) imageTitles.set(src, article.title); });
-      });
-      const images = [...imageTitles].map(([src, title]) => ({ src, title }));
-      for (let index = images.length - 1; index > 0; index -= 1) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [images[index], images[randomIndex]] = [images[randomIndex], images[index]];
-      }
-      const slides = feature.querySelector('.journal-feature-slides');
-      const dots = feature.querySelector('.journal-feature-dots');
-      if (slides) {
-        feature.hidden = images.length === 0;
-        slides.replaceChildren(...images.map((item, index) => {
-          const image = document.createElement('img');
-          image.src = asset(item.src); image.alt = `${item.title} 採訪花絮照 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
-          image.hidden = index !== 0;
-          return image;
-        }));
-        if (dots) dots.replaceChildren(...images.map((_, index) => {
-          const dot = document.createElement('button');
-          dot.type = 'button'; dot.className = 'journal-feature-dot'; dot.setAttribute('aria-label', `顯示第 ${index + 1} 張採訪花絮照`);
-          dot.setAttribute('aria-current', String(index === 0));
-          dot.addEventListener('click', () => showSlide(index));
-          return dot;
-        }));
-        let activeIndex = 0;
-        const showSlide = (index) => {
-          activeIndex = (index + images.length) % images.length;
-          [...slides.children].forEach((image, i) => { image.hidden = i !== activeIndex; });
-          [...(dots?.children || [])].forEach((dot, i) => dot.setAttribute('aria-current', String(i === activeIndex)));
-        };
-        feature.querySelector('.previous')?.addEventListener('click', () => showSlide(activeIndex - 1));
-        feature.querySelector('.next')?.addEventListener('click', () => showSlide(activeIndex + 1));
-        feature.querySelectorAll('.journal-feature-control, .journal-feature-dots').forEach((control) => { control.hidden = images.length < 2; });
-        if (images.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          let paused = false;
-          feature.addEventListener('mouseenter', () => { paused = true; });
-          feature.addEventListener('mouseleave', () => { paused = false; });
-          feature.addEventListener('focusin', () => { paused = true; });
-          feature.addEventListener('focusout', () => { paused = false; });
-          window.setInterval(() => { if (!paused && !document.hidden) showSlide(activeIndex + 1); }, 5000);
-        }
+    // 標籤順序依後台清單；清單沒列到、但文章有用到的也照樣顯示。
+    const registry = Array.isArray(content.articleTags) ? content.articleTags : [];
+    const used = new Set(items.flatMap((item) => item.tags || []));
+    const tags = [...registry.filter((tag) => used.has(tag)), ...[...used].filter((tag) => !registry.includes(tag))];
+    const requestedTag = new URLSearchParams(location.search).get('tag') || '';
+    let activeTag = tags.includes(requestedTag) ? requestedTag : '';
+    let query = '';
+    let shown = PAGE_SIZE;
+    const haystack = new Map(items.map((item) => [item.id, [item.title, item.subtitle, item.summary, item.category, ...(item.tags || []), ...(item.sections || []).flatMap((section) => [section.heading, section.body])].join('\n').toLowerCase()]));
+    const matches = () => {
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      return items.filter((item) => (!activeTag || (item.tags || []).includes(activeTag)) && terms.every((term) => haystack.get(item.id).includes(term)));
+    };
+
+    // 輪播：所有文章照片只洗牌一次，之後依篩選結果挑出來。
+    const allImages = [];
+    const seen = new Set();
+    items.forEach((article) => {
+      [...(Array.isArray(article.images) ? article.images : []), ...(article.image ? [article.image] : []), ...(article.sections || []).flatMap((section) => Array.isArray(section.images) ? section.images : [])]
+        .filter(Boolean).forEach((src) => { if (!seen.has(src)) { seen.add(src); allImages.push({ src, title: article.title, id: article.id }); } });
+    });
+    for (let index = allImages.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [allImages[index], allImages[randomIndex]] = [allImages[randomIndex], allImages[index]];
+    }
+    const slides = feature?.querySelector('.journal-feature-slides');
+    const dots = feature?.querySelector('.journal-feature-dots');
+    let slideCount = 0;
+    let activeIndex = 0;
+    const showSlide = (index) => {
+      if (!slideCount) return;
+      activeIndex = (index + slideCount) % slideCount;
+      [...slides.children].forEach((image, i) => { image.hidden = i !== activeIndex; });
+      [...(dots?.children || [])].forEach((dot, i) => dot.setAttribute('aria-current', String(i === activeIndex)));
+    };
+    const renderFeature = (visibleItems) => {
+      if (!feature || !slides) return;
+      const ids = new Set(visibleItems.map((item) => item.id));
+      const images = allImages.filter((image) => ids.has(image.id));
+      slideCount = images.length;
+      feature.hidden = images.length === 0;
+      slides.replaceChildren(...images.map((item, index) => {
+        const image = document.createElement('img');
+        image.src = asset(item.src); image.alt = `${item.title} 採訪花絮照 ${index + 1}`; image.loading = index ? 'lazy' : 'eager';
+        image.hidden = index !== 0;
+        return image;
+      }));
+      if (dots) dots.replaceChildren(...images.map((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button'; dot.className = 'journal-feature-dot'; dot.setAttribute('aria-label', `顯示第 ${index + 1} 張採訪花絮照`);
+        dot.setAttribute('aria-current', String(index === 0));
+        dot.addEventListener('click', () => showSlide(index));
+        return dot;
+      }));
+      feature.querySelectorAll('.journal-feature-control, .journal-feature-dots').forEach((control) => { control.hidden = images.length < 2; });
+      activeIndex = 0;
+    };
+    if (feature && slides) {
+      feature.querySelector('.previous')?.addEventListener('click', () => showSlide(activeIndex - 1));
+      feature.querySelector('.next')?.addEventListener('click', () => showSlide(activeIndex + 1));
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let paused = false;
+        feature.addEventListener('mouseenter', () => { paused = true; });
+        feature.addEventListener('mouseleave', () => { paused = false; });
+        feature.addEventListener('focusin', () => { paused = true; });
+        feature.addEventListener('focusout', () => { paused = false; });
+        window.setInterval(() => { if (!paused && !document.hidden && slideCount > 1) showSlide(activeIndex + 1); }, 5000);
       }
     }
+
+    const draw = () => {
+      const result = matches();
+      list.innerHTML = result.slice(0, shown).map((item) => `<a class="journal-item" href="article.html?id=${encodeURIComponent(item.id)}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('')
+        || '<p class="journal-empty" role="status">找不到符合的文章，換個關鍵字或標籤試試看。</p>';
+      if (count) count.textContent = items.length > 1 ? (result.length === items.length ? `共 ${items.length} 篇` : `找到 ${result.length} 篇`) : '';
+      if (moreButton) {
+        moreButton.hidden = result.length <= shown;
+        moreButton.textContent = `顯示更多文章（還有 ${Math.max(result.length - shown, 0)} 篇）`;
+      }
+      renderFeature(result);
+    };
+    const drawTags = () => {
+      if (!tagBar) return;
+      tagBar.hidden = tags.length === 0;
+      tagBar.replaceChildren(...['', ...tags].map((tag) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'journal-tag'; button.textContent = tag || '全部'; button.dataset.tag = tag;
+        button.setAttribute('aria-pressed', String(tag === activeTag));
+        return button;
+      }));
+    };
+    tagBar?.addEventListener('click', (event) => {
+      const button = event.target.closest('.journal-tag');
+      if (!button) return;
+      activeTag = button.dataset.tag;
+      shown = PAGE_SIZE;
+      tagBar.querySelectorAll('.journal-tag').forEach((node) => node.setAttribute('aria-pressed', String(node === button)));
+      draw();
+      track('filter_article_tag', { item_type: activeTag || '全部' });
+    });
+    let searchTimer;
+    searchInput?.addEventListener('input', () => {
+      query = searchInput.value.trim();
+      shown = PAGE_SIZE;
+      draw();
+      window.clearTimeout(searchTimer);
+      if (query) searchTimer = window.setTimeout(() => track('search_article', { search_term: query.slice(0, 40) }), 1200);
+    });
+    moreButton?.addEventListener('click', () => { shown += PAGE_SIZE; draw(); });
+    drawTags();
+    draw();
   }
   function renderProjectPage(content) {
     if (document.body.dataset.contentPage !== 'project') return;
@@ -314,6 +378,20 @@
     }
     article.querySelector('.section-tag').textContent = `Journal · ${item.category}`;
     article.querySelector('.article-date').textContent = item.date;
+    const tagList = article.querySelector('.article-tags');
+    if (tagList) {
+      const itemTags = item.tags || [];
+      tagList.replaceChildren(...itemTags.map((tag) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `index.html?tag=${encodeURIComponent(tag)}#journal`;
+        link.textContent = tag;
+        link.title = `看更多「${tag}」文章`;
+        li.append(link);
+        return li;
+      }));
+      tagList.hidden = itemTags.length === 0;
+    }
     article.querySelector('h1').textContent = item.title;
     article.querySelector('h1').id = 'article-start';
     const subtitle = article.querySelector('.article-subtitle');
@@ -419,7 +497,7 @@
     renderAbout(content.about || {});
     renderGallery(content.gallery || []);
     renderProjects(content.projects || []);
-    renderArticles(content.articles || []);
+    renderArticles(content.articles || [], content);
     const contentText = JSON.stringify(content);
     if (contentText !== cachedText) {
       renderProjectPage(content);

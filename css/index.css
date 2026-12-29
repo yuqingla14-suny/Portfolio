@@ -815,3 +815,59 @@ body.modal-open .contact-fab { display: none; }
 
 /* 近期想說的一句話：與「近期亮點」標題同為咖啡色。 */
 .highlight-announcement, .highlight-announcement p { color: var(--amber-text); }
+
+/* ===== 文章區：搜尋框、標籤篩選（輪播上方）、顯示更多 ===== */
+.journal-main, .journal-side { min-width: 0; }
+.journal-main { display: grid; align-content: start; gap: 12px; }
+.journal-search { position: relative; display: flex; align-items: center; gap: 12px; }
+.journal-search input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 18px 0 44px; border: 2px solid #bfddfb; border-radius: 30px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236190d0' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 16px center / 18px no-repeat; color: var(--ink); font: 400 .95rem var(--font-body); }
+.journal-search input::placeholder { color: #86a3cc; }
+.journal-search input:focus { outline: 0; border-color: #ee79b5; box-shadow: 0 0 0 4px rgba(238, 121, 181, .18); }
+.journal-count { flex: none; color: var(--ink); font: .85rem var(--font-round); white-space: nowrap; }
+.journal-empty { margin: 8px 0; padding: 26px 16px; border-radius: 23px; background: rgba(255, 255, 255, .6); color: var(--ink); text-align: center; }
+.journal-more { justify-self: center; margin-top: 6px; padding: 10px 26px; border: 2px solid #bfddfb; border-radius: 30px; background: #fff; color: #2b5699; font: 700 .95rem var(--font-body); transition: background .18s, transform .18s; }
+.journal-more:hover { background: var(--yellow); transform: translateY(-2px); }
+.journal-more[hidden], .journal-tags[hidden] { display: none !important; }
+.journal-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; align-self: start; }
+.journal-feature { min-height: 340px; flex: none; }
+.journal-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.journal-tag { padding: 7px 16px; border: 1px solid #ffc5dd; border-radius: 30px; background: #fff4f7; color: #5782c3; font: 700 .92rem/1.35 var(--font-body); transition: color .2s, background .2s, transform .2s; }
+.journal-tag:hover { transform: translateY(-2px); }
+.journal-tag[aria-pressed="true"] { border-color: #ee65ac; background: #ee65ac; color: #fff; }
+.journal-search input:focus-visible, .journal-tag:focus-visible, .journal-more:focus-visible { outline: 3px solid #9fc4f2; outline-offset: 2px; }
+@media (max-width: 767.98px) {
+  .journal-side { display: contents; }
+  .journal-tags { order: -1; }
+  .journal-main { order: 0; }
+  .journal-feature { order: 1; min-height: 210px; }
+  .journal-count { display: none; }
+}
+
+/* ===== 文章頁三欄：左＝標題／年份／標籤，中＝內文與照片，右＝小標導覽 ===== */
+.article-page:not(.project-detail) article { max-width: 1240px; }
+.article-layout { grid-template-columns: 240px minmax(0, 1fr) 230px; gap: clamp(24px, 3.5vw, 48px); }
+.article-main, .article-outline, body[data-content-page="article"] .project-back { transform: none; }
+.article-info { position: sticky; top: 72px; min-width: 0; }
+.article-info .section-tag { display: inline-block; }
+.article-page:not(.project-detail) .article-info h1 { margin: 12px 0 10px; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.45; overflow-wrap: anywhere; }
+.article-info .article-date { margin: 0 0 14px; }
+.article-page:not(.project-detail) .article-info .article-subtitle { margin: 0 0 18px; font-size: 1rem; line-height: 1.6; }
+.article-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.article-tags[hidden] { display: none !important; }
+.article-tags a { display: inline-block; padding: 4px 13px; border: 1px solid #f3b6dd; border-radius: 30px; background: #fff; color: #5782c3; font: 700 .85rem/1.5 var(--font-body); text-decoration: none; transition: background .18s, transform .18s; }
+.article-tags a::before { content: "#"; margin-right: 1px; opacity: .6; }
+.article-tags a:hover, .article-tags a:focus-visible { background: var(--yellow); color: var(--ink); transform: translateY(-2px); }
+.article-main .article-body { max-width: none; }
+.article-page:not(.project-detail) .article-body .article-images { max-width: none; }
+@media (max-width: 1099.98px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .article-info { position: static; }
+  .article-outline { position: static; grid-row: auto; order: 1; }
+  .article-main { order: 2; }
+  .article-outline-list { display: flex; overflow-x: auto; padding-bottom: 4px; }
+  .article-outline-item { flex: 0 0 min(68vw, 220px); }
+  .article-page:not(.project-detail) .article-info h1 { font-size: clamp(1.65rem, 6vw, 2rem); }
+}
+@media (max-width: 767.98px) {
+  .article-page:not(.project-detail) .article-info .article-subtitle { font-size: 1.125rem; }
+}

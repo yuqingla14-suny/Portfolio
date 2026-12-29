@@ -98,3 +98,21 @@ input:focus,textarea:focus,select:focus { border-color:var(--hot); box-shadow:0 
 [data-section-text] label { align-content:start; }
 /* 後台分頁：標示目前顯示的區塊。 */
 .admin-tabs a[aria-current] { background:var(--blue); color:#fff; }
+
+/* 文章標籤：清單管理與每篇文章的勾選標籤。 */
+.tag-registry-panel { display:grid; gap:8px; margin:0 0 18px; padding:14px 16px; border:1px solid var(--line, #f3c3dc); border-radius:16px; background:#fff8fb; color:var(--ink); }
+.tag-registry-panel p { margin:0; }
+.tag-registry { display:flex; flex-wrap:wrap; gap:8px; }
+.tag-registry-item { display:inline-flex; align-items:center; gap:7px; padding:5px 6px 5px 12px; border-radius:999px; background:#fff; border:1px solid #f3c3dc; }
+.tag-registry-item small { color:#7a8aa5; }
+.tag-registry-item button { width:22px; height:22px; padding:0; border:0; border-radius:50%; background:#f6e3ec; color:#a03363; font-size:15px; line-height:1; cursor:pointer; }
+.tag-registry-item button:hover { background:#f2b6d0; }
+.article-tags { display:grid; gap:8px; color:var(--ink); }
+.tag-chip-list { display:flex; flex-wrap:wrap; gap:8px; }
+.tag-chip { position:relative; display:inline-flex; cursor:pointer; }
+.tag-chip input { position:absolute; opacity:0; pointer-events:none; }
+.tag-chip span { padding:6px 14px; border:1px solid #f3c3dc; border-radius:999px; background:#fff; color:#5782c3; font-weight:700; transition:background .15s, color .15s; }
+.tag-chip input:checked + span { border-color:#ee65ac; background:#ee65ac; color:#fff; }
+.tag-chip input:focus-visible + span { outline:3px solid #9fc4f2; outline-offset:2px; }
+.tag-add { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.tag-add input { flex:1 1 180px; max-width:280px; }
