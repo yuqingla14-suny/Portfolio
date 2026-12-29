@@ -100,9 +100,21 @@
     });
 
     // 手機導覽：點選導覽項目後收合 Bootstrap 展開選單。
-    document.querySelectorAll('#siteNav .nav-link').forEach((link) => link.addEventListener('click', () => {
+    // 選單展開時頁首會變很高；如果一邊收合一邊捲動，捲動目標是以「展開的高度」算的，收合後就會落在目標下方很多。
+    // 所以先等選單收合完，再平滑捲到目標區塊。
+    document.querySelectorAll('#siteNav .nav-link').forEach((link) => link.addEventListener('click', (event) => {
       const nav = document.querySelector('#siteNav');
-      if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
+      if (!nav.classList.contains('show')) return;
+      const href = link.getAttribute('href') || '';
+      const target = href.startsWith('#') && href.length > 1 ? document.querySelector(href) : null;
+      const collapse = bootstrap.Collapse.getOrCreateInstance(nav);
+      if (!target) { collapse.hide(); return; }
+      event.preventDefault();
+      nav.addEventListener('hidden.bs.collapse', () => {
+        history.pushState(null, '', href);
+        target.scrollIntoView({ behavior: 'smooth' });
+      }, { once: true });
+      collapse.hide();
     }));
     // 關於我在 Bootstrap lg 以下會由左右並排改成上下排列，因此兩個進場動畫改為淡入。
     const aboutMotionQuery = window.matchMedia('(max-width: 991.98px)');

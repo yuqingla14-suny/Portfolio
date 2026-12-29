@@ -653,19 +653,11 @@ body[data-content-page="article"] #managedArticle { max-width: 1160px; }
   100% { opacity: 1; scale: 1; translate: 0 0; }
 }
 
-/* 宇宙入口：關於我的照片可點擊進入作品宇宙，滑鼠移入時出現提示。 */
-.portrait-portal { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; align-items: end; justify-content: center; border-radius: 50% 50% 12px 12px; }
-.portrait-portal:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-.portal-hint { position: absolute; z-index: 3; bottom: 14px; left: 50%; padding: 4px 14px; border-radius: 30px; background: var(--blue); color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; box-shadow: 0 5px 14px rgba(82, 110, 153, .28); opacity: 0; translate: -50% 8px; transition: opacity .25s ease, translate .25s ease; pointer-events: none; }
-.portrait-portal:hover .portal-hint, .portrait-portal:focus-visible .portal-hint { opacity: 1; translate: -50% 0; }
-@media (hover: none) { .portal-hint { opacity: .92; translate: -50% 0; } }
 /* 進入作品沙拉碗的轉場：與沙拉碗頁相同的奶油粉色從照片位置擴散開來，換頁時顏色一致、不會閃。 */
 .portal-warp { position: fixed; z-index: 2000; inset: 0; background: radial-gradient(ellipse at 50% 25%, #fffcec 0%, #ffecec 50%, #ffd9ea 100%); clip-path: circle(0 at var(--x) var(--y)); animation: portal-open .85s cubic-bezier(.7, 0, .3, 1) forwards; pointer-events: all; }
 .portal-warp::after { position: absolute; inset: 0; background: radial-gradient(4px 4px at 20% 30%, #ffca47, transparent), radial-gradient(3px 3px at 70% 20%, #ffabd2, transparent), radial-gradient(4px 4px at 40% 70%, #fff2cc, transparent), radial-gradient(3px 3px at 85% 65%, #ffca47, transparent), radial-gradient(4px 4px at 12% 80%, #c2e0ff, transparent), radial-gradient(3px 3px at 55% 45%, #ffabd2, transparent); content: ""; animation: portal-stars .85s ease-in forwards; }
 @keyframes portal-open { to { clip-path: circle(150vmax at var(--x) var(--y)); } }
 @keyframes portal-stars { 0% { opacity: 0; scale: .6; } 50% { opacity: 1; } 100% { opacity: 0; scale: 1.4; } }
-.portrait-wrap.is-entering img { animation: portal-shrink .6s cubic-bezier(.7, 0, .3, 1) forwards; }
-@keyframes portal-shrink { to { scale: .2; rotate: 20deg; opacity: 0; filter: blur(4px); } }
 
 /* hashtag 說明框：點擊有說明的 hashtag 後，小框從 hashtag 下方彈出。 */
 .about-hashtags .has-note { position: relative; width: fit-content; max-width: 100%; }
@@ -960,9 +952,9 @@ html, body { overscroll-behavior-y: none; }
    一塊馬卡龍色的封面，左邊一條淡淡的書背，只有一層柔和的陰影；左側小圓角、右側大圓角。
    點下去封面很快向左翻開，立刻進入專案頁。 */
 .project-card { color: #2b4f86; }
-.project-book { --cover: #fbd6e3; --spine: rgba(60, 70, 110, .07); --ink: #2b4f86; position: relative; flex: 1; margin: 0 8px 14px 0; perspective: 1400px; }
-.book-tone-1 { --cover: #d3e5f8; }
-.book-tone-2 { --cover: #e6dff6; }
+.project-book { --cover: #fbd6e3; --cover-rgb: 251 214 227; --spine: rgba(60, 70, 110, .07); --ink: #2b4f86; position: relative; flex: 1; margin: 0 8px 14px 0; perspective: 1400px; }
+.book-tone-1 { --cover: #d3e5f8; --cover-rgb: 211 229 248; }
+.book-tone-2 { --cover: #e6dff6; --cover-rgb: 230 223 246; }
 .project-book.is-opening { z-index: 5; }
 
 /* 封面翻開後露出的內頁：和封面同色的一塊平面，翻開時只會閃過去。 */
@@ -1013,3 +1005,29 @@ html, body { overscroll-behavior-y: none; }
 @media (max-width: 991.98px) {
   #siteNav .nav-item:last-child > .nav-link.nav-contact, .site-header .navbar-nav > .nav-item:last-child > .nav-link { padding-right: 12px !important; padding-left: 12px !important; }
 }
+
+/* 導覽列前往「專案」時，整個區塊再往上提 10px。 */
+.projects-section { scroll-margin-top: -10px; }
+/* 視覺作品展區：下方多留 20px 的粉色，從導覽列跳到「作品」時，畫面下緣不會露出下一區的黃色。 */
+.gallery-section.section-pad { padding-bottom: 136px; }
+@media (max-width: 767.98px) { .gallery-section.section-pad { padding-bottom: 102px; } }
+
+/* 封面圖上「點擊後會開啟新分頁」的提示：底色改成這本書自己的封面色（半透明），字改用深藍色以便閱讀。電腦版是滑過時蓋住整張圖，手機版是圖片下緣一條。 */
+.project-book .project-image-hint { background: rgb(var(--cover-rgb) / 84%); color: var(--ink); }
+@media (hover: none) { .project-book .project-image.is-external .project-image-hint { background: rgb(var(--cover-rgb) / 90%); } }
+
+/* ===== 關於我的照片：滑到身體出現「點擊」，點下去五個標籤從身上噴到各自的位置（星星不動）===== */
+.portrait-trigger { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; align-items: end; justify-content: center; padding: 0; border: 0; border-radius: 50% 50% 12px 12px; background: none; cursor: pointer; }
+.portrait-trigger:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.portrait-hint { position: absolute; z-index: 3; bottom: 14px; left: 50%; padding: 4px 14px; border-radius: 30px; background: var(--blue); color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; box-shadow: 0 5px 14px rgba(82, 110, 153, .28); opacity: 0; translate: -50% 8px; transition: opacity .25s ease, translate .25s ease; pointer-events: none; }
+.portrait-trigger:hover .portrait-hint, .portrait-trigger:focus-visible .portrait-hint { opacity: 1; translate: -50% 0; }
+.portrait-wrap:not(.is-collapsed) .portrait-hint { display: none; }
+@media (hover: none) { .portrait-wrap.is-collapsed .portrait-hint { opacity: .92; translate: -50% 0; } }
+/* 收起時，標籤縮小藏在身體中央（位移量由 about-motion.js 量好放進 --dx／--dy）；展開時用有點彈性的曲線噴出去，依序一個接一個。 */
+.portrait-wrap.is-collapsed .portrait-label { visibility: hidden; opacity: 0; scale: .25; translate: var(--dx, 0) var(--dy, 0); pointer-events: none; }
+.portrait-wrap.is-animating .portrait-label { transition: translate .7s cubic-bezier(.2, 1.45, .35, 1) var(--delay, 0s), scale .7s cubic-bezier(.2, 1.45, .35, 1) var(--delay, 0s), opacity .3s ease var(--delay, 0s), visibility 0s linear var(--delay, 0s); }
+.portrait-wrap.is-animating.is-collapsed .portrait-label { transition-property: translate, scale, opacity, visibility; transition-duration: .45s, .45s, .3s, .45s; transition-timing-function: ease-in; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .portrait-wrap.is-animating .portrait-label { transition: none; } }
+
+/* 後台輸入的換行，前台照樣顯示 */
+.artwork-modal-description, .artwork-modal-caption, .project-hook, .project-desc, .highlight-caption, .journal-copy p, .article-subtitle, .announcement-text, .tool-note, .about-bio, .section-intro { white-space: pre-line; overflow-wrap: anywhere; }

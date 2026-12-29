@@ -696,6 +696,7 @@
     // projects/view.html 的標題要等內容載入後才知道，所以這頁的 GA 在標題換好後才啟動。
     if (typeof window.startAnalytics === 'function') window.startAnalytics();
     restoreHomeScroll();
+    settleGalleryHash();
   });
 
   // 首頁的作品、文章是 JS 載入後才長出來的，瀏覽器自己的「回上一頁還原位置」常常在內容還沒長好時就執行而偏掉。
@@ -705,6 +706,20 @@
   if (isHomePage) {
     try { history.scrollRestoration = 'manual'; } catch {}
     window.addEventListener('pagehide', () => { try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); } catch {} });
+  }
+  // 從導覽列（或其他頁面的連結）前往「作品」時，一律先看到精選作品：清掉搜尋字、分類回到「精選」。
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href$="#gallery"]');
+    if (!link || !document.querySelector('#galleryGrid')) return;
+    setGalleryQuery('');
+    applyGalleryFilter('featured');
+  });
+  // 從其他頁面帶著 #gallery 進首頁時，作品要等資料載入才長出來，瀏覽器一開始跳到的位置會偏掉；內容長好後再對準一次。
+  function settleGalleryHash() {
+    if (location.hash !== '#gallery' || !document.querySelector('#galleryGrid')) return;
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    const gallery = document.querySelector('#gallery');
+    window.requestAnimationFrame(() => gallery?.scrollIntoView({ behavior: 'instant' }));
   }
   function restoreHomeScroll() {
     if (!isHomePage) return;
