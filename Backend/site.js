@@ -404,7 +404,7 @@
   function renderArticles(items, content = {}) {
     const list = document.querySelector('.journal-list');
     if (!list || !Array.isArray(items)) return;
-    const PAGE_SIZE = 8;
+    const PAGE_SIZE = 3;
     const searchInput = document.querySelector('#journalSearch');
     const count = document.querySelector('.journal-count');
     const moreButton = document.querySelector('.journal-more');
@@ -480,7 +480,7 @@
       }
     }
 
-    const draw = () => {
+    const draw = (keepFeature = false) => {
       const result = matches();
       list.innerHTML = result.slice(0, shown).map((item) => `<a class="journal-item" href="article.html?id=${encodeURIComponent(item.id)}"><time>${esc(item.date)}</time><span class="journal-copy"><strong>${esc(item.title)}</strong><small>${esc(item.summary || item.subtitle)}</small></span><span class="journal-category">${esc(item.category)}</span><span class="journal-arrow" aria-hidden="true">→</span></a>`).join('')
         || '<p class="journal-empty" role="status">找不到符合的文章，換個關鍵字或標籤試試看。</p>';
@@ -489,7 +489,8 @@
         moreButton.hidden = result.length <= shown;
         moreButton.textContent = `顯示更多文章（還有 ${Math.max(result.length - shown, 0)} 篇）`;
       }
-      renderFeature(result);
+      // 按「顯示更多」只是多列幾篇文章，輪播維持原樣不重來；篩選或搜尋變了才依結果更新。
+      if (!keepFeature) renderFeature(result);
     };
     const drawTags = () => {
       if (!tagBar) return;
@@ -518,9 +519,23 @@
       window.clearTimeout(searchTimer);
       if (query) searchTimer = window.setTimeout(() => track('search_article', { search_term: query.slice(0, 40) }), 1200);
     });
-    moreButton?.addEventListener('click', () => { shown += PAGE_SIZE; draw(); });
+    moreButton?.addEventListener('click', () => { shown += PAGE_SIZE; draw(true); });
     drawTags();
     draw();
+    // 輪播固定在右側：只在一開始依「預設 3 篇」的高度算一次上方留白，讓它與左側垂直置中，之後文章再多也不會移動。
+    const side = document.querySelector('.journal-side');
+    const main = document.querySelector('.journal-main');
+    const placeFeature = () => {
+      if (!side || !main || !feature) return;
+      side.style.marginTop = '';
+      if (getComputedStyle(side).display === 'contents' || feature.hidden) return;
+      const offset = Math.max(0, Math.round((main.offsetHeight - side.offsetHeight) / 2));
+      side.style.marginTop = `${offset}px`;
+    };
+    placeFeature();
+    window.addEventListener('load', placeFeature);
+    let placeTimer;
+    window.addEventListener('resize', () => { window.clearTimeout(placeTimer); placeTimer = window.setTimeout(() => { if (shown <= PAGE_SIZE) placeFeature(); }, 150); });
   }
   function renderProjectPage(content) {
     if (document.body.dataset.contentPage !== 'project') return;

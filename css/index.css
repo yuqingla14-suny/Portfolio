@@ -1014,3 +1014,7 @@ html, body { overscroll-behavior-y: none; }
   .book-cover { transition: none; }
   .project-book:hover .book-cover, .project-book:focus-within .book-cover { transform: none; }
 }
+
+/* 採訪花絮照輪播固定在右側，不跟著捲動、也不隨左側文章增加而移動（上方留白由 site.js 在一開始算好）。 */
+.journal-side { position: static; align-self: start; }
+@media (max-width: 767.98px) { .journal-side { align-self: auto; } }
