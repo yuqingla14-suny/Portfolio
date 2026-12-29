@@ -130,7 +130,7 @@ a { color: inherit; }
 .project-image { position: relative; display: block; height: 220px; overflow: hidden; border: 2px solid #f3b6dd; border-radius: 22px; }
 .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .project-image:hover img { transform: scale(1.03); }
-.project-image-hint { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 16px; background: rgb(217 79 147 / 88%); color: #fff; font-size: 1rem; font-weight: 700; text-align: center; opacity: 0; transition: opacity .2s ease; }
+.project-image-hint { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 16px; background: rgb(45 50 58 / 62%); color: #fff; font-size: 1rem; font-weight: 700; text-align: center; opacity: 0; transition: opacity .2s ease; }
 .project-image-hint span { font-size: 1.5rem; line-height: 1; }
 .project-image.is-external:hover .project-image-hint, .project-image.is-external:focus-visible .project-image-hint { opacity: 1; }
 .project-image.is-external:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -939,4 +939,19 @@ html, body { overscroll-behavior-y: none; }
   .gallery-photo[data-category="painting"]:hover::after, .gallery-photo[data-category="painting"]:focus-visible::after { background: rgba(169, 138, 217, .66); }
   /* 黃色遮罩上白字不好讀，平面設計的作品名稱改用深藍色。 */
   .gallery-photo[data-category="design"] .gallery-caption { color: #2f4770; }
+}
+
+/* 採訪花絮照輪播：在左側（搜尋、標籤、文章列表）的高度範圍內垂直置中；文章很多時仍會跟著畫面停在上方。 */
+.journal-side { align-self: center; }
+@media (max-width: 767.98px) { .journal-side { align-self: auto; } }
+
+/* 跨域敘事專案的封面、採訪花絮照輪播：不要外框。 */
+.project-image, .journal-feature { border: 0; }
+
+/* 專案詳細頁的「觀看作品」按鈕：電腦版放在左欄最下面（和標題同一排左對齊）；手機版單欄時放在作品介紹後面。 */
+.detail-cta-below { display: none; }
+.detail-cta-side { margin-top: 22px; }
+@media (max-width: 767.98px) {
+  .detail-cta-side { display: none; }
+  .detail-cta-below { display: inline-flex; }
 }
