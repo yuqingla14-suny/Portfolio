@@ -375,13 +375,29 @@
   function renderProjects(items) {
     const grid = document.querySelector('.project-grid');
     if (!grid || !Array.isArray(items)) return;
-    grid.innerHTML = items.filter((item) => item.visible !== false).map((item) => {
+    grid.innerHTML = items.filter((item) => item.visible !== false).map((item, index) => {
       const detailUrl = `projects/view.html?id=${encodeURIComponent(item.id)}`;
       const externalUrl = safeExternalUrl(item.link);
       const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
       const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
       const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
-      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(thumbSrc(imageEntry(item.images?.[0]).image))}" data-full="${esc(asset(imageEntry(item.images?.[0]).image))}" alt="" loading="lazy" decoding="async">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+      const cover = imageEntry(item.images?.[0]).image;
+      const number = String(index + 1).padStart(2, '0');
+      const tags = (item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('');
+      const hook = item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : '';
+      const year = item.year ? `<em>${esc(item.year)}</em>` : '';
+      // 每個專案做成一本書：書背（縫線）、書頁邊緣、封面（圖片、標籤、書名、英文名）、鬆緊帶與釦子，右下角「翻開閱讀」。
+      return `<article class="col-lg-4 col-md-6 project-card"><div class="project-book book-tone-${index % 3}">
+        <div class="book-pages" aria-hidden="true"><span class="book-ribbon"></span></div>
+        <div class="book-cover">
+          <span class="book-spine" aria-hidden="true"></span>
+          <div class="book-label" aria-hidden="true"><span>PROJECT</span><b>No. ${number}</b>${year}</div>
+          <a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(thumbSrc(cover))}" data-full="${esc(asset(cover))}" alt="" loading="lazy" decoding="async">${imageHint}</a>
+          <div class="project-tags">${tags}</div>
+          <h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${hook}
+          <a class="book-open" href="${detailUrl}"><span>翻開閱讀</span><small>Open</small><i aria-hidden="true">→</i></a>
+          <span class="book-band" aria-hidden="true"></span><span class="book-button" aria-hidden="true"></span>
+        </div></div></article>`;
     }).join('');
   }
   // 首頁文章區：標籤篩選（右側輪播上方）＋搜尋框＋文章列表；輪播只放目前篩出來的文章照片。
@@ -691,10 +707,27 @@
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, Number(saved))));
   }
 
+  // 專案「書」：點書封（圖片連結除外）或「翻開閱讀」，封面會像翻書一樣打開，接著進入專案頁。
+  // 按住 Ctrl／⌘／Shift 或用中鍵點擊時，照一般連結處理（另開分頁）；偏好減少動態效果時直接前往。
+  document.addEventListener('click', (event) => {
+    const book = event.target.closest('.project-book');
+    if (!book || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const onOpenLink = event.target.closest('.book-open');
+    if (!onOpenLink && event.target.closest('a, button')) return;
+    const link = book.querySelector('.book-open');
+    if (!link) return;
+    event.preventDefault();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = link.href; return; }
+    if (book.classList.contains('is-opening')) return;
+    book.classList.add('is-opening');
+    window.setTimeout(() => { location.href = link.href; }, 650);
+  });
+  // 從專案頁按「上一頁」回來時，書要是合起來的樣子。
+  window.addEventListener('pageshow', () => document.querySelectorAll('.project-book.is-opening').forEach((book) => book.classList.remove('is-opening')));
   // 滑鼠移到（或手指碰到）站內頁面連結時，先在背景載入那一頁，點下去就幾乎立刻出現。
   const prefetched = new Set();
   const prefetchPage = (event) => {
-    const link = event.target.closest?.('a[href]');
+    const link = event.target.closest?.('a[href]') || event.target.closest?.('.project-book')?.querySelector('.book-open');
     if (!link || link.origin !== location.origin || !/\.html$/.test(link.pathname) || link.pathname === location.pathname) return;
     const url = link.href.split('#')[0];
     if (prefetched.has(url) || /universe\.html$/.test(url)) return;
