@@ -93,6 +93,7 @@ function safeContent(input) {
   };
   const id = (value) => cleanText(value, 80).replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || randomBytes(6).toString('hex');
   const category = (value) => ['video', 'photo', 'design', 'painting'].includes(value) ? value : 'photo';
+  const tagList = (value) => list(value, 12).map((v) => cleanText(v, 30).trim()).filter((v, i, all) => v && all.indexOf(v) === i);
   const sectionText = (key) => {
     const value = input.sections?.[key] || {};
     return { nav: cleanText(value.nav, 30), title: cleanText(value.title, 80), subtitle: cleanText(value.subtitle, 120), intro: cleanText(value.intro, 300) };
@@ -106,10 +107,11 @@ function safeContent(input) {
       announcementVisible: input.about?.announcementVisible !== false,
       highlights: captionedImages(input.about?.highlights)
     },
-    gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), hook: cleanText(item.hook, 120), description: cleanText(item.description, 5000), images: captionedImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
+    gallery: list(input.gallery, 200).map((item) => ({ id: id(item.id), type: category(item.type), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), medium: cleanText(item.medium, 300), tags: tagList(item.tags), hook: cleanText(item.hook, 120), description: cleanText(item.description, 5000), images: captionedImages(item.images), videoUrl: cleanText(item.videoUrl, 500) })),
     projects: list(input.projects, 100).map((item) => ({ id: id(item.id), title: cleanText(item.title, 200), englishTitle: cleanText(item.englishTitle, 200), tags: list(item.tags, 20).map((v) => cleanText(v, 80)), year: cleanText(item.year, 30), hook: cleanText(item.hook, 200), link: projectLink(item.link), description: cleanText(item.description, 5000), images: captionedImages(item.images), visible: item.visible !== false })),
     // 文章標籤清單：後台記錄過的所有標籤，新增文章時可直接點選。
     articleTags: list(input.articleTags, 40).map((v) => cleanText(v, 30).trim()).filter((v, i, all) => v && all.indexOf(v) === i),
+    galleryTags: list(input.galleryTags, 60).map((v) => cleanText(v, 30).trim()).filter((v, i, all) => v && all.indexOf(v) === i),
     articles: list(input.articles, 200).map((item) => ({
       id: id(item.id), title: cleanText(item.title, 250), subtitle: cleanText(item.subtitle, 500), date: cleanText(item.date, 30),
       category: cleanText(item.category, 100), summary: cleanText(item.summary, 500),

@@ -59,6 +59,11 @@
           "image": "images/uploads/1796009045914-67d8f620-682-----------.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "紀錄片",
+        "客家",
+        "水"
       ]
     },
     {
@@ -75,6 +80,10 @@
           "image": "images/封面/劇情片劇照.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "劇情短片",
+        "影像創作"
       ]
     },
     {
@@ -91,6 +100,10 @@
           "image": "images/平面創作/藝術玷堂.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "水彩",
+        "手繪插畫"
       ]
     },
     {
@@ -107,6 +120,10 @@
           "image": "images/平面創作/sunini作品.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "數位插畫",
+        "平面設計"
       ]
     },
     {
@@ -123,6 +140,9 @@
           "image": "images/uploads/1797413242306-f8d2bd73-dd5-DSC00378.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "日常攝影"
       ]
     },
     {
@@ -139,6 +159,10 @@
           "image": "images/uploads/1796011030418-e795cc75-8ba-S__38043685_0.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "底片攝影",
+        "生活紀錄"
       ]
     },
     {
@@ -155,6 +179,10 @@
           "image": "images/封面/畢業歌照片.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "製片助理",
+        "MV製作"
       ]
     },
     {
@@ -171,6 +199,10 @@
           "image": "images/uploads/1796007723238-e7a206b6-356-----_0416--.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "Photoshop",
+        "影像合成"
       ]
     },
     {
@@ -187,6 +219,9 @@
           "image": "images/uploads/1798510696623-e6891309-fca-1798468075276-5e130bfb-883-LINE_ALBUM_2025.8.11_250811_20-2.webp",
           "description": ""
         }
+      ],
+      "tags": [
+        "生活紀錄"
       ]
     }
   ],
@@ -504,5 +539,23 @@
     "報導",
     "筆記",
     "觀點"
+  ],
+  "galleryTags": [
+    "紀錄片",
+    "客家",
+    "水",
+    "劇情短片",
+    "影像創作",
+    "水彩",
+    "手繪插畫",
+    "數位插畫",
+    "平面設計",
+    "日常攝影",
+    "底片攝影",
+    "生活紀錄",
+    "製片助理",
+    "MV製作",
+    "Photoshop",
+    "影像合成"
   ]
 }

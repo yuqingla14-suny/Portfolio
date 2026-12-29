@@ -146,6 +146,7 @@
   const FEATURED_COUNT = 3;
   let galleryExpanded = false;
   let galleryFilter = 'featured';
+  let galleryQuery = '';
   function refreshGalleryMore() {
     const grid = document.querySelector('#galleryGrid');
     const button = document.querySelector('#galleryMore');
@@ -165,27 +166,40 @@
     if (!grid) return;
     galleryFilter = category;
     galleryExpanded = false;
+    // 有輸入搜尋字時，搜尋範圍是全部作品（不受「精選」前 3 件或分類按鈕限制），分類按鈕暫時不亮。
+    const terms = galleryQuery.toLowerCase().split(/\s+/).filter(Boolean);
     [...grid.querySelectorAll('.gallery-photo')].forEach((item, index) => {
-      item.hidden = category === 'featured' ? index >= FEATURED_COUNT : category !== 'all' && item.dataset.category !== category;
+      item.hidden = terms.length
+        ? !terms.every((term) => item.dataset.search.includes(term))
+        : category === 'featured' ? index >= FEATURED_COUNT : category !== 'all' && item.dataset.category !== category;
     });
     document.querySelectorAll('.gallery-filters [data-gallery-filter]').forEach((pill) => {
-      const active = pill.dataset.galleryFilter === category;
+      const active = !terms.length && pill.dataset.galleryFilter === category;
       pill.classList.toggle('active', active);
       pill.setAttribute('aria-pressed', String(active));
     });
     const empty = document.querySelector('#galleryEmpty');
-    if (empty) empty.hidden = grid.querySelector('.gallery-photo:not([hidden])') !== null || !grid.children.length;
+    if (empty) {
+      empty.hidden = grid.querySelector('.gallery-photo:not([hidden])') !== null || !grid.children.length;
+      empty.textContent = terms.length ? `找不到符合「${galleryQuery}」的作品，換個關鍵字試試看。` : '這個分類還沒有作品，換一個看看吧！';
+    }
     refreshGalleryMore();
   }
   document.addEventListener('click', (event) => {
     if (event.target.closest('#galleryMore')) { galleryExpanded = !galleryExpanded; refreshGalleryMore(); return; }
     const trigger = event.target.closest('[data-gallery-filter]');
-    if (trigger) applyGalleryFilter(trigger.dataset.galleryFilter);
+    if (trigger) { setGalleryQuery(''); applyGalleryFilter(trigger.dataset.galleryFilter); }
   });
+  function setGalleryQuery(value) {
+    galleryQuery = value.trim();
+    const input = document.querySelector('#gallerySearch');
+    if (input && input.value !== value) input.value = value;
+  }
   // 開啟指定作品：用於分享連結（#gallery/作品代號）與沙拉碗回連。
   function openArtworkById(grid, matcher) {
     const target = [...grid.querySelectorAll('.gallery-photo')].find(matcher);
     if (!target) return false;
+    setGalleryQuery('');
     applyGalleryFilter('all');
     document.querySelector('#gallery')?.scrollIntoView({ behavior: 'auto' });
     target.click();
@@ -207,11 +221,60 @@
       const modalImages = JSON.stringify(images.map((entry) => ({ src: asset(entry.image), description: entry.description })));
       const videoUrl = item.type === 'video' ? youtubeEmbed(item.videoUrl) : '';
       const isVideo = Boolean(videoUrl);
+      const itemTags = Array.isArray(item.tags) ? item.tags : [];
+      const mediumText = itemTags.length ? itemTags.join('、') : (item.medium || '');
+      const searchText = [item.title, item.englishTitle, mediumText, item.hook, item.description, categoryNames[item.type]].join('\n').toLowerCase();
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
-      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" data-artwork-id="${esc(item.id)}" href="#gallery/${encodeURIComponent(item.id)}" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(item.medium)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
+      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" data-artwork-id="${esc(item.id)}" href="#gallery/${encodeURIComponent(item.id)}" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(mediumText)}" data-search="${esc(searchText)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
+    setupGallerySearch(items);
     applyGalleryFilter(galleryFilter);
     openArtworkFromLocation(grid);
+  }
+  // 作品搜尋框：點進去會出現提示（常用標籤可直接點選）；輸入文字即時篩出相關作品。
+  let gallerySearchReady = false;
+  function setupGallerySearch(items) {
+    const input = document.querySelector('#gallerySearch');
+    const suggest = document.querySelector('#gallerySuggest');
+    if (!input || !suggest) return;
+    const counts = new Map();
+    items.forEach((item) => (item.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
+    const popular = [...counts].sort((a, b) => b[1] - a[1]).map(([tag]) => tag).slice(0, 14);
+    suggest.replaceChildren();
+    if (popular.length) {
+      const label = document.createElement('p'); label.className = 'gallery-suggest-label'; label.textContent = '試試搜尋：';
+      const row = document.createElement('div'); row.className = 'gallery-suggest-tags';
+      popular.forEach((tag) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.suggest = tag; b.textContent = tag; row.append(b); });
+      suggest.append(label, row);
+    }
+    const hint = document.createElement('p'); hint.className = 'gallery-suggest-hint';
+    hint.textContent = '也可以輸入作品名稱、領域、媒材，或參與的職務（例如導演、製片助理）。';
+    suggest.append(hint);
+    if (gallerySearchReady) return;
+    gallerySearchReady = true;
+    const box = input.closest('.gallery-search');
+    const open = () => { suggest.hidden = false; };
+    const close = () => { suggest.hidden = true; };
+    input.addEventListener('focus', open);
+    input.addEventListener('input', () => {
+      setGalleryQuery(input.value);
+      applyGalleryFilter(galleryFilter);
+      suggest.hidden = Boolean(galleryQuery);
+    });
+    suggest.addEventListener('mousedown', (event) => event.preventDefault());
+    suggest.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-suggest]');
+      if (!chip) return;
+      setGalleryQuery(chip.dataset.suggest);
+      applyGalleryFilter(galleryFilter);
+      close();
+      track('search_gallery', { search_term: chip.dataset.suggest });
+    });
+    document.addEventListener('click', (event) => { if (!box.contains(event.target)) close(); });
+    box.addEventListener('keydown', (event) => { if (event.key === 'Escape') { close(); input.blur(); } });
+    box.addEventListener('focusout', (event) => { if (!box.contains(event.relatedTarget)) close(); });
+    let timer;
+    input.addEventListener('input', () => { window.clearTimeout(timer); if (galleryQuery) timer = window.setTimeout(() => track('search_gallery', { search_term: galleryQuery.slice(0, 40) }), 1200); });
   }
   function renderProjects(items) {
     const grid = document.querySelector('.project-grid');

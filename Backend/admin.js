@@ -33,24 +33,33 @@ function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 function lines(value) { return (Array.isArray(value) ? value : []).join('\n'); }
-// 文章標籤：content.articleTags 記錄所有開過的標籤，每篇文章用勾選的方式挑選（可多選）。
+// 標籤：文章（content.articleTags）與精選作品（content.galleryTags）各自記錄所有開過的標籤，
+// 每個項目用勾選的方式挑選（可多選），新標籤輸入一次之後就能直接點選。
 const DEFAULT_ARTICLE_TAGS = ['報導', '筆記', '觀點'];
-function articleTagList() {
-  if (!Array.isArray(content.articleTags)) content.articleTags = [...DEFAULT_ARTICLE_TAGS];
-  return content.articleTags;
+const TAG_KEYS = { articles: 'articleTags', gallery: 'galleryTags' };
+const TAG_UNITS = { articles: '篇', gallery: '件' };
+function tagList(kind) {
+  const key = TAG_KEYS[kind];
+  if (!Array.isArray(content[key])) content[key] = kind === 'articles' ? [...DEFAULT_ARTICLE_TAGS] : [];
+  return content[key];
 }
-function tagChipsMarkup(selected = []) {
-  const registry = articleTagList();
-  // 文章用過、但標籤清單裡沒有的標籤也要列出來，避免勾選狀態被默默丟掉。
+function tagChipsMarkup(kind, selected = []) {
+  const registry = tagList(kind);
+  // 項目用過、但標籤清單裡沒有的標籤也要列出來，避免勾選狀態被默默丟掉。
   const all = [...registry, ...selected.filter((tag) => !registry.includes(tag))];
-  return all.map((tag) => `<label class="tag-chip"><input type="checkbox" data-article-tag value="${escapeHtml(tag)}" ${selected.includes(tag) ? 'checked' : ''}><span>${escapeHtml(tag)}</span></label>`).join('')
+  return all.map((tag) => `<label class="tag-chip"><input type="checkbox" data-item-tag value="${escapeHtml(tag)}" ${selected.includes(tag) ? 'checked' : ''}><span>${escapeHtml(tag)}</span></label>`).join('')
     || '<span class="muted">還沒有標籤，請在下方新增。</span>';
 }
+function tagPickerMarkup(kind, selected, title, placeholder) {
+  return `<div class="article-tags wide"><strong>${title}</strong><div class="tag-chip-list" data-tag-chips>${tagChipsMarkup(kind, selected)}</div><div class="tag-add"><input type="text" data-new-tag maxlength="30" placeholder="${placeholder}"><button class="button light" type="button" data-add-tag>＋ 新增並勾選</button></div></div>`;
+}
 function renderTagRegistry() {
-  const holder = $('#tagRegistry');
-  if (!holder) return;
-  const used = (tag) => content.articles.filter((item) => (item.tags || []).includes(tag)).length;
-  holder.innerHTML = articleTagList().map((tag) => `<span class="tag-registry-item"><strong>${escapeHtml(tag)}</strong><small>${used(tag)} 篇</small><button type="button" data-remove-tag="${escapeHtml(tag)}" aria-label="刪除標籤 ${escapeHtml(tag)}" title="從標籤清單刪除">×</button></span>`).join('') || '<span class="muted">目前沒有標籤。</span>';
+  for (const [kind, selector] of [['articles', '#tagRegistry'], ['gallery', '#galleryTagRegistry']]) {
+    const holder = $(selector);
+    if (!holder) continue;
+    const used = (tag) => content[kind].filter((item) => (item.tags || []).includes(tag)).length;
+    holder.innerHTML = tagList(kind).map((tag) => `<span class="tag-registry-item"><strong>${escapeHtml(tag)}</strong><small>${used(tag)} ${TAG_UNITS[kind]}</small><button type="button" data-remove-tag="${escapeHtml(tag)}" data-tag-kind="${kind}" aria-label="刪除標籤 ${escapeHtml(tag)}" title="從標籤清單刪除">×</button></span>`).join('') || '<span class="muted">目前沒有標籤。</span>';
+  }
 }
 function field(label, name, value, options = {}) {
   const className = options.wide ? 'wide' : '';
@@ -168,7 +177,7 @@ function cardMarkup(kind, item, index) {
   if (kind === 'gallery') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
       + field('作品類型','type',item.type,{select:[['video','影片'],['photo','照片'],['design','平面設計'],['painting','繪畫']]})
-      + field('媒介／小標籤','medium',item.medium) + field('滑過圖片時的一句故事（選填，建議 25 字內）','hook',item.hook || '',{wide:true}) + field('作品內文','description',item.description,{multiline:true,wide:true,rows:4})
+      + tagPickerMarkup('gallery', item.tags || [], '作品標籤（可多選；會顯示成作品視窗裡的粉色小字，也能被首頁搜尋找到）', '新增標籤，例如：紀錄片、水彩、導演') + field('滑過圖片時的一句故事（選填，建議 25 字內）','hook',item.hook || '',{wide:true}) + field('作品內文','description',item.description,{multiline:true,wide:true,rows:4})
       + field('YouTube 內嵌連結（影片作品）','videoUrl',item.videoUrl || '',{wide:true});
   } else if (kind === 'projects') {
     fields = field('作品中文標題','title',item.title) + field('作品英文標題','englishTitle',item.englishTitle)
@@ -180,7 +189,7 @@ function cardMarkup(kind, item, index) {
   } else {
     fields = field('文章標題','title',item.title) + field('文章副標題','subtitle',item.subtitle)
       + field('日期（顯示在文章頁左側，建議 2026.08）','date',item.date) + field('列表小標（顯示在首頁文章列表，自己輸入，例如：專題報導）','category',item.category)
-      + `<div class="article-tags wide"><strong>文章標籤（可多選；只在首頁篩選與文章頁左側顯示）</strong><div class="tag-chip-list" data-tag-chips>${tagChipsMarkup(item.tags || [])}</div><div class="tag-add"><input type="text" data-new-tag maxlength="30" placeholder="新增標籤，例如：訪談"><button class="button light" type="button" data-add-tag>＋ 新增並勾選</button></div></div>`
+      + tagPickerMarkup('articles', item.tags || [], '文章標籤（可多選；只在首頁篩選與文章頁左側顯示）', '新增標籤，例如：訪談')
       + field('列表摘要','summary',item.summary,{wide:true})
       + `<div class="article-sections wide"><div class="article-sections-heading"><strong>文章段落與圖片</strong><button class="button light" type="button" data-add-section>＋ 新增小標題與內文</button></div><div class="article-sections-list">${(() => {
         const sections = (item.sections || (item.content ? [{ heading: '', body: item.content }] : [{ heading: '', body: '' }])).map((section) => ({ ...section, images: section.images || [] }));
@@ -255,9 +264,10 @@ function collect() {
       const values = Object.fromEntries(formControls.map((node) => [node.name, node.type === 'checkbox' ? node.checked : node.value.trim()]));
       Object.assign(item, values);
       if (kind !== 'articles') item.images = readImages(card);
+      if (kind === 'gallery') { item.tags = $$('[data-item-tag]:checked', card).map((node) => node.value); item.medium = item.tags.join('、'); }
       if (kind === 'projects') { item.tags = (values.tags || '').split('\n').map((v) => v.trim()).filter(Boolean); }
       if (kind === 'articles') {
-        item.tags = $$('[data-article-tag]:checked', card).map((node) => node.value);
+        item.tags = $$('[data-item-tag]:checked', card).map((node) => node.value);
         item.images = [];
         item.sections = $$('[data-article-section]', card).map((section) => ({
           heading: $('[name="sectionHeading"]', section).value.trim(),
@@ -268,7 +278,8 @@ function collect() {
       return item;
     });
   }
-  next.articleTags = [...articleTagList()];
+  next.articleTags = [...tagList('articles')];
+  next.galleryTags = [...tagList('gallery')];
   return next;
 }
 function validateProjectLinks() {
@@ -553,7 +564,7 @@ $$('[data-add]').forEach((button) => button.addEventListener('click', () => {
   const kind = button.dataset.add;
   const id = `${kind}-${crypto.randomUUID().slice(0, 8)}`;
   const defaults = kind === 'gallery'
-    ? { id, type: 'photo', title: '', englishTitle: '', medium: '', description: '', images: [] }
+    ? { id, type: 'photo', title: '', englishTitle: '', medium: '', tags: [], description: '', images: [] }
     : kind === 'projects'
       ? { id, title: '', englishTitle: '', tags: [], year: '', link: '', description: '', images: [], visible: true }
       : { id, title: '', subtitle: '', date: '', category: '文章', summary: '', tags: [], sections: [{ heading: '', body: '' }], images: [] };
@@ -581,8 +592,9 @@ $$('.card-list').forEach((holder) => holder.addEventListener('click', (event) =>
     if (!tag) { input.focus(); return; }
     const scrollY = window.scrollY;
     content = collect();
-    if (!content.articleTags.includes(tag)) content.articleTags.push(tag);
-    const item = content.articles.find((entry) => entry.id === card.dataset.id);
+    const kind = card.dataset.kind;
+    if (!tagList(kind).includes(tag)) tagList(kind).push(tag);
+    const item = content[kind].find((entry) => entry.id === card.dataset.id);
     if (item && !(item.tags || []).includes(tag)) item.tags = [...(item.tags || []), tag];
     render();
     window.scrollTo(0, scrollY);
@@ -819,17 +831,22 @@ $('#logoutButton').addEventListener('click', async () => {
 
 start();
 
-// 從標籤清單刪除標籤：同時從所有文章拿掉，先確認再動手。
-$('#tagRegistry')?.addEventListener('click', (event) => {
+// 從標籤清單刪除標籤：同時從所有項目拿掉，先確認再動手。
+$$('#tagRegistry, #galleryTagRegistry').forEach((holder) => holder.addEventListener('click', (event) => {
   const button = event.target.closest('[data-remove-tag]');
   if (!button) return;
   const tag = button.dataset.removeTag;
-  const count = content.articles.filter((item) => (item.tags || []).includes(tag)).length;
-  if (!confirm(count ? `「${tag}」目前用在 ${count} 篇文章，刪除後這些文章會拿掉這個標籤。確定要刪除嗎？` : `確定要刪除標籤「${tag}」嗎？`)) return;
+  const kind = button.dataset.tagKind;
+  const count = content[kind].filter((item) => (item.tags || []).includes(tag)).length;
+  const noun = kind === 'gallery' ? '件作品' : '篇文章';
+  if (!confirm(count ? `「${tag}」目前用在 ${count} ${noun}，刪除後這些${kind === 'gallery' ? '作品' : '文章'}會拿掉這個標籤。確定要刪除嗎？` : `確定要刪除標籤「${tag}」嗎？`)) return;
   const scrollY = window.scrollY;
   content = collect();
-  content.articleTags = content.articleTags.filter((entry) => entry !== tag);
-  content.articles.forEach((item) => { item.tags = (item.tags || []).filter((entry) => entry !== tag); });
+  content[TAG_KEYS[kind]] = content[TAG_KEYS[kind]].filter((entry) => entry !== tag);
+  content[kind].forEach((item) => {
+    item.tags = (item.tags || []).filter((entry) => entry !== tag);
+    if (kind === 'gallery') item.medium = item.tags.join('、');
+  });
   render();
   window.scrollTo(0, scrollY);
-});
+}));
