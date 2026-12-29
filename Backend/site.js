@@ -382,20 +382,17 @@
       const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
       const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
       const cover = imageEntry(item.images?.[0]).image;
-      const number = String(index + 1).padStart(2, '0');
       const tags = (item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('');
       const hook = item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : '';
-      const year = item.year ? `<em>${esc(item.year)}</em>` : '';
-      // 每個專案做成一本書：書背（縫線）、書頁邊緣、封面（圖片、標籤、書名、英文名）、鬆緊帶與釦子，右下角「翻開閱讀」。
+      // 每個專案做成一本平塗的書：襯底色面、封面（圖片、標籤、書名、英文名）、書背、右側細線與圓點釦子，右下角「翻開閱讀」。
       return `<article class="col-lg-4 col-md-6 project-card"><div class="project-book book-tone-${index % 3}">
-        <div class="book-pages" aria-hidden="true"><span class="book-ribbon"></span></div>
+        <div class="book-pages" aria-hidden="true"></div>
         <div class="book-cover">
           <span class="book-spine" aria-hidden="true"></span>
-          <div class="book-label" aria-hidden="true"><span>PROJECT</span><b>No. ${number}</b>${year}</div>
           <a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(thumbSrc(cover))}" data-full="${esc(asset(cover))}" alt="" loading="lazy" decoding="async">${imageHint}</a>
           <div class="project-tags">${tags}</div>
           <h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${hook}
-          <a class="book-open" href="${detailUrl}"><span>翻開閱讀</span><small>Open</small><i aria-hidden="true">→</i></a>
+          <a class="book-open" href="${detailUrl}"><span>翻開閱讀</span><i aria-hidden="true">→</i></a>
           <span class="book-band" aria-hidden="true"></span><span class="book-button" aria-hidden="true"></span>
         </div></div></article>`;
     }).join('');
@@ -722,7 +719,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, Number(saved))));
   }
 
-  // 專案「書」：點書封（圖片連結除外）或「翻開閱讀」，封面會像翻書一樣打開，接著進入專案頁。
+  // 專案「書」：點書封（圖片連結除外）或「翻開閱讀」，封面很快向左翻開，接著立刻進入專案頁。
   // 按住 Ctrl／⌘／Shift 或用中鍵點擊時，照一般連結處理（另開分頁）；偏好減少動態效果時直接前往。
   document.addEventListener('click', (event) => {
     const book = event.target.closest('.project-book');
@@ -735,7 +732,7 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = link.href; return; }
     if (book.classList.contains('is-opening')) return;
     book.classList.add('is-opening');
-    window.setTimeout(() => { location.href = link.href; }, 650);
+    window.setTimeout(() => { location.href = link.href; }, 340);
   });
   // 從專案頁按「上一頁」回來時，書要是合起來的樣子。
   window.addEventListener('pageshow', () => document.querySelectorAll('.project-book.is-opening').forEach((book) => book.classList.remove('is-opening')));
