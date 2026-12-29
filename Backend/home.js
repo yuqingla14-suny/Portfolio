@@ -94,7 +94,9 @@
       if (!artworkBodyLockStyles) return;
       Object.assign(document.body.style, artworkBodyLockStyles);
       artworkBodyLockStyles = null;
-      window.scrollTo(0, artworkPageScrollY);
+      // 網站設定了平滑捲動（scroll-behavior: smooth），解除鎖定時頁面會先回到最上面，
+      // 若用一般的 scrollTo 就會看到畫面「從頭滑回去」；這裡指定瞬間跳回原位。
+      window.scrollTo({ top: artworkPageScrollY, left: 0, behavior: 'instant' });
     });
 
     // 手機導覽：點選導覽項目後收合 Bootstrap 展開選單。

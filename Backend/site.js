@@ -3,6 +3,17 @@
   const nested = pathname.includes('/projects/');
   const rootPrefix = nested ? '../' : '';
   const asset = (value) => /^(https?:|data:|\/)/.test(value || '') ? value : `${rootPrefix}${value || ''}`;
+  // 首頁卡片用縮圖（images/thumbs/，約 900px，檔案小很多）；找不到縮圖或是 GIF、外部圖片時退回原圖。
+  const thumbSrc = (value) => {
+    if (!value || /^(https?:|data:|\/)/.test(value) || /\.gif$/i.test(value)) return asset(value);
+    return `${rootPrefix}images/thumbs/${value.split('/').pop().replace(/\.[^.]*$/, '')}.webp`;
+  };
+  document.addEventListener('error', (event) => {
+    const image = event.target;
+    if (image.tagName !== 'IMG' || !image.dataset.full || image.dataset.fallback) return;
+    image.dataset.fallback = '1';
+    image.src = image.dataset.full;
+  }, true);
   const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[char]);
   // 作品圖片：支援純路徑與「圖片＋說明」兩種格式。
   const imageEntry = (entry) => typeof entry === 'string' ? { image: entry, description: '' } : { image: entry?.image || '', description: (entry?.description || '').trim() };
@@ -300,9 +311,19 @@
       const mediumText = itemTags.length ? itemTags.join('、') : (item.medium || '');
       const searchText = [item.title, item.englishTitle, mediumText, item.hook, item.description, categoryNames[item.type]].join('\n').toLowerCase();
       const target = isVideo ? `data-artwork-type="video" data-artwork-video="${esc(videoUrl)}"` : `data-artwork-type="image" data-artwork-src="${esc(asset(first))}"`;
-      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" data-artwork-id="${esc(item.id)}" href="#gallery/${encodeURIComponent(item.id)}" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(mediumText)}" data-search="${esc(searchText)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(asset(first))}" alt="${esc(item.title)}" loading="lazy"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
+      return `<a class="gallery-photo photo-${['one','two','three','four','five','six'][index % 6]}" data-category="${esc(item.type)}" data-artwork-id="${esc(item.id)}" href="#gallery/${encodeURIComponent(item.id)}" data-bs-toggle="modal" data-bs-target="#galleryArtworkModal" ${target} data-artwork-images="${esc(modalImages)}" data-artwork-title="${esc(item.title)}" data-artwork-english-title="${esc(item.englishTitle)}" data-artwork-medium="${esc(mediumText)}" data-search="${esc(searchText)}" data-artwork-description="${esc(item.description)}" aria-label="${isVideo ? '播放影片：' : '查看作品：'}${esc(item.title)}"><img src="${esc(thumbSrc(first))}" data-full="${esc(asset(first))}" alt="${esc(item.title)}" ${index < FEATURED_COUNT ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span class="gallery-caption"><span>${esc(item.title)}</span>${item.hook ? `<small class="gallery-hook">${esc(item.hook)}</small>` : ''}</span></a>`;
     }).join('');
     setupGallerySearch(items);
+    // 沒顯示在精選裡的作品封面，等頁面空閒時先在背景載好，之後按「全部」或搜尋就能立刻看到。
+    const warmUp = () => grid.querySelectorAll('.gallery-photo img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+    if ('requestIdleCallback' in window) window.requestIdleCallback(warmUp, { timeout: 4000 }); else window.setTimeout(warmUp, 2000);
+    // 滑鼠移到作品上時，先把放大視窗要用的大圖載好，點開就不用再等。
+    grid.addEventListener('pointerover', (event) => {
+      const tile = event.target.closest('.gallery-photo');
+      if (!tile || tile.dataset.warmed || tile.dataset.artworkType !== 'image' || !tile.dataset.artworkSrc) return;
+      tile.dataset.warmed = '1';
+      new Image().src = tile.dataset.artworkSrc;
+    }, { passive: true });
     applyGalleryFilter(galleryFilter);
     openArtworkFromLocation(grid);
   }
@@ -360,7 +381,7 @@
       const imageLinkAttributes = externalUrl ? `href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer"` : `href="${detailUrl}"`;
       const imageHint = externalUrl ? '<span class="project-image-hint">點擊後會開啟新分頁觀看 <span aria-hidden="true">↗</span></span>' : '';
       const imageLabel = externalUrl ? `在新分頁觀看：${esc(item.title)}` : `查看專案：${esc(item.title)}`;
-      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(asset(imageEntry(item.images?.[0]).image))}" alt="" loading="lazy">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
+      return `<article class="col-lg-4 col-md-6 project-card"><a class="project-image${externalUrl ? ' is-external' : ''}" ${imageLinkAttributes} aria-label="${imageLabel}"><img src="${esc(thumbSrc(imageEntry(item.images?.[0]).image))}" data-full="${esc(asset(imageEntry(item.images?.[0]).image))}" alt="" loading="lazy" decoding="async">${imageHint}</a><div class="project-tags">${(item.tags || []).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div><h3>${esc(item.title)}</h3><p class="project-en">${esc(item.englishTitle)}</p>${item.hook ? `<p class="project-hook">${esc(item.hook)}</p>` : ''}<a class="project-link" href="${detailUrl}">了解更多 <span aria-hidden="true">→</span></a></article>`;
     }).join('');
   }
   // 首頁文章區：標籤篩選（右側輪播上方）＋搜尋框＋文章列表；輪播只放目前篩出來的文章照片。

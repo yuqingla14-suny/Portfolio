@@ -837,7 +837,6 @@ body.modal-open .contact-fab { display: none; }
 .journal-search input:focus-visible, .journal-tag:focus-visible, .journal-more:focus-visible { outline: 3px solid #9fc4f2; outline-offset: 2px; }
 @media (max-width: 767.98px) {
   .journal-side { display: contents; }
-  .journal-tags { order: -1; }
   .journal-main { order: 0; }
   .journal-feature { order: 1; min-height: 210px; }
   .journal-count { display: none; }
@@ -916,5 +915,28 @@ body.modal-open .contact-fab { display: none; }
 .contact-fab { view-transition-name: contact-fab; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-/* 子頁尾端改用與首頁相同的聯絡區塊，舊的小頁尾不再使用。 */
-.article-page + [data-site-footer], .article-page + .contact-section { margin-top: 0; }
+
+/* 手機版：捲到頂或底就停住，不要出現橡皮筋式的回彈留白（iOS Safari 16+、Android Chrome）。 */
+html, body { overscroll-behavior-y: none; }
+
+/* 文章標籤列放在搜尋框正下方，橫向排開；手機版太長時可左右滑動，不換行。 */
+.journal-main .journal-tags { margin: 2px 0 2px; }
+@media (max-width: 575.98px) {
+  .journal-main .journal-tags { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .journal-main .journal-tags::-webkit-scrollbar { display: none; }
+  .journal-main .journal-tag { flex: none; }
+}
+
+/* ===== 手機版專案卡片：封面下方的「點擊後會開啟新分頁」提示條，改成半透明黑色（與作品牆的遮罩同一種質感） ===== */
+@media (hover: none) { .project-image.is-external .project-image-hint { background: rgb(45 50 58 / 62%); } }
+
+/* ===== 視覺作品牆：拿掉各分類的彩色外框；滑過時的遮罩由半透明黑色改成各分類的顏色 ===== */
+.gallery-photo, .photo-two, .photo-five { border: 0; }
+@media (hover: hover) and (min-width: 576px) {
+  .gallery-photo[data-category="video"]:hover::after, .gallery-photo[data-category="video"]:focus-visible::after { background: rgba(103, 152, 216, .66); }
+  .gallery-photo[data-category="photo"]:hover::after, .gallery-photo[data-category="photo"]:focus-visible::after { background: rgba(242, 155, 193, .66); }
+  .gallery-photo[data-category="design"]:hover::after, .gallery-photo[data-category="design"]:focus-visible::after { background: rgba(240, 207, 66, .7); }
+  .gallery-photo[data-category="painting"]:hover::after, .gallery-photo[data-category="painting"]:focus-visible::after { background: rgba(169, 138, 217, .66); }
+  /* 黃色遮罩上白字不好讀，平面設計的作品名稱改用深藍色。 */
+  .gallery-photo[data-category="design"] .gallery-caption { color: #2f4770; }
+}

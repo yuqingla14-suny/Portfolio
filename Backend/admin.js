@@ -400,6 +400,21 @@ async function compressImage(file) {
     return file;
   }
 }
+// 首頁卡片用的縮圖（長邊 900px）：前台會自動找 images/thumbs/（原圖檔名換成 .webp），找不到就用原圖。
+async function makeThumbnail(file) {
+  if (file.type === 'image/gif') return null;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await canvasToBlob(canvas, 'image/webp', 0.78);
+    return blob?.type === 'image/webp' ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; }
+}
 async function compressImages(fileList) {
   setStatus('正在壓縮圖片…');
   return Promise.all([...fileList].map(compressImage));
@@ -737,6 +752,11 @@ document.addEventListener('change', async (event) => {
         const bytes = new Uint8Array(await file.arrayBuffer());
         await githubWriteFile(`images/uploads/${fileName}`, base64FromBytes(bytes), `上傳作品圖片 ${fileName}`);
         uploadedFiles.push(`images/uploads/${fileName}`);
+        const thumb = await makeThumbnail(file);
+        if (thumb) {
+          try { await githubWriteFile(`images/thumbs/${fileName.replace(/\.[^.]*$/, '')}.webp`, base64FromBytes(thumb), `上傳作品縮圖 ${fileName}`); }
+          catch { /* 縮圖失敗不影響原圖，前台會自動改用原圖 */ }
+        }
       }
     } else {
       const result = await api('/api/upload', { method: 'POST', body: form });
