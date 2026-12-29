@@ -909,3 +909,12 @@ body.modal-open .contact-fab { display: none; }
 .tool-note { width: min(300px, calc(100vw - 56px)); font-weight: 400; transform-origin: 24px 0; }
 .tool-note::before { left: var(--arrow, 26px); }
 .tool-note[hidden] { display: none; }
+
+/* ===== 換頁轉場：首頁、文章、專案之間用淡入淡出切換，導覽列和浮動聯絡鈕保持不動，看起來像同一個網站 ===== */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+.contact-fab { view-transition-name: contact-fab; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* 子頁尾端改用與首頁相同的聯絡區塊，舊的小頁尾不再使用。 */
+.article-page + [data-site-footer], .article-page + .contact-section { margin-top: 0; }

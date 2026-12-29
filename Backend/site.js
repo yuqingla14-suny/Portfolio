@@ -37,6 +37,15 @@
         if (response.ok) return await response.json();
       } catch {}
     }
+    // 頁面開頭已經提早發出的請求（見各頁 <head>），直接接手；失敗再走下面的一般流程。
+    const early = window.__siteContent;
+    window.__siteContent = null;
+    if (early) {
+      try {
+        const response = await early;
+        if (response && response.ok) return await response.json();
+      } catch {}
+    }
     // 直接用瀏覽器開檔案（file://）時，瀏覽器不允許讀本機 JSON，改讀線上那份（圖片仍用本機的）。
     const sources = location.protocol === 'file:'
       ? ['https://yuqingla14-suny.github.io/Portfolio/Backend/data/site-content.json']
@@ -638,7 +647,43 @@
   }).finally(() => {
     // projects/view.html 的標題要等內容載入後才知道，所以這頁的 GA 在標題換好後才啟動。
     if (typeof window.startAnalytics === 'function') window.startAnalytics();
+    restoreHomeScroll();
   });
+
+  // 首頁的作品、文章是 JS 載入後才長出來的，瀏覽器自己的「回上一頁還原位置」常常在內容還沒長好時就執行而偏掉。
+  // 所以首頁改成自己記住捲動位置，等內容長好後再還原（只有按瀏覽器「上一頁」進來時才還原，點連結進來照常從頭開始）。
+  const isHomePage = Boolean(document.querySelector('#about') && document.querySelector('#journal'));
+  const SCROLL_KEY = 'sunny-home-scroll';
+  if (isHomePage) {
+    try { history.scrollRestoration = 'manual'; } catch {}
+    window.addEventListener('pagehide', () => { try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); } catch {} });
+  }
+  function restoreHomeScroll() {
+    if (!isHomePage) return;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type !== 'back_forward') return;
+    let saved = null;
+    try { saved = sessionStorage.getItem(SCROLL_KEY); } catch {}
+    if (saved === null) return;
+    // 圖片陸續載入會讓頁面變高，等兩個畫面後再還原一次，位置比較準。
+    window.scrollTo(0, Number(saved));
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, Number(saved))));
+  }
+
+  // 滑鼠移到（或手指碰到）站內頁面連結時，先在背景載入那一頁，點下去就幾乎立刻出現。
+  const prefetched = new Set();
+  const prefetchPage = (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.origin !== location.origin || !/\.html$/.test(link.pathname) || link.pathname === location.pathname) return;
+    const url = link.href.split('#')[0];
+    if (prefetched.has(url) || /universe\.html$/.test(url)) return;
+    prefetched.add(url);
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch'; hint.href = url;
+    document.head.append(hint);
+  };
+  document.addEventListener('pointerover', prefetchPage, { passive: true });
+  document.addEventListener('touchstart', prefetchPage, { passive: true });
 
   // 「← 返回」連結：如果是從首頁點進來的，就直接回上一頁，瀏覽器會把畫面還原在原本的位置，
   // 不會先回到頁首再滑下來。從其他地方（分享連結、沙拉碗、上一則／下一則）進來才照一般連結前往。
