@@ -557,5 +557,57 @@
     "MV製作",
     "Photoshop",
     "影像合成"
-  ]
+  ],
+  "toolbox": {
+    "title": "我的工具與能力",
+    "groups": [
+      {
+        "title": "影像與設計",
+        "tools": [
+          {
+            "name": "Photoshop",
+            "note": ""
+          },
+          {
+            "name": "Illustrator",
+            "note": ""
+          },
+          {
+            "name": "Premiere",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "title": "內容與企劃",
+        "tools": [
+          {
+            "name": "採訪",
+            "note": ""
+          },
+          {
+            "name": "文字編輯",
+            "note": ""
+          },
+          {
+            "name": "企劃提案",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "title": "數位創作",
+        "tools": [
+          {
+            "name": "AI 應用",
+            "note": ""
+          },
+          {
+            "name": "網頁設計",
+            "note": ""
+          }
+        ]
+      }
+    ]
+  }
 }

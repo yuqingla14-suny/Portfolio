@@ -213,6 +213,27 @@ function hashtagMarkup(entry = {}) {
     <div class="hashtag-editor-actions"><button class="button light" type="button" data-move-hashtag>↑ 上移</button><button class="remove-button" type="button" data-remove-hashtag>刪除</button></div>
   </div>`;
 }
+// 我的工具與能力：分組列出工具，每個工具可附一段點擊後顯示的說明。
+const DEFAULT_TOOLBOX = { title: '我的工具與能力', groups: [
+  { title: '影像與設計', tools: ['Photoshop', 'Illustrator', 'Premiere'].map((name) => ({ name, note: '' })) },
+  { title: '內容與企劃', tools: ['採訪', '文字編輯', '企劃提案'].map((name) => ({ name, note: '' })) },
+  { title: '數位創作', tools: ['AI 應用', '網頁設計'].map((name) => ({ name, note: '' })) }
+] };
+function toolMarkup(tool = {}) {
+  return `<div class="tool-editor" data-tool>
+    <label>工具／能力名稱<input data-tool-name maxlength="60" value="${escapeHtml(tool.name || '')}"></label>
+    <label>點擊後跳出的說明<textarea data-tool-note rows="2" maxlength="500" placeholder="留空的話，這個項目就不能點">${escapeHtml(tool.note || '')}</textarea></label>
+    <div class="hashtag-editor-actions"><button class="button light" type="button" data-move-tool>↑ 上移</button><button class="remove-button" type="button" data-remove-tool>刪除</button></div>
+  </div>`;
+}
+function toolGroupMarkup(group = {}) {
+  return `<div class="tool-group-editor" data-tool-group>
+    <div class="tool-group-heading"><label>分類名稱<input data-tool-group-title maxlength="60" value="${escapeHtml(group.title || '')}"></label>
+      <div class="hashtag-editor-actions"><button class="button light" type="button" data-move-tool-group>↑ 上移分類</button><button class="remove-button" type="button" data-remove-tool-group>刪除分類</button></div></div>
+    <div class="tool-list" data-tool-list>${(group.tools || []).map(toolMarkup).join('')}</div>
+    <button class="button secondary" type="button" data-add-tool>＋ 新增工具</button>
+  </div>`;
+}
 function sectionTextMarkup(key) {
   const { label, ...defaults } = SECTION_DEFAULTS[key];
   const value = { ...defaults, ...content.sections?.[key] };
@@ -232,6 +253,9 @@ function render() {
   $('#announcementVisible').checked = content.about.announcementVisible !== false;
   $('#aboutLabels').value = lines(content.about.labels);
   $('#aboutHashtags').innerHTML = (content.about.hashtags || []).map(hashtagMarkup).join('');
+  const toolbox = content.toolbox || DEFAULT_TOOLBOX;
+  $('#toolboxTitle').value = toolbox.title || '';
+  $('#toolboxGroups').innerHTML = (toolbox.groups || []).map(toolGroupMarkup).join('');
   $('#sectionTextCards').innerHTML = Object.keys(SECTION_DEFAULTS).map(sectionTextMarkup).join('');
   $('#aboutBio').value = content.about.bio || '';
   writeImages($('#aboutHighlightImages'), (content.about.highlights || []).map(imageEntry));
@@ -251,6 +275,13 @@ function collect() {
     text: $('[data-hashtag-text]', row).value.trim().replace(/^#\s*/, ''),
     note: $('[data-hashtag-note]', row).value.trim()
   })).filter((entry) => entry.text);
+  next.toolbox = {
+    title: $('#toolboxTitle').value.trim(),
+    groups: $$('[data-tool-group]').map((group) => ({
+      title: $('[data-tool-group-title]', group).value.trim(),
+      tools: $$('[data-tool]', group).map((row) => ({ name: $('[data-tool-name]', row).value.trim(), note: $('[data-tool-note]', row).value.trim() })).filter((tool) => tool.name)
+    })).filter((group) => group.title || group.tools.length)
+  };
   next.sections = Object.fromEntries($$('[data-section-text]').map((card) => [
     card.dataset.sectionText,
     Object.fromEntries($$('input[name],textarea[name]', card).map((node) => [node.name, node.value.trim()]))
@@ -549,6 +580,22 @@ adminTabs.forEach((tab) => tab.addEventListener('click', (event) => {
 }));
 showTab(location.hash);
 
+$('#addToolGroupButton').addEventListener('click', () => {
+  $('#toolboxGroups').insertAdjacentHTML('beforeend', toolGroupMarkup({ tools: [{}] }));
+  $('#toolboxGroups [data-tool-group]:last-child [data-tool-group-title]').focus();
+});
+$('#toolboxGroups').addEventListener('click', (event) => {
+  const group = event.target.closest('[data-tool-group]');
+  const row = event.target.closest('[data-tool]');
+  if (event.target.closest('[data-add-tool]')) {
+    group.querySelector('[data-tool-list]').insertAdjacentHTML('beforeend', toolMarkup());
+    group.querySelector('[data-tool-list] [data-tool]:last-child [data-tool-name]').focus();
+  }
+  if (event.target.closest('[data-remove-tool]')) row.remove();
+  if (event.target.closest('[data-move-tool]')) row.previousElementSibling?.before(row);
+  if (event.target.closest('[data-remove-tool-group]') && confirm('確定要刪除這個分類和裡面的所有工具嗎？')) group.remove();
+  if (event.target.closest('[data-move-tool-group]')) group.previousElementSibling?.before(group);
+});
 $('#addHashtagButton').addEventListener('click', () => {
   $('#aboutHashtags').insertAdjacentHTML('beforeend', hashtagMarkup());
   $('#aboutHashtags [data-hashtag]:last-child [data-hashtag-text]').focus();

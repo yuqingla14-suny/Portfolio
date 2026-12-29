@@ -39,7 +39,7 @@
       </section>
       <p class="notice" id="statusMessage" aria-live="polite"></p>
       <nav class="admin-tabs" aria-label="後台功能區塊">
-        <a href="#sectionTextEditor">區塊標題</a><a href="#aboutEditor">關於我</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a><a href="#guestbookEditor">留言便利貼</a>
+        <a href="#sectionTextEditor">區塊標題</a><a href="#aboutEditor">關於我</a><a href="#toolboxEditor">工具與能力</a><a href="#galleryEditor">精選作品</a><a href="#projectEditor">專案作品</a><a href="#articleEditor">文章</a><a href="#guestbookEditor">留言便利貼</a>
       </nav>
       <section class="panel editor-section" id="sectionTextEditor"><div class="section-heading"><div><p class="eyebrow">SECTION TITLES</p><h2>區塊標題與引言</h2><p class="muted">修改首頁各區的標題、英文副標、導覽列名稱和引言。標題或導覽列名稱留空時，會沿用網站原本的文字。</p></div></div><div class="card-list" id="sectionTextCards"></div></section>
       <section class="panel editor-section" id="aboutEditor"><div class="section-heading"><div><p class="eyebrow">ABOUT ME</p><h2>關於我</h2></div></div>
@@ -56,6 +56,10 @@
             <div class="image-tools"><label class="button secondary upload-button">上傳近期亮點圖片（可多選）<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-upload></label><ul class="image-list"></ul></div>
           </div>
         </div>
+      </section>
+      <section class="panel editor-section" id="toolboxEditor"><div class="section-heading"><div><p class="eyebrow">MY TOOLBOX</p><h2>我的工具與能力</h2><p class="muted">首頁最下方「聯絡我」旁的工具卡片。每個工具可以填一段說明，有填說明的工具，訪客點下去會跳出小框；沒填的只顯示文字。</p></div><button class="button secondary" id="addToolGroupButton" type="button">＋ 新增分類</button></div>
+        <div class="form-grid"><label class="wide">卡片標題<input id="toolboxTitle" maxlength="80"></label></div>
+        <div class="tool-group-list" id="toolboxGroups"></div>
       </section>
       <section class="panel editor-section" id="galleryEditor"><div class="section-heading"><div><p class="eyebrow">FEATURED GALLERY</p><h2>精選作品</h2><p class="muted">可選影片、照片、平面設計或繪畫；每件作品可上傳多張圖片。</p></div><button class="button secondary" data-add="gallery" type="button">＋ 新增作品</button></div><div class="tag-registry-panel"><strong>作品標籤清單</strong><p class="muted">這裡記錄所有開過的作品標籤（例如：紀錄片、客家、水彩）。每件作品用勾選的方式挑選；要新增標籤，請在作品卡片裡輸入；按 × 可從清單刪除。</p><div class="tag-registry" id="galleryTagRegistry"></div></div><div class="card-list" id="galleryCards"></div></section>
       <section class="panel editor-section" id="projectEditor"><div class="section-heading"><div><p class="eyebrow">SELECTED PROJECTS</p><h2>專案作品</h2><p class="muted">目前網站上的專案都已列在下方；新增多張圖片會在案例頁以輪播呈現。</p></div><button class="button secondary" data-add="projects" type="button">＋ 新增專案</button></div><div class="card-list" id="projectCards"></div></section>

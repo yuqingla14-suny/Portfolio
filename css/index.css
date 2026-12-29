@@ -899,3 +899,13 @@ body.modal-open .contact-fab { display: none; }
 .gallery-suggest-tags button:hover, .gallery-suggest-tags button:focus-visible { text-decoration-color: currentColor; }
 .gallery-suggest-hint { margin-top: 10px !important; padding-top: 10px; border-top: 1px dashed #f3b6dd; color: #6a86b3; font-size: .85rem; line-height: 1.6; }
 .gallery-search input:focus-visible { outline: 3px solid #9fc4f2; outline-offset: 2px; }
+
+/* ===== 我的工具與能力：有說明的工具可點擊，小框從下方彈出 ===== */
+.toolbox-list li.has-note { position: relative; padding: 0; }
+.toolbox-list li.has-note.is-open { z-index: 5; }
+.tool-toggle { padding: 7px 14px; border: 0; border-radius: 30px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tool-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.toolbox-list li.has-note .hashtag-icon { margin-left: 6px; }
+.tool-note { width: min(300px, calc(100vw - 56px)); font-weight: 400; transform-origin: 24px 0; }
+.tool-note::before { left: var(--arrow, 26px); }
+.tool-note[hidden] { display: none; }

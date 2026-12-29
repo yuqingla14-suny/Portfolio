@@ -101,6 +101,8 @@ function safeContent(input) {
   return {
     // 舊資料沒有 sections 時不補空值，讓前台沿用 HTML 原本的標題。
     ...(input.sections ? { sections: Object.fromEntries(['about', 'highlights', 'gallery', 'projects', 'journal', 'guestbook', 'contact'].map((key) => [key, sectionText(key)])) } : {}),
+    // 我的工具與能力：分組列出工具，每個工具可附一段點擊後顯示的說明。舊資料沒有 toolbox 時不補，前台沿用 HTML 原本的內容。
+    ...(input.toolbox ? { toolbox: { title: cleanText(input.toolbox.title, 80), groups: list(input.toolbox.groups, 12).map((group) => ({ title: cleanText(group?.title, 60), tools: list(group?.tools, 40).map((tool) => ({ name: cleanText(tool?.name, 60), note: cleanText(tool?.note, 500) })).filter((tool) => tool.name) })).filter((group) => group.title || group.tools.length) } } : {}),
     about: {
       name: cleanText(input.about?.name, 120), labels: list(input.about?.labels, 12).map((v) => cleanText(v, 50)),
       hashtags: list(input.about?.hashtags, 12).map((v) => (typeof v === 'string' ? { text: cleanText(v, 180), note: '' } : { text: cleanText(v?.text, 180), note: cleanText(v?.note, 500) })), bio: cleanText(input.about?.bio, 5000), announcement: cleanText(input.about?.announcement, 500),

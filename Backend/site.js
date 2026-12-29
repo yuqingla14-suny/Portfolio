@@ -75,6 +75,72 @@
       opened.querySelector('.hashtag-toggle').focus();
     });
   }
+  // 我的工具與能力：依後台資料重建分組；有填說明的工具可點擊，小框從工具下方彈出（一次只開一個）。
+  let toolboxReady = false;
+  function renderToolbox(data) {
+    const card = document.querySelector('.toolbox-card');
+    if (!card || !data || !Array.isArray(data.groups)) return;
+    const title = card.querySelector('#toolbox-title');
+    if (title && data.title) title.textContent = data.title;
+    card.querySelectorAll('.toolbox-group').forEach((group) => group.remove());
+    const anchor = card.querySelector('.toolbox-form-row');
+    let counter = 0;
+    data.groups.forEach((group) => {
+      const section = document.createElement('div');
+      section.className = 'toolbox-group';
+      const heading = document.createElement('h4');
+      heading.textContent = group.title || '';
+      heading.hidden = !group.title;
+      const list = document.createElement('ul');
+      list.className = 'toolbox-list';
+      (group.tools || []).forEach((tool) => {
+        const note = String(tool.note || '').trim();
+        const li = document.createElement('li');
+        if (!note) { li.textContent = tool.name; list.append(li); return; }
+        counter += 1;
+        li.className = 'has-note';
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'tool-toggle'; button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', `toolNote${counter}`);
+        button.append(document.createTextNode(tool.name));
+        const icon = document.createElement('span'); icon.className = 'hashtag-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '＋';
+        button.append(icon);
+        const box = document.createElement('div');
+        box.className = 'hashtag-note tool-note'; box.id = `toolNote${counter}`; box.hidden = true; box.textContent = note;
+        li.append(button, box);
+        list.append(li);
+      });
+      section.append(heading, list);
+      card.insertBefore(section, anchor);
+    });
+    if (toolboxReady) return;
+    toolboxReady = true;
+    const toggle = (item, open) => {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.tool-toggle').setAttribute('aria-expanded', String(open));
+      const box = item.querySelector('.tool-note');
+      box.hidden = !open;
+      if (open) {
+        // 小框靠近卡片右緣時往左移，並讓小箭頭仍然對著工具，避免超出卡片或畫面。
+        const cardRect = item.closest('.toolbox-card').getBoundingClientRect();
+        const left = item.getBoundingClientRect().left;
+        const limit = Math.min(cardRect.right, window.innerWidth) - 10;
+        const shift = Math.max(Math.min(0, limit - (left + box.offsetWidth)), cardRect.left + 10 - left);
+        box.style.left = `${shift}px`;
+        box.style.setProperty('--arrow', `${26 - shift}px`);
+      }
+    };
+    document.addEventListener('click', (event) => {
+      const current = event.target.closest('.toolbox-list .has-note');
+      document.querySelectorAll('.toolbox-list .has-note.is-open').forEach((item) => { if (item !== current) toggle(item, false); });
+      if (current && event.target.closest('.tool-toggle')) toggle(current, !current.classList.contains('is-open'));
+    });
+    document.addEventListener('keydown', (event) => {
+      const opened = event.key === 'Escape' && document.querySelector('.toolbox-list .has-note.is-open');
+      if (!opened) return;
+      toggle(opened, false);
+      opened.querySelector('.tool-toggle').focus();
+    });
+  }
   // 區塊標題：後台可修改各區的導覽名稱、標題、英文副標與引言。標題與導覽名稱留空時沿用 HTML 原本的文字。
   function renderSectionText(sections) {
     if (!sections) return;
@@ -558,6 +624,7 @@
       return;
     }
     renderAbout(content.about || {});
+    renderToolbox(content.toolbox);
     renderGallery(content.gallery || []);
     renderProjects(content.projects || []);
     renderArticles(content.articles || [], content);
