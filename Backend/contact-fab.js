@@ -9,7 +9,7 @@
   const svg = (inner) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${inner}</svg>`;
   const root = document.createElement('div');
   root.className = 'contact-fab';
-  root.innerHTML = `<div class="contact-fab-panel" id="contactFabPanel" hidden><p>想聊聊，或一起做點有趣的事？</p>${LINKS.map((l) => `<a href="${l.href.replace(/&/g, '&amp;')}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${svg(l.icon)}<span>${l.label}</span></a>`).join('')}</div><button class="contact-fab-toggle" type="button" aria-expanded="false" aria-controls="contactFabPanel" aria-label="聯絡我">${svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.500 4v-4H6.500A2.500 2.500 0 0 1 4 13.500v-8Z" fill="currentColor"/>')}<span>聯絡我</span></button>`;
+  root.innerHTML = `<div class="contact-fab-panel" id="contactFabPanel" hidden><p>想聊聊，或一起創造故事？</p>${LINKS.map((l) => `<a href="${l.href.replace(/&/g, '&amp;')}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${svg(l.icon)}<span>${l.label}</span></a>`).join('')}</div><button class="contact-fab-toggle" type="button" aria-expanded="false" aria-controls="contactFabPanel" aria-label="聯絡我">${svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.500 4v-4H6.500A2.500 2.500 0 0 1 4 13.500v-8Z" fill="currentColor"/>')}<span>聯絡我</span></button>`;
   document.body.append(root);
   const panel = root.querySelector('.contact-fab-panel');
   const toggle = root.querySelector('.contact-fab-toggle');
