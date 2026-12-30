@@ -207,6 +207,7 @@ a { color: inherit; }
 .contact-links .contact-social { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; border: 1px solid #7796b866; border-radius: 50%; font-size: 2rem; transition: color .2s ease, background-color .2s ease, transform .2s ease; }
 .contact-links .contact-social:hover { transform: translateY(-2px); background: rgba(255,255,255,.55); }
 .contact-links .email-pill { padding: 7px 20px; border-radius: 30px; background: var(--yellow); color: #253e6a; }
+.site-footer { padding: 8px 12px; background: rgba(255, 236, 236, .96); color: var(--blue); font-size: calc(.7rem + 3px); text-align: center; }
 .contact-content footer { margin-top: 43px; padding-top: 18px; border-top: 1px solid #7796b866; font-size: calc(.7rem + 5px); text-align: center; }
 /* 工具清單卡片：以淡粉底色、黃色技能標籤與網站字體呈現工具分類。 */
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); gap: 42px; align-items: center; }
@@ -1031,3 +1032,8 @@ html, body { overscroll-behavior-y: none; }
 
 /* 後台輸入的換行，前台照樣顯示 */
 .artwork-modal-description, .artwork-modal-caption, .project-hook, .project-desc, .highlight-caption, .journal-copy p, .article-subtitle, .announcement-text, .tool-note, .about-bio, .section-intro { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* 大螢幕：視覺作品展區（粉色區塊）隨螢幕寬度增加上下留白，Mac 全螢幕時多約 20px 以上。 */
+@media (min-width: 1200px) {
+  .gallery-section.section-pad { padding-top: clamp(124px, calc(124px + (100vw - 1200px) * .06), 160px); padding-bottom: clamp(136px, calc(136px + (100vw - 1200px) * .06), 172px); }
+}

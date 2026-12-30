@@ -17,7 +17,7 @@
   observer.observe(copy, { attributes: true, attributeFilter: ['class'] });
 })();
 
-// 關於我的照片：標籤一開始縮在身體中央，滑鼠碰到身體出現「點擊」，點下去五個標籤依序噴到各自的位置；再點一次收回去。
+// 關於我的照片：標籤一開始縮在身體中央（停留 3 秒沒點會自動彈出），滑鼠碰到身體出現「點擊」，點下去五個標籤依序噴到各自的位置；再點一次收回去。
 // 偏好「減少動態效果」時，標籤直接全部顯示，不做這個互動。星星不參與，一直停在原位。
 (() => {
   const wrap = document.querySelector('.portrait-wrap');
@@ -40,8 +40,8 @@
   window.addEventListener('resize', place);
   document.fonts?.ready.then(place);
   let timer;
-  trigger.addEventListener('click', () => {
-    const opening = wrap.classList.contains('is-collapsed');
+  let autoTimer;
+  const setOpen = (opening, byUser) => {
     place();
     wrap.classList.add('is-animating');
     void wrap.offsetWidth;
@@ -50,8 +50,14 @@
     trigger.setAttribute('aria-label', opening ? '再點一次，讓標籤收回去' : '點我，讓標籤跳出來');
     window.clearTimeout(timer);
     timer = window.setTimeout(() => wrap.classList.remove('is-animating'), 1200);
-    if (opening && typeof window.gtag === 'function') window.gtag('event', 'portrait_burst');
+    if (byUser && opening && typeof window.gtag === 'function') window.gtag('event', 'portrait_burst');
+  };
+  trigger.addEventListener('click', () => {
+    window.clearTimeout(autoTimer);
+    setOpen(wrap.classList.contains('is-collapsed'), true);
   });
+  // 停留 3 秒沒點擊的話，標籤自動彈出；之後仍可自己點來收合、再展開。
+  autoTimer = window.setTimeout(() => { if (wrap.classList.contains('is-collapsed')) setOpen(true, false); }, 3000);
 })();
 
 // 宇宙入口轉場：點「玩作品沙拉碗」按鈕時，星空從按鈕位置擴散，再前往作品宇宙。
