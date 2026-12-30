@@ -912,13 +912,11 @@ body.modal-open .contact-fab { display: none; }
 /* 手機版：捲到頂或底就停住，不要出現橡皮筋式的回彈留白（iOS Safari 16+、Android Chrome）。 */
 html, body { overscroll-behavior-y: none; }
 
-/* 文章標籤列放在搜尋框正下方，橫向排開；手機版太長時可左右滑動，不換行。 */
+/* 文章標籤列放在搜尋框正下方，先顯示一排，太多的收起來，按「展開」往下延伸。 */
 .journal-main .journal-tags { margin: 2px 0 2px; }
-@media (max-width: 575.98px) {
-  .journal-main .journal-tags { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .journal-main .journal-tags::-webkit-scrollbar { display: none; }
-  .journal-main .journal-tag { flex: none; }
-}
+.journal-tags-toggle { padding: 7px 14px; border: 1px dashed #ee65ac; border-radius: 30px; background: transparent; color: #d6528f; font: 700 .92rem/1.35 var(--font-body); }
+.journal-tags-toggle[hidden], .journal-tags.is-collapsed .journal-tag.is-extra { display: none; }
+.journal-tags-toggle:focus-visible { outline: 3px solid #9fc4f2; outline-offset: 2px; }
 
 /* ===== 手機版專案卡片：封面下方的「點擊後會開啟新分頁」提示條，改成半透明黑色（與作品牆的遮罩同一種質感） ===== */
 @media (hover: none) { .project-image.is-external .project-image-hint { background: rgb(45 50 58 / 62%); } }

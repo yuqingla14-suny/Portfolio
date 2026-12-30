@@ -488,16 +488,49 @@
       // 按「顯示更多」只是多列幾篇文章，輪播維持原樣不重來；篩選或搜尋變了才依結果更新。
       if (!keepFeature) renderFeature(result);
     };
+    // 標籤只先顯示一排，放不下的收起來，按最後的「展開」才會往下延伸（電腦、手機都一樣）。
+    let tagsExpanded = false;
+    const layoutTags = () => {
+      if (!tagBar || tagBar.hidden) return;
+      const chips = [...tagBar.querySelectorAll('.journal-tag')];
+      const toggle = tagBar.querySelector('.journal-tags-toggle');
+      if (!chips.length || !toggle) return;
+      tagBar.classList.remove('is-collapsed');
+      chips.forEach((chip) => chip.classList.remove('is-extra'));
+      toggle.hidden = false;
+      const rowTop = chips[0].offsetTop;
+      const overflow = chips.filter((chip) => chip.offsetTop > rowTop);
+      if (!overflow.length) { toggle.hidden = true; return; }
+      tagBar.classList.toggle('is-collapsed', !tagsExpanded);
+      toggle.textContent = tagsExpanded ? '收合 ▴' : `展開 ▾`;
+      toggle.setAttribute('aria-expanded', String(tagsExpanded));
+      if (tagsExpanded) return;
+      overflow.forEach((chip) => chip.classList.add('is-extra'));
+      // 「展開」按鈕也要留在第一排：放不下就再多收一個標籤。
+      const visible = chips.filter((chip) => !chip.classList.contains('is-extra'));
+      while (visible.length > 1 && toggle.offsetTop > rowTop) visible.pop().classList.add('is-extra');
+    };
     const drawTags = () => {
       if (!tagBar) return;
       tagBar.hidden = tags.length === 0;
+      const toggle = document.createElement('button');
+      toggle.type = 'button'; toggle.className = 'journal-tags-toggle'; toggle.setAttribute('aria-expanded', 'false');
       tagBar.replaceChildren(...['', ...tags].map((tag) => {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'journal-tag'; button.textContent = tag || '全部'; button.dataset.tag = tag;
         button.setAttribute('aria-pressed', String(tag === activeTag));
         return button;
-      }));
+      }), toggle);
+      layoutTags();
     };
+    tagBar?.addEventListener('click', (event) => {
+      if (!event.target.closest('.journal-tags-toggle')) return;
+      tagsExpanded = !tagsExpanded;
+      layoutTags();
+    });
+    let tagResizeTimer;
+    window.addEventListener('resize', () => { window.clearTimeout(tagResizeTimer); tagResizeTimer = window.setTimeout(layoutTags, 120); });
+    document.fonts?.ready.then(layoutTags);
     tagBar?.addEventListener('click', (event) => {
       const button = event.target.closest('.journal-tag');
       if (!button) return;
